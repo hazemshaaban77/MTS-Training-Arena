@@ -200,3 +200,13 @@ html body .session-shell.projector .wheel-stage--crown-real3d .wheel-outcome-gra
   height:min(43vh,410px)!important;max-height:min(43vh,410px)!important;
  }
 }
+
+/* Red carnival stage: recolor only; same layout, same elements. */
+.arena-wheel3d--crown{border-color:#d8a05a88;background:radial-gradient(ellipse at 50% 27%,#8b1d36aa 0%,transparent 55%),radial-gradient(ellipse at 10% 82%,#c4422f55,transparent 40%),radial-gradient(ellipse at 89% 80%,#7a1f6a55,transparent 38%),linear-gradient(180deg,#2b0710 0%,#400b17 55%,#18040a 100%)}
+.arena-wheel3d--crown::before{background:repeating-linear-gradient(90deg,transparent 0 8%,#ffb48a0c 8.1% 8.19%,transparent 8.29% 16%),radial-gradient(ellipse at 50% 84%,#ff7a4a45,transparent 42%)}
+.arena-wheel3d__broadcast-wings{background:linear-gradient(115deg,transparent 8%,#ffb35a35 8.4%,transparent 9.2%,transparent 90.7%,#ff7a8a33 91.1%,transparent 92%),linear-gradient(90deg,#6a1530b3 0%,transparent 24%,transparent 76%,#5a1030bd 100%);filter:drop-shadow(0 0 12px #c4503a6b)}
+.arena-wheel3d__broadcast-truss{border-top-color:#c79a6caa;border-left-color:#c79a6c8e;border-right-color:#c79a6c8e;box-shadow:0 -5px 12px #ff9a5a4a,inset 0 9px 24px #e2b65e21}
+.arena-wheel3d__broadcast-truss::before,.arena-wheel3d__broadcast-truss::after{background:linear-gradient(180deg,#ffd9a04d,transparent)}
+.arena-wheel3d__broadcast-floor{border-top-color:#ffb36ba9;background:radial-gradient(ellipse at 50% 3%,#ff8a5a70,transparent 59%),repeating-linear-gradient(90deg,transparent 0 7.5%,#ffc9a022 7.6% 7.8%,transparent 8% 15%)}
+.arena-wheel3d__status{background:#2b0710d6;color:#ffd9a0}
+.arena-wheel3d__pill{background:#2b0710e6}

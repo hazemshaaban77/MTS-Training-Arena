@@ -11,13 +11,9 @@ import './ArenaWheel3D.css';
 type Sector={label?:string;kind?:string};
 type Spin={id?:string;startsAt?:number;stopsAt?:number;index?:number;revealed?:boolean};
 type Props={sectors:Sector[];spin?:Spin|null;serverNow:number;canSpin:boolean;onSpin:()=>void;ar:boolean;countdown:number;onUnavailable:()=>void};
-// The broadcast palette is intentionally cohesive: petrol blue / Arena green / champagne metal.
-const palette:Record<string,number[]>={
- question:[0x0d4f79,0x11678a],prize:[0xb88b40,0xe0b968],
- penalty:[0x762a3b,0x92354b],mystery:[0x315a83,0x4a719b],
- challenge:[0x087a75,0x149b89]
-};
-const fallback=[0x0e557c,0x0b777a,0x165b75,0x0d786c,0x16426e,0x127c87,0x1b5379,0x15726a];
+// "Red carnival" look chosen by the owner: red, cream and blue sectors, brass rim.
+const carnival=[0xd9262d,0xf6ead0,0x1d4ed8,0xf6ead0];
+const isCream=(i:number)=>i%carnival.length===1||i%carnival.length===3;
 const kindIcons:Record<string,string>={question:'?',prize:'★',penalty:'↺',mystery:'✦',challenge:'◆'};
 export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,countdown,onUnavailable}:Props){
  const mount=useRef<HTMLDivElement>(null);
@@ -48,26 +44,37 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
     renderer.setPixelRatio(software?.82:Math.min(window.devicePixelRatio||1,coarse?1.2:1.5));
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.39;
+    renderer.toneMappingExposure=1.15;
     const canvas=renderer.domElement;
+    try{
+      const {RoomEnvironment}=await import('three/examples/jsm/environments/RoomEnvironment.js');
+      if(removed)return;
+      const pmrem=new THREE.PMREMGenerator(renderer);
+      const envTexture=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+      envTexture.colorSpace=THREE.LinearSRGBColorSpace;
+      pmrem.dispose();
+      disposables.push(envTexture);
+      (renderer as any).__envTexture=envTexture;
+    }catch{/* reflections are optional */}
     canvas.setAttribute('aria-hidden','true');
     root.appendChild(canvas);
     const scene=new THREE.Scene();
+    if((renderer as any).__envTexture){scene.environment=(renderer as any).__envTexture;(scene as any).environmentIntensity=.18;}
     const camera=new THREE.PerspectiveCamera(34,1,.1,100);
     camera.position.set(0,-.15,11.7);
-    scene.add(new THREE.HemisphereLight(0xd3f5ff,0x091727,2.7));
-    const key=new THREE.SpotLight(0xffdfac,138,40,Math.PI/4,.58,1.9);
+    scene.add(new THREE.HemisphereLight(0xffe9d6,0x2a0a12,1.0));
+    const key=new THREE.SpotLight(0xffdfac,85,40,Math.PI/4,.58,1.9);
     key.position.set(-4,5,9);scene.add(key);
-    const rimLight=new THREE.PointLight(0x38dbed,120,30);
+    const rimLight=new THREE.PointLight(0xff9a6b,100,30);
     rimLight.position.set(4,-1.2,6.5);scene.add(rimLight);
-    const backLight=new THREE.PointLight(0x36c7a3,75,30);
+    const backLight=new THREE.PointLight(0xff4d6d,70,30);
     backLight.position.set(-5,-1.5,2.2);scene.add(backLight);
     const brass=new THREE.MeshStandardMaterial({color:0xc99b55,metalness:.86,roughness:.28});
     const bright=new THREE.MeshStandardMaterial({color:0xfce2a3,metalness:.62,roughness:.18,emissive:0x97601e,emissiveIntensity:.28});
     const bronze=new THREE.MeshStandardMaterial({color:0x4c3a2b,metalness:.84,roughness:.32});
     const graphite=new THREE.MeshStandardMaterial({color:0x0d1b2b,metalness:.78,roughness:.31});
-    const sapphire=new THREE.MeshStandardMaterial({color:0x0b3e54,metalness:.62,roughness:.3,emissive:0x075568,emissiveIntensity:.27});
-    const halo=new THREE.MeshBasicMaterial({color:0x32c9d0});
+    const sapphire=new THREE.MeshStandardMaterial({color:0x5a0f1c,metalness:.62,roughness:.3,emissive:0x6b1020,emissiveIntensity:.27});
+    const halo=new THREE.MeshBasicMaterial({color:0xffc857});
     const steel=new THREE.MeshStandardMaterial({color:0x7e9baa,metalness:.87,roughness:.33});
     disposables.push(brass,bright,bronze,graphite,sapphire,halo,steel);
     const stage=new THREE.Group();stage.position.y=.29;scene.add(stage);
@@ -96,9 +103,8 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
       }
       shape.closePath();
       const geometry=new THREE.ExtrudeGeometry(shape,{depth:.24,bevelEnabled:true,bevelThickness:.016,bevelSize:.012,bevelSegments:2,steps:1});
-      const kinds=palette[sectors[i].kind||''];
-      const color=kinds?kinds[i%kinds.length]:fallback[i%fallback.length];
-      const material=new THREE.MeshStandardMaterial({color,roughness:.36,metalness:.52,side:THREE.DoubleSide});
+      const color=carnival[i%carnival.length];
+      const material=new THREE.MeshPhysicalMaterial({color,roughness:.34,metalness:.08,clearcoat:.85,clearcoatRoughness:.18,side:THREE.DoubleSide});
       disposables.push(material);
       mesh(geometry,material,wheel,0,0,.10);
       const edge=new THREE.Mesh(new THREE.BoxGeometry(.024,2.19,.055),brass);
@@ -114,8 +120,8 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
       if(ctx){
         ctx.clearRect(0,0,512,256);
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
-        ctx.shadowColor='#041022';ctx.shadowBlur=10;
-        ctx.fillStyle='#fff6e0';ctx.font='bold 56px Cairo,Tahoma,Arial,sans-serif';
+        ctx.shadowColor=isCream(i)?'#ffffff88':'#2a0509';ctx.shadowBlur=isCream(i)?4:10;
+        ctx.fillStyle=isCream(i)?'#7a1018':'#fff6e0';ctx.font='bold 56px Cairo,Tahoma,Arial,sans-serif';
         const symbol=kindIcons[sectors[i].kind||'']||'✦';
         ctx.font='bold 91px Arial,sans-serif';ctx.fillText(symbol,256,60);
         if(canPrintFull&&labelText){
@@ -138,7 +144,7 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
         const texture=new THREE.CanvasTexture(face);texture.colorSpace=THREE.SRGBColorSpace;
         const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false});
         const sprite=new THREE.Sprite(material);sprite.position.set(Math.cos(mid)*1.47,Math.sin(mid)*1.47,.44);
-        const spriteWidth=sectors.length<=6?1.27:sectors.length<=8?1.08:.84;
+        const spriteWidth=sectors.length<=6?1.45:sectors.length<=8?1.3:.9;
         sprite.scale.set(spriteWidth,spriteWidth*.50,1);
         wheel.add(sprite);disposables.push(texture,material);
       }
@@ -164,14 +170,15 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
       dummy.updateMatrix();bulbsMesh.setMatrixAt(i,dummy.matrix);
     }
     bulbsMesh.instanceMatrix.needsUpdate=true;wheel.add(bulbsMesh);
-    const ledGold=new THREE.Color(0xffdf99),ledTeal=new THREE.Color(0x70eadd),ledDim=new THREE.Color(0x334858);
+    const ledGold=new THREE.Color(0xffdf99),ledTeal=new THREE.Color(0xff8f7a),ledDim=new THREE.Color(0x5a3a30);
     let ledPhase=-1;
     disposables.push(orbGeo,lightMaterial);
     // The true approved Arena logo must STAY UPRIGHT when the prize wheel spins.
     // Mount this mechanical hub to the stationary stage (same parent as pointer),
     // while colored sectors, LEDs and outer frame remain on the rotating wheel.
     const hub=mesh(new THREE.CylinderGeometry(.77,.77,.40,80),brass,stage,0,0,.48);hub.rotation.x=Math.PI/2;
-    const inset=mesh(new THREE.CylinderGeometry(.68,.68,.07,80),graphite,stage,0,0,.73);inset.rotation.x=Math.PI/2;
+    const cream=new THREE.MeshStandardMaterial({color:0xf6ead0,metalness:.1,roughness:.5});disposables.push(cream);
+    const inset=mesh(new THREE.CylinderGeometry(.68,.68,.07,80),cream,stage,0,0,.73);inset.rotation.x=Math.PI/2;
     const hubRim=mesh(new THREE.TorusGeometry(.69,.035,8,64),bright,stage,0,0,.77);
     const approvedLogo=new THREE.TextureLoader().load(siteAsset('/e2-preview/assets/arena-logo-safe-margin.png'));
     approvedLogo.colorSpace=THREE.SRGBColorSpace;
@@ -264,7 +271,7 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
       tickGlow=Math.max(0,tickGlow-dt*6.5);
       pointerMat.emissiveIntensity=.23+tickGlow*.9;
       if(!reduced&&!coarse)stage.rotation.y=-.035+Math.sin(frame*.00027)*.028;
-      if(!reduced)key.intensity=137+6*Math.sin(frame*.0016);
+      if(!reduced)key.intensity=84+5*Math.sin(frame*.0016);
       camera.lookAt(0,-.23,0);
       renderer.render(scene,camera);
     };
