@@ -1,0 +1,302 @@
+[
+ {
+  "level": 1,
+  "safe": false,
+  "ar": {
+   "q": "أي مستند يوضح البضائع وكميتها وقيمتها ويصدره البائع؟",
+   "options": [
+    "فاتورة تجارية",
+    "جواز السفر",
+    "كشف حساب بنكي",
+    "رخصة القيادة"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "Which document lists the goods, quantity and value, issued by the seller?",
+   "options": [
+    "Commercial invoice",
+    "Passport",
+    "Bank statement",
+    "Driving license"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 2,
+  "safe": false,
+  "ar": {
+   "q": "ماذا يصنف الكود الجمركي (HS Code)؟",
+   "options": [
+    "السفينة",
+    "البضاعة",
+    "المستورد",
+    "الميناء"
+   ],
+   "correctIndex": 1
+  },
+  "en": {
+   "q": "What does an HS code classify?",
+   "options": [
+    "The ship",
+    "The goods",
+    "The importer",
+    "The port"
+   ],
+   "correctIndex": 1
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 3,
+  "safe": false,
+  "ar": {
+   "q": "أي مستند يصدره الخط الملاحي كإثبات للشحن وملكية البضاعة في البحر؟",
+   "options": [
+    "بوليصة الشحن",
+    "قائمة التعبئة",
+    "إيصال استلام",
+    "توكيل"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "Which document is issued by the shipping line as proof of shipment and title to goods at sea?",
+   "options": [
+    "Bill of lading",
+    "Packing list",
+    "Receipt voucher",
+    "Power of attorney"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 4,
+  "safe": false,
+  "ar": {
+   "q": "قائمة التعبئة (Packing List) توضح بشكل أساسي:",
+   "options": [
+    "الضريبة المدفوعة",
+    "طريقة تعبئة البضاعة والأوزان وعدد الطرود",
+    "سعر الصرف",
+    "قسط التأمين"
+   ],
+   "correctIndex": 1
+  },
+  "en": {
+   "q": "A packing list mainly shows:",
+   "options": [
+    "The tax paid",
+    "How goods are packed, weights and package counts",
+    "The exchange rate",
+    "The insurance premium"
+   ],
+   "correctIndex": 1
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 5,
+  "safe": false,
+  "ar": {
+   "q": "ماذا تثبت شهادة المنشأ؟",
+   "options": [
+    "بلد صنع البضاعة",
+    "من دفع الشحن",
+    "اسم السفينة",
+    "بنك المشتري"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "What does a certificate of origin prove?",
+   "options": [
+    "Where the goods were made",
+    "Who paid the freight",
+    "The ship name",
+    "The buyer bank"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 6,
+  "safe": true,
+  "ar": {
+   "q": "منصة نافذة هي المنصة المصرية الموحدة لـ:",
+   "options": [
+    "حجز الطيران",
+    "إجراءات التجارة الخارجية",
+    "الأتوبيسات العامة",
+    "استرداد الضرائب"
+   ],
+   "correctIndex": 1
+  },
+  "en": {
+   "q": "Nafeza is Egypt single-window platform for:",
+   "options": [
+    "Airline booking",
+    "Foreign trade procedures",
+    "Public buses",
+    "Tax refunds"
+   ],
+   "correctIndex": 1
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 7,
+  "safe": false,
+  "ar": {
+   "q": "القيمة الجمركية للواردات تُبنى عادة على:",
+   "options": [
+    "قيمة الصفقة مع تعديلات CIF",
+    "الوزن فقط",
+    "لون البضاعة",
+    "عمر المستورد"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "Customs value of imports is usually based on:",
+   "options": [
+    "Transaction value, with CIF adjustments",
+    "Only the weight",
+    "The color of the goods",
+    "The age of the importer"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 8,
+  "safe": false,
+  "ar": {
+   "q": "مصطلح CIF يعني أن السعر يشمل:",
+   "options": [
+    "التكلفة والتأمين والشحن حتى ميناء الوصول",
+    "سعر المصنع فقط",
+    "الرسوم الجمركية فقط",
+    "ضريبة القيمة المضافة فقط"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "CIF means the price includes:",
+   "options": [
+    "Cost, insurance and freight to the destination port",
+    "Only the factory price",
+    "Only the customs duty",
+    "Only the VAT"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 9,
+  "safe": false,
+  "ar": {
+   "q": "من الأسباب الشائعة لتأخر الشحنة في الميناء:",
+   "options": [
+    "مستندات ناقصة أو غير متطابقة",
+    "طقس مشمس",
+    "كثرة الأقلام",
+    "شعار جديد"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "A typical reason for a shipment delay at the port is:",
+   "options": [
+    "Missing or inconsistent documents",
+    "A sunny day",
+    "Too many pens",
+    "A new logo"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 10,
+  "safe": true,
+  "ar": {
+   "q": "في نظام المعلومات المسبقة عن الشحنات (ACI) للواردات البحرية، يجب تسجيل بيانات الشحنة:",
+   "options": [
+    "قبل تحميل الشحنة في بلد المنشأ",
+    "بعد بيع البضاعة",
+    "فقط إذا كانت الرسوم صفرًا",
+    "لا يجب أبدًا"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "Under advance cargo information (ACI) for sea imports, the cargo data must be registered:",
+   "options": [
+    "Before the shipment is loaded at origin",
+    "After the goods are sold",
+    "Only if duty is zero",
+    "Never"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 11,
+  "safe": false,
+  "ar": {
+   "q": "الوظيفة الأساسية للمخلص الجمركي هي:",
+   "options": [
+    "إقرار البضائع وتخليصها لدى الجمارك نيابة عن المستورد",
+    "بناء السفن",
+    "إصلاح الحاويات",
+    "طباعة الفواتير فقط"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "The main job of a customs clearance agent is to:",
+   "options": [
+    "Declare and clear goods with customs for the importer",
+    "Build ships",
+    "Fix containers",
+    "Print invoices only"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ },
+ {
+  "level": 12,
+  "safe": false,
+  "ar": {
+   "q": "إذا اختلف الكود الجمركي المُقر عن البضاعة المعاينة، فالنتيجة المحتملة:",
+   "options": [
+    "إعادة تصنيف وفرق رسوم وربما غرامات",
+    "ترقية مجانية",
+    "إفراج تلقائي",
+    "لا شيء"
+   ],
+   "correctIndex": 0
+  },
+  "en": {
+   "q": "If the declared HS code differs from the inspected goods, the likely result is:",
+   "options": [
+    "Reclassification, possible duty difference and penalties",
+    "A free upgrade",
+    "Automatic release",
+    "Nothing"
+   ],
+   "correctIndex": 0
+  },
+  "status": "draft, needs trainer review"
+ }
+]
