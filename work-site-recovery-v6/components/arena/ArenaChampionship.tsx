@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import './ArenaChampionshipShow.css';
 import {Award,CheckCircle2,Clock3,Crown,HeartHandshake,LogOut,Mic2,ShieldCheck,TimerReset,Trophy,Users,XCircle,Zap} from 'lucide-react';
 export default function ArenaChampionship({s,ar,host,display,busy,onControl,onInteract}:{
  s:any;ar:boolean;host:boolean;display:boolean;busy:boolean;
@@ -18,7 +19,7 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
  const possible=show.ladder?.[show.level]||0;
  const safeAt=(show.safeLevels||[]).filter((level:number)=>level<=show.level).pop()||0;
  const safeValue=safeAt?show.ladder?.[safeAt-1]:0;
- return <section className="championship-stage" dir={ar?'rtl':'ltr'} aria-label={t('طريق البطولة','Championship game show')}>
+ return <section className="championship-stage" data-phase={show.phase} data-display={display?'1':'0'} dir={ar?'rtl':'ltr'} aria-label={t('طريق البطولة','Championship game show')}>
   <header className="championship-stage__intro">
    <div><span className="eyebrow"><Trophy size={17}/> CHAMPIONSHIP ARENA</span>
     <h2><Crown size={24}/>{t('التحدي الكبير · طريق البطولة','ULTIMATE SHOW · ROAD TO THE CROWN')}</h2>
@@ -90,8 +91,8 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
       {show.audienceOpen&&<div className="championship-stage__audience">
        <h4><Users size={17}/>{t('تصويت الجمهور الحقيقي','Live audience vote')}</h4>
        <p>{show.audienceCount} {t('صوت مسجل على السيرفر','server-confirmed votes')}</p>
-       <div>{(q?.options||[]).map((x:string,i:number)=><span key={i}>
-        {String.fromCharCode(65+i)} · {show.audienceVotes?.[i]||0}</span>)}</div>
+       <div>{(q?.options||[]).map((x:string,i:number)=>{const votes=Number(show.audienceVotes?.[i]||0),total=Math.max(1,Number(show.audienceCount)||1);
+        return <span key={i} className="championship-stage__audience-bar"><span>{votes}</span><i style={{height:Math.max(6,Math.round(votes/total*100))+'%'}}/><span>{String.fromCharCode(65+i)}</span></span>;})}</div>
        {audience&&s.mine.id!==show.contestant&&!show.voted&&<div className="championship-stage__audience-actions">
         {(q?.options||[]).map((x:string,i:number)=><button key={i} className="btn secondary" disabled={busy}
          onClick={()=>onInteract('showaudience',{choice:i})}>{String.fromCharCode(65+i)}</button>)}</div>}
@@ -117,7 +118,7 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
       <h3>{q?.prompt||t('السؤال بيظهر بعد اختيار المتسابق','Question appears after casting')}</h3>
       <div className="championship-stage__options">{(q?.options||[]).map((option:string,i:number)=>{
        const removed=(show.eliminatedChoices||[]).includes(i);
-       return <button key={i} type="button" className={selected===i?'selected':''}
+       return <button key={i} type="button" className={(selected===i?'selected ':'')+(removed?'removed':'')}
         disabled={!isActor||busy||seconds===0||removed}
         aria-pressed={selected===i} onClick={()=>{setSelected(i);setConfirmAnswer(false);}}>
         <b>{String.fromCharCode(65+i)}</b><span>{removed?'—':option}</span></button>;

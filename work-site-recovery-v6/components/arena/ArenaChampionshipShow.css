@@ -1,0 +1,97 @@
+/* Grand Challenge (Championship) show look. Visual only: no rule, server or data changes.
+   Scoped to .championship-stage so other games are not affected. */
+html body .championship-stage{
+ --gc-gold:#ffd36b;--gc-gold2:#ff9f1c;--gc-blue:#0a2a6b;--gc-deep:#030b24;--gc-cyan:#3ee6ff;--gc-green:#27d17f;
+ position:relative;overflow:hidden;isolation:isolate;border:2px solid #ffd36b66;border-radius:26px;padding:22px;
+ background:radial-gradient(120% 90% at 50% -10%,#1b46b8 0%,#0a2a6b 32%,#030b24 72%);
+ box-shadow:0 0 0 1px #000a,0 30px 80px #000c,inset 0 0 120px #02081d;
+}
+html body .championship-stage::before{content:"";position:absolute;inset:-20% -10% auto;height:90%;z-index:-1;pointer-events:none;
+ background:conic-gradient(from 180deg at 50% 0%,transparent 0 38%,#6fb4ff2e 42%,transparent 46%,#ffd36b26 50%,transparent 54%,#6fb4ff2e 58%,transparent 62%);
+ animation:gc-sweep 9s ease-in-out infinite alternate}
+html body .championship-stage::after{content:"";position:absolute;inset:auto 0 0;height:30%;z-index:-1;pointer-events:none;
+ background:radial-gradient(70% 100% at 50% 100%,#3ee6ff22,transparent 70%)}
+@keyframes gc-sweep{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+html body .championship-stage__intro h2{color:var(--gc-gold);text-shadow:0 0 22px #ff9f1c88;letter-spacing:.04em}
+html body .championship-stage__intro p{color:#b7d3ff}
+html body .championship-stage .eyebrow{color:var(--gc-cyan);letter-spacing:.3em}
+html body .championship-stage__phase{background:linear-gradient(90deg,#ffb52e,#ff7a1a);color:#2a1300;border:0;font-weight:900;
+ box-shadow:0 0 24px #ff9f1c88;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);padding:11px 26px}
+/* ladder */
+html body .championship-stage__ladder{background:linear-gradient(180deg,#05123a,#030b24);border:2px solid #ffd36b55;border-radius:18px;box-shadow:inset 0 0 30px #0007}
+html body .championship-stage__ladder li{background:linear-gradient(90deg,#0b2a74,#07194a);border:1px solid #3a63c4;color:#ffe9b5;border-radius:999px;min-height:34px;padding-inline:14px;transition:transform .3s,box-shadow .3s}
+html body .championship-stage__ladder li>span{color:#ff9f1c;font-weight:900;opacity:1}
+html body .championship-stage__ladder li.safe{background:linear-gradient(90deg,#0f6d52,#093b33);border-color:#6bf2c4;color:#e8fff6}
+html body .championship-stage__ladder li.won{background:linear-gradient(90deg,#17995f,#0b5a3b);color:#fff;border-color:#76ffc6}
+html body .championship-stage__ladder li.active{background:linear-gradient(90deg,#ffe08a,#ffa31f)!important;color:#2a1300!important;border:2px solid #fff3c4!important;
+ box-shadow:0 0 28px #ffc23f,0 0 60px #ff9f1c88!important;transform:scale(1.07);animation:gc-pulse 1.6s ease-in-out infinite}
+html body .championship-stage__ladder li.active>span{color:#6b2c00}
+@keyframes gc-pulse{50%{box-shadow:0 0 40px #ffe08a,0 0 80px #ff9f1caa}}
+/* contestant bar + round timer */
+html body .championship-stage__contestant{background:linear-gradient(90deg,#071a4d,#0b2a74,#071a4d);border:2px solid #ffd36b66;border-radius:999px;padding:8px 22px;color:#fff;align-items:center}
+html body .championship-stage__contestant>b{color:var(--gc-gold);font-size:19px}
+html body .championship-stage__contestant .championship-stage__clock{display:inline-grid;grid-auto-flow:column;place-items:center;gap:4px;min-width:62px;height:62px;border-radius:50%;
+ background:radial-gradient(circle,#0a2a6b,#030b24);border:3px solid var(--gc-cyan);color:#fff;font-size:20px;font-weight:900;box-shadow:0 0 22px #3ee6ff88,inset 0 0 14px #3ee6ff55}
+html body .championship-stage__contestant .championship-stage__clock svg{display:none}
+/* question + answers */
+html body .championship-stage__question{background:none;border:0;padding:6px 0 0}
+html body .championship-stage__question>small{color:var(--gc-gold);text-align:center;display:block;letter-spacing:.2em}
+html body .championship-stage__question>h3{position:relative;text-align:center;color:#fff;margin:10px 0 22px;padding:22px 46px;font-weight:800;
+ background:linear-gradient(180deg,#0f3ea5,#071f66);border:2px solid #9cc4ff;
+ clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,28px 100%,0 50%);filter:drop-shadow(0 0 14px #3e86ff88)}
+html body .championship-stage__options{gap:14px 26px}
+html body .championship-stage__options>button{position:relative;min-height:62px;padding:10px 34px;border:0;color:#fff;font-size:clamp(14px,1.7vw,20px);font-weight:700;border-radius:0;
+ background:linear-gradient(180deg,#0f3ea5,#061a58);
+ clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%);
+ filter:drop-shadow(0 0 0 #0000);transition:transform .15s,background .2s}
+html body .championship-stage__options>button::before{content:"";position:absolute;inset:2px;background:linear-gradient(180deg,#0e2f86,#071d62);z-index:-1;
+ clip-path:polygon(21px 0,calc(100% - 21px) 0,100% 50%,calc(100% - 21px) 100%,21px 100%,0 50%)}
+html body .championship-stage__options>button{background:linear-gradient(180deg,#8fb8ff,#3a63c4);z-index:0}
+html body .championship-stage__options>button>b{color:var(--gc-gold2);font-size:22px;font-weight:900;text-shadow:0 0 10px #ff9f1c88}
+html body .championship-stage__options>button:not(:disabled):hover{transform:translateY(-2px)}
+html body .championship-stage__options>button.selected{background:linear-gradient(180deg,#fff3c4,#ffa31f);color:#2a1300}
+html body .championship-stage__options>button.selected::before{background:linear-gradient(180deg,#ffd36b,#ff9f1c)}
+html body .championship-stage__options>button.selected>b{color:#6b2c00;text-shadow:none}
+html body .championship-stage__options>button:disabled:not(.selected){opacity:1;cursor:default}
+html body .championship-stage__options>button.removed{opacity:.28!important;filter:grayscale(1)}
+html body .championship-stage[data-display="1"] .championship-stage__lifelines>h4{display:none}
+html body .championship-stage[data-display="1"] .championship-stage__lifelines{flex-direction:row;align-items:center;flex-wrap:wrap;padding:8px 14px}
+html body .championship-stage[data-display="1"] .championship-stage__lifelines>div:first-of-type button{width:58px;height:58px;font-size:12px}
+html body .championship-stage__ladder li>b{font-size:13px;white-space:nowrap}
+/* lifelines */
+html body .championship-stage__lifelines{background:#04112f99;border:1px solid #3a63c4;border-radius:18px}
+html body .championship-stage__lifelines>h4{color:#b7d3ff;font-size:12px;letter-spacing:.04em}
+html body .championship-stage__lifelines>div:first-of-type button{width:74px;height:74px;border-radius:50%;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0;
+ background:radial-gradient(circle at 35% 30%,#2d63d6,#0a2a6b);border:3px solid var(--gc-cyan);color:#fff;font-weight:900;box-shadow:0 0 20px #3ee6ff66}
+html body .championship-stage__lifelines button.used{border-color:#667;box-shadow:none;background:#14203f;position:relative}
+html body .championship-stage__lifelines button.used::after{content:"✕";position:absolute;font-size:46px;color:#ff4d4d;opacity:.85}
+/* audience vote bars */
+html body .championship-stage__audience{background:#04112f;border:1px solid var(--gc-cyan);border-radius:16px}
+html body .championship-stage__audience>div:not(.championship-stage__audience-actions){display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:12px;height:120px}
+html body .championship-stage__audience-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-weight:800;font-size:13px}
+html body .championship-stage__audience-bar i{display:block;width:100%;min-height:6px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#ffe08a,#ff9f1c);box-shadow:0 0 14px #ff9f1c88;transition:height .8s cubic-bezier(.2,.9,.2,1)}
+/* confirm */
+html body .championship-answer-confirm{background:#04112f;border:2px solid var(--gc-gold);border-radius:18px;box-shadow:0 0 30px #ffd36b44}
+html body .championship-stage__submit{background:linear-gradient(90deg,#ffe08a,#ff9f1c)!important;color:#2a1300!important;font-weight:900;font-size:18px;border:0!important;
+ border-radius:999px!important;box-shadow:0 0 30px #ff9f1c88}
+html body .championship-stage__submit:disabled{opacity:.45;box-shadow:none}
+/* suspense: stage light and heartbeat */
+html body .championship-stage__suspense{text-align:center;padding:30px 12px}
+html body .championship-stage__suspense-eyebrow{display:inline-block;color:#2a1300;background:linear-gradient(90deg,#ffe08a,#ff9f1c);padding:8px 24px;border-radius:999px;font-weight:900;letter-spacing:.2em;animation:gc-heart 1s ease-in-out infinite}
+html body .championship-stage__suspense>strong{display:block;font-size:80px;color:var(--gc-gold);text-shadow:0 0 40px #ff9f1c}
+html body .championship-stage__suspense-light span{background:#ffd36b;box-shadow:0 0 30px #ffd36b;animation:gc-heart 1s ease-in-out infinite}
+@keyframes gc-heart{50%{transform:scale(1.12);filter:brightness(1.4)}}
+/* champion */
+html body .championship-stage__winner{text-align:center}
+html body .championship-stage__winner>svg{width:110px;height:110px;color:var(--gc-gold);filter:drop-shadow(0 0 30px #ff9f1c);animation:gc-heart 1.8s ease-in-out infinite}
+html body .championship-stage__winner>strong{font-size:42px;color:var(--gc-gold);text-shadow:0 0 30px #ff9f1c88}
+html body .championship-stage__history>div>div{background:#071a4d;border:1px solid #3a63c4;border-radius:12px}
+html body .championship-stage__level-up{background:linear-gradient(90deg,#17995f,#27d17f);color:#04230f;border-radius:999px;font-weight:900;box-shadow:0 0 30px #27d17f88}
+@media (prefers-reduced-motion:reduce){html body .championship-stage::before,html body .championship-stage__ladder li.active,html body .championship-stage__suspense *{animation:none!important}}
+@media (max-width:760px){
+ html body .championship-stage{padding:12px;border-radius:16px}
+ html body .championship-stage__question>h3{padding:16px 30px;font-size:17px}
+ html body .championship-stage__options{gap:10px}
+ html body .championship-stage__options>button{min-height:56px;padding:8px 26px}
+ html body .championship-stage__ladder li{border-radius:12px}
+}
