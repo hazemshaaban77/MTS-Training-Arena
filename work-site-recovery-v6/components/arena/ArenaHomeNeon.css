@@ -66,3 +66,23 @@ html body .arena-app .modal .segment button.active,html body .arena-app .modal .
 html body .arena-app .workspace-brand-header .account-exit{white-space:nowrap;align-self:center}
 @media (max-width:760px){html body .arena-app .workspace-brand-header{flex-wrap:nowrap;gap:8px}html body .arena-app .workspace-brand-header :where(.trainer-home-button span,.account-exit){font-size:11px}html body .arena-app .workspace-brand-header .trainer-home-button span{display:none}}
 html body .arena-app .dashboard .session-card-meta{flex-wrap:wrap;row-gap:8px;color:#b4c8f3}html body .arena-app .dashboard .session-card-meta code{color:#ffd45a;margin-inline-start:auto}
+/* Header cleanup: one clean row, sign-out as a proper button on the far end */
+@media (min-width:761px){
+html body .arena-app .workspace-brand-header .brand-header-center{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;min-width:0}
+html body .arena-app .workspace-brand-header .brand-header-center>.approved-arena-logo--header{flex:0 0 auto}
+html body .arena-app .workspace-brand-header .arena-title-lockup{white-space:nowrap;flex:0 1 auto}
+html body .arena-app .workspace-brand-header .brand-header-center>.muted{margin-inline-end:auto;white-space:nowrap}
+html body .arena-app .workspace-brand-header .account-exit{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 18px;white-space:nowrap;font-weight:800;font-size:14px;border-radius:12px;background:linear-gradient(180deg,#e0243c,#9b1230)!important;color:#fff!important;border:1px solid #ff8a9a66!important;box-shadow:0 6px 16px rgba(190,25,55,.28)}
+html body .arena-app .workspace-brand-header :where(.language,.trainer-home-button){flex:0 0 auto;min-height:40px}
+}
+/* Settings: colour inputs and logo previews */
+html body .arena-app input[type=color]{width:54px;height:40px;padding:3px;border-radius:10px;border:1px solid rgba(255,208,90,.5);background:rgba(8,16,44,.8);cursor:pointer}
+html body .arena-app input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+html body .arena-app input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
+html body .arena-app .branding-preview{display:block;max-height:64px;max-width:200px;object-fit:contain;background:#fff;border-radius:10px;padding:6px;margin:8px 0;border:1px solid rgba(255,208,90,.35)}
+@media (min-width:761px) and (max-width:1500px){
+html body .arena-app .workspace-brand-header .trainer-home-button span{display:none!important}
+html body .arena-app .workspace-brand-header .trainer-home-button{min-width:40px;padding:0 10px!important}
+html body .arena-app .workspace-brand-header .arena-title-lockup{font-size:clamp(15px,1.5vw,22px)}
+}
+html body .arena-app .settings-card img.branding-preview{background:#fff!important;width:auto;height:64px;max-width:220px;padding:6px 12px;border-radius:10px;box-shadow:none}
