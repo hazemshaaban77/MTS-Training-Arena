@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import {Globe,ShieldCheck,ArrowLeft,ScanLine,CheckCircle2,LockKeyhole,Radio,Users,Monitor,ArrowUpRight,LogOut,Eye,EyeOff} from 'lucide-react';
 import BrandHeader from './Brand';
+import './ArenaLoginNeon.css';
 import {siteAsset} from '../../lib/site-path';
 import {errorText,diagnoseArenaConnection} from '../../lib/client';
 export default function Login({ar,toggleLanguage,identity,loading,onEnter,onJoin,onSignIn,onSignOut,onRetryAuth,authError}:{ar:boolean;toggleLanguage:()=>void;identity:any;loading:boolean;onEnter:()=>void;onJoin:()=>void;onSignIn:(email:string,password:string)=>Promise<void>;onSignOut:()=>Promise<void>;onRetryAuth:()=>Promise<void>;authError:string}){

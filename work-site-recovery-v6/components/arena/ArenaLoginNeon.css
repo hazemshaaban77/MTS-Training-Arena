@@ -1,0 +1,37 @@
+/* Login page "Neon" look. Visual only: same fields, same sign-in flow, same logos (original files, unchanged). */
+html body .trainer-entry{background:#02101c}
+html body .login-story{background:linear-gradient(160deg,#030c1f,#06283f 60%,#0a0f2a)}
+html body .login-story:before{background:radial-gradient(circle at 18% 72%,#00e5ff38,transparent 42%),radial-gradient(circle at 88% 16%,#ff2bd638,transparent 42%);opacity:1}
+html body .login-story:after{background:linear-gradient(180deg,#030c1fe6 0%,#05213a99 30%,transparent 66%),linear-gradient(90deg,#02101c66,transparent 60%)}
+html body .login-arena-scene{opacity:.8;filter:saturate(1.3) contrast(1.1) hue-rotate(-8deg)}
+html body .login-story h1{text-shadow:0 0 30px #00e5ff55,0 8px 28px #020c29}
+html body .login-story h1 em{background:linear-gradient(100deg,#00e5ff,#7a5cff 55%,#ff2bd6);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px #7a5cff77)}
+html body .login-story-content>p{color:#cfeeff}
+html body .login-panel{background:radial-gradient(circle at 70% 10%,#0a2a4a,#04101c 70%);color:#e8f6ff}
+html body .login-card{background:#04101ccc;border:1px solid #00e5ff66;box-shadow:0 0 0 1px #00e5ff22,0 0 60px #00e5ff2e,0 30px 80px #000a;backdrop-filter:blur(14px)}
+html body .login-card::before{border-radius:25px;box-shadow:inset 0 0 40px #7a5cff22}
+html body .login-lock{background:linear-gradient(135deg,#00e5ff,#7a5cff 60%,#ff2bd6);border:0;color:#02101a;box-shadow:0 0 0 9px #00e5ff1f,0 0 34px #7a5cff88}
+html body .login-card h2{color:#fff;text-shadow:0 0 22px #00e5ff55}
+html body .login-description{color:#9fc3dc}
+html body .login-card label{color:#cfeeff}
+html body .login-email input,html body .login-password input{background:#00e5ff10;border:1px solid #00e5ff55;color:#fff}
+html body .login-email input::placeholder,html body .login-password input::placeholder{color:#7fa6c0}
+html body .login-email input:focus,html body .login-password input:focus{outline:none;border-color:#00e5ff;box-shadow:0 0 0 3px #00e5ff44,0 0 24px #00e5ff55}
+html body .password-field button{color:#9fe9ff}
+html body .login-enter,html body .login-card .btn.primary{background:linear-gradient(100deg,#00e5ff,#7a5cff 60%,#ff2bd6);color:#02101a;font-weight:900;box-shadow:0 0 30px #00e5ff77,0 8px 0 #1b2a8c;border-radius:14px}
+html body .login-enter:hover:not(:disabled),html body .login-card .btn.primary:hover:not(:disabled){background:linear-gradient(100deg,#5cf1ff,#957dff 60%,#ff63e3);box-shadow:0 0 40px #00e5ffaa,0 8px 0 #1b2a8c}
+html body .auth-provider-note{color:#8fb7d1}
+html body .login-divider span{color:#8fb7d1;background:transparent}
+html body .login-divider:before,html body .login-divider:after{border-color:#00e5ff33}
+html body .trainee-entry{background:#00e5ff0d;border:1px solid #00e5ff66;color:#fff}
+html body .trainee-entry:hover{background:#00e5ff1c;box-shadow:0 0 24px #00e5ff44}
+html body .trainee-entry span{color:#9fc3dc}
+html body .login-panel-footer{color:#6f98b3}
+html body .login-error{background:#3a0a1c;border:1px solid #ff4d6d;color:#ffc2cf}
+@media (prefers-reduced-motion:no-preference){html body .login-lock{animation:neon-lock 3s ease-in-out infinite}}
+@keyframes neon-lock{50%{box-shadow:0 0 0 12px #00e5ff29,0 0 48px #ff2bd699}}
+html body .login-story .login-story-content h1 em{display:inline-block;background:linear-gradient(100deg,#00e5ff,#7a5cff 55%,#ff2bd6)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;opacity:1!important;text-shadow:none!important}
+html body .trainee-entry b,html body .trainee-entry svg{color:#fff}
+html body .trainee-entry span{color:#a9cde6!important}
+html body .login-divider{border-color:#00e5ff33}
+html body .login-divider:before,html body .login-divider:after{background:#00e5ff33!important;border-color:#00e5ff33!important}
