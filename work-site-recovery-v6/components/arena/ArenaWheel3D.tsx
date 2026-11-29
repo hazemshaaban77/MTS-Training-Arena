@@ -122,30 +122,30 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
         ctx.clearRect(0,0,512,256);
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
         ctx.shadowColor=isCream(i)?'#ffffff88':'#2a0509';ctx.shadowBlur=isCream(i)?4:10;
-        ctx.fillStyle=isCream(i)?'#7a1018':'#fff6e0';ctx.font='bold 56px Cairo,sans-serif';
+        ctx.fillStyle=isCream(i)?'#2a0408':'#ffffff';ctx.lineJoin='round';ctx.lineWidth=isCream(i)?5:9;ctx.strokeStyle=isCream(i)?'#fff8e8':'#4a0710';ctx.font='bold 56px Cairo,sans-serif';
         const symbol=kindIcons[sectors[i].kind||'']||'✦';
-        ctx.font='bold 91px Cairo,sans-serif';ctx.fillText(symbol,256,60);
+        ctx.font='bold 91px Cairo,sans-serif';ctx.strokeText(symbol,256,60);ctx.fillText(symbol,256,60);
         if(canPrintFull&&labelText){
-          ctx.font='bold 47px Cairo,sans-serif';
+          ctx.font='800 62px Cairo,sans-serif';
           const words=labelText.split(/\s+/),rows:string[]=[];let line='';
           for(const word of words){
             const candidate=line?line+' '+word:word;
-            if(ctx.measureText(candidate).width>445&&line){rows.push(line);line=word;}else line=candidate;
+            if(ctx.measureText(candidate).width>420&&line){rows.push(line);line=word;}else line=candidate;
           }
           if(line)rows.push(line);
           if(rows.length>2)rows[1]=rows.slice(1).join(' ').slice(0,18)+'…';
           rows.slice(0,2).forEach((row,index)=>{
-            let size=47;while(size>28&&ctx.measureText(row).width>455){size-=2;ctx.font='bold '+size+'px Cairo,sans-serif';}
-            ctx.fillText(row,256,145+index*65);
-            ctx.font='bold 47px Cairo,sans-serif';
+            let size=62;while(size>30&&ctx.measureText(row).width>455){size-=2;ctx.font='bold '+size+'px Cairo,sans-serif';}
+            ctx.strokeText(row,256,145+index*65);ctx.fillText(row,256,145+index*65);
+            ctx.font='800 62px Cairo,sans-serif';
           });
         }else{
-          ctx.font='800 95px Cairo,sans-serif';ctx.fillText(String(i+1).padStart(2,'0'),256,171);
+          ctx.font='800 95px Cairo,sans-serif';ctx.strokeText(String(i+1).padStart(2,'0'),256,171);ctx.fillText(String(i+1).padStart(2,'0'),256,171);
         }
         const texture=new THREE.CanvasTexture(face);texture.colorSpace=THREE.SRGBColorSpace;
-        const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false});
-        const sprite=new THREE.Sprite(material);sprite.position.set(Math.cos(mid)*1.47,Math.sin(mid)*1.47,.44);
-        const spriteWidth=sectors.length<=6?1.45:sectors.length<=8?1.3:.9;
+        const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false,toneMapped:false});
+        const sprite=new THREE.Sprite(material);sprite.position.set(Math.cos(mid)*1.47,Math.sin(mid)*1.47,.8);
+        const spriteWidth=sectors.length<=6?1.45:sectors.length<=8?1.62:.9;
         sprite.scale.set(spriteWidth,spriteWidth*.50,1);
         wheel.add(sprite);disposables.push(texture,material);
       }
