@@ -41,3 +41,47 @@ html body .login-divider:before,html body .login-divider:after{background:#00e5f
  html body .login-brand-header .brand-header-center .language{position:static;transform:none;order:3;margin:0;flex:none}
  html body .login-brand-header .brand-header-center .arena-title-lockup{display:none}
 }
+/* One piece: the hero photo runs behind the sign-in card (no separate stacked blocks). */
+html body .login-premium{position:relative;overflow:hidden}
+html body .login-premium .login-story{grid-column:1/-1;grid-row:1}
+html body .login-premium .login-panel{grid-column:2;grid-row:1;background:transparent;position:relative;z-index:3;justify-content:center}
+html body .login-premium .login-story:after{background:linear-gradient(180deg,#030c1fcc 0%,#05213a66 35%,transparent 62%),linear-gradient(270deg,#02101ccc 0%,#02101c88 34%,transparent 62%)}
+html body .login-card{background:#04101c99;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+@media (max-width:1050px){
+ html body .login-premium{grid-template-columns:1fr;grid-template-rows:auto auto}
+ html body .login-premium .login-story{grid-column:1;grid-row:1/span 2;min-height:0}
+ html body .login-premium .login-panel{grid-column:1;grid-row:2;margin-top:clamp(190px,52vw,330px);padding:0 14px 28px}
+ html body .login-premium .login-story:after{background:linear-gradient(180deg,#030c1fd9 0%,#05213a55 30%,#04101c33 52%,#02101cd9 100%)}
+ html body .login-premium .login-arena-scene{height:100%;object-position:22% center}
+ html body .login-card{background:#04101cb3;max-width:none;width:100%}
+}
+@media (min-width:1051px){
+ html body .login-premium .login-story{justify-content:flex-start;align-items:flex-start;padding-top:56px}
+ html body .login-premium .login-story-content{max-width:44%;margin-right:auto;margin-left:3vw}
+}
+@media (max-width:1050px){
+ html body .login-premium .login-arena-scene{top:0;bottom:auto;height:min(135vw,640px);object-position:12% 8%}
+ html body .login-premium .login-panel{margin-top:clamp(330px,88vw,470px)}
+ html body .login-premium .login-story:after{background:linear-gradient(180deg,#030c1fe0 0%,#05213a40 26%,#04101c22 46%,#02101c 78%)}
+}
+@media (min-width:1051px){html body .login-premium .login-story{direction:ltr}html body .login-premium .login-story-content{direction:rtl}}
+@media (max-width:1050px){
+ html body .login-premium .login-arena-scene{height:560px;object-fit:cover;object-position:22% 100%;opacity:1}
+ html body .login-premium .login-panel{margin-top:420px}
+ html body .login-premium .login-story:after{background:linear-gradient(180deg,#030c1fd0 0%,#05213a30 22%,#04101c10 48%,#02101c 62%)}
+ html body .login-premium .login-story-content{align-self:flex-end}
+}
+/* final overrides vs the !important photo rules in globals.css */
+html body .trainer-entry .login-story-photo-shade{background:linear-gradient(90deg,#03112500 0%,#03112500 40%,#02102066 100%),linear-gradient(180deg,#05132980 0%,transparent 30%,#02101c55 100%)!important}
+@media (min-width:1051px){
+ html body .trainer-entry .login-premium .login-story-photo-v2 .login-story-content{padding:70px 0 0 4vw!important;max-width:46%!important;margin:0!important;align-items:center}
+}
+@media (max-width:1050px){
+ html body .trainer-entry .login-premium .login-story-photo-v2 .login-arena-scene{inset:0 0 auto 0!important;height:600px!important;object-position:30% 70%!important}
+ html body .trainer-entry .login-premium .login-story-photo-v2 .login-story-content{padding:26px 16px 0 40%!important;align-self:auto}
+ html body .trainer-entry .login-premium .login-panel{margin-top:430px}
+}
+@media (max-width:1050px){
+ html body .trainer-entry .login-premium .login-story-photo-v2 .login-arena-scene{height:640px!important;object-position:14% 62%!important;-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+ html body .trainer-entry .login-premium .login-panel{margin-top:400px}
+}

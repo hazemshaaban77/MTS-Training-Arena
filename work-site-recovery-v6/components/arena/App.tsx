@@ -1,4 +1,5 @@
 'use client';
+import './ArenaCairo.css';
 import {useState,useEffect,useRef} from 'react';
 import {Zap,LayoutDashboard,Layers,Trophy,Plus,ArrowUpRight,ScanLine,Globe,ShieldCheck,Radio,Users,Clock,Target,BarChart3,ListOrdered,Link2,Boxes,Dices,Gift,GalleryVerticalEnd,Clapperboard,Route,ChevronDown,Menu,X,Flame,DoorOpen,BookOpen,FolderOpen,Image,ClipboardList,Settings,FileText,Home as HomeIcon,Copy as CopyIcon,Play} from 'lucide-react';
 import {types,arTypes,colors,presentation,sample,type Activity} from '../../lib/catalog';

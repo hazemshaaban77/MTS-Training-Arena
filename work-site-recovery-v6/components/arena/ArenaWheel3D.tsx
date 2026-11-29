@@ -32,6 +32,7 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
   const initialize=async()=>{
    try{
     const THREE=await import('three');
+    try{await Promise.all([document.fonts.load('700 47px Cairo'),document.fonts.load('800 95px Cairo')]);}catch{/* fall back to system font */}
     if(removed)return;
     // WebGLRenderer probes support itself. Avoid allocating a second GPU context.
     renderer=new THREE.WebGLRenderer({antialias:!coarse,alpha:true,powerPreference:coarse?'low-power':'high-performance'});
@@ -121,11 +122,11 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
         ctx.clearRect(0,0,512,256);
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
         ctx.shadowColor=isCream(i)?'#ffffff88':'#2a0509';ctx.shadowBlur=isCream(i)?4:10;
-        ctx.fillStyle=isCream(i)?'#7a1018':'#fff6e0';ctx.font='bold 56px Cairo,Tahoma,Arial,sans-serif';
+        ctx.fillStyle=isCream(i)?'#7a1018':'#fff6e0';ctx.font='bold 56px Cairo,sans-serif';
         const symbol=kindIcons[sectors[i].kind||'']||'✦';
-        ctx.font='bold 91px Arial,sans-serif';ctx.fillText(symbol,256,60);
+        ctx.font='bold 91px Cairo,sans-serif';ctx.fillText(symbol,256,60);
         if(canPrintFull&&labelText){
-          ctx.font='bold 47px Cairo,Tahoma,Arial,sans-serif';
+          ctx.font='bold 47px Cairo,sans-serif';
           const words=labelText.split(/\s+/),rows:string[]=[];let line='';
           for(const word of words){
             const candidate=line?line+' '+word:word;
@@ -134,12 +135,12 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
           if(line)rows.push(line);
           if(rows.length>2)rows[1]=rows.slice(1).join(' ').slice(0,18)+'…';
           rows.slice(0,2).forEach((row,index)=>{
-            let size=47;while(size>28&&ctx.measureText(row).width>455){size-=2;ctx.font='bold '+size+'px Cairo,Tahoma,Arial,sans-serif';}
+            let size=47;while(size>28&&ctx.measureText(row).width>455){size-=2;ctx.font='bold '+size+'px Cairo,sans-serif';}
             ctx.fillText(row,256,145+index*65);
-            ctx.font='bold 47px Tahoma,Arial,sans-serif';
+            ctx.font='bold 47px Cairo,sans-serif';
           });
         }else{
-          ctx.font='900 95px Arial,sans-serif';ctx.fillText(String(i+1).padStart(2,'0'),256,171);
+          ctx.font='800 95px Cairo,sans-serif';ctx.fillText(String(i+1).padStart(2,'0'),256,171);
         }
         const texture=new THREE.CanvasTexture(face);texture.colorSpace=THREE.SRGBColorSpace;
         const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false});

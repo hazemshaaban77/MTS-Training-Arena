@@ -1,0 +1,2 @@
+/* Owner rule: Cairo is the font for every piece of text. Monospace code stays monospace. */
+html body,html body :where(*):not(code):not(pre):not(kbd):not(samp){font-family:'Cairo',sans-serif!important}
