@@ -2,7 +2,7 @@ import type {ArenaCue} from './arena-cinematics';
 import {introIdentity} from './arena-game-identity';
 
 export type ArenaAudioPreferences={enabled:boolean;volume:number;music:boolean;effects:boolean;muted:boolean};
-export const defaultArenaAudio: ArenaAudioPreferences={enabled:false,volume:.55,music:true,effects:true,muted:false};
+export const defaultArenaAudio: ArenaAudioPreferences={enabled:false,volume:.85,music:true,effects:true,muted:false};
 export function readArenaAudio():ArenaAudioPreferences{
  if(typeof window==='undefined')return defaultArenaAudio;
  try{
@@ -58,7 +58,7 @@ export class ArenaSoundEngine{
  private lastPlayed:Partial<Record<ArenaCue,number>>={};
  update(prefs:ArenaAudioPreferences){
   this.prefs={...prefs,volume:Math.min(1,Math.max(0,prefs.volume))};
-  if(this.master)this.master.gain.value=this.prefs.volume*.58;
+  if(this.master)this.master.gain.value=this.prefs.volume*.95;
  }
  async unlock():Promise<boolean>{
   try{

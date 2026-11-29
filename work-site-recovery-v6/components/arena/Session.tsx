@@ -60,7 +60,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
  const routeKey=useRef('');routeKey.current=code+view+(token||'');
  const received=useRef(Date.now()),audio=useRef<ArenaSoundEngine|null>(null),lastStatus=useRef(''),lastIntro=useRef(''),lastBeep=useRef(''),lastTraineeRound=useRef('');
  useEffect(()=>{audio.current??=new ArenaSoundEngine();return()=>{audio.current?.close();audio.current=null;if(momentTimer.current)clearTimeout(momentTimer.current);};},[]);
- useEffect(()=>{audio.current?.update({...audioPrefs,enabled:sound});},[audioPrefs,sound]);
+ useEffect(()=>{audio.current?.update({...audioPrefs,enabled:sound&&!!display});},[audioPrefs,sound,display]);
  const refreshLatest=useRef<()=>Promise<void>>(async()=>{});
  const refreshIssued=useRef(0),refreshApplied=useRef(0);
  const lastRefreshError=useRef<string|null>(null);
@@ -511,7 +511,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
     <option value="light">{t('متوازن','Balanced')}</option>
     <option value="off">{t('خفيف / بدون حركة','Lite / No motion')}</option>
    </select>
-   {(host||display||isJoined)&&<details className="arena-sound-panel">
+   {display&&<details className="arena-sound-panel">
     <summary><Volume2 size={15}/>{t('إعدادات الصوت','Sound settings')}</summary>
     <div className="arena-sound-panel__inner">
      <label>{t('مستوى الصوت','Volume')} <strong>{Math.round(audioPrefs.volume*100)}%</strong>
@@ -526,7 +526,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
     </div>
    </details>}
   </div>
-  {(host||display||isJoined)&&<button type="button" className={'sound-toggle '+(sound?'enabled':'')} onClick={toggleSound}
+  {display&&<button type="button" className={'sound-toggle '+(sound?'enabled':'')} onClick={toggleSound}
    aria-label={t('تبديل الصوت','Toggle sound')} aria-pressed={sound}>
    {sound?<Volume2 size={18}/>:<VolumeX size={18}/>}<span>{sound?t('الصوت مفعّل','Sound on'):t('الصوت مغلق','Sound off')}</span>
   </button>}
