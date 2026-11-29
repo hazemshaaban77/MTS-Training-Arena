@@ -36,3 +36,33 @@ html body .arena-app .dashboard .start-here span span,html body .arena-app .dash
 html body .arena-app .dashboard .start-here button b{font-size:14px;color:#fff}
 html body .arena-app .dashboard .start-here small{font-size:11px;color:#b4c8f3}
 @media (max-width:760px){html body .arena-app .dashboard .start-here ol{grid-template-columns:1fr}}
+
+/* ===== other trainer tabs: sessions, library, drafts, templates, question bank, media, surveys, teams, catalog, reports, settings ===== */
+html body .arena-app .dashboard :where(.settings-card,.resource-card,.tools-section,.report-view,.survey-report,.survey-result,.survey-choice-result,.report-metrics>*,.branding-preview,.design-fieldset,.audit-list>*,.trainer-account,.info-banner){background:linear-gradient(180deg,#ffffff1a,#ffffff05 38%,#0000002a),linear-gradient(160deg,#142a78,#0a1745)!important;border:1px solid #ffd45a66!important;border-radius:20px!important;color:#e9f1ff!important;box-shadow:0 10px 24px #000a,inset 0 1px 0 #ffffff44!important}
+html body .arena-app .dashboard :where(.settings-card,.resource-card,.tools-section,.report-view,.survey-report,.trainer-account) :where(h1,h2,h3,h4,b,strong,label,legend,th,td,dt,dd,li,p,span,small){color:inherit!important}
+html body .arena-app .dashboard :where(.settings-card,.resource-card,.tools-section,.report-view,.survey-report) :where(.muted,small,p.muted){color:#b4c8f3!important}
+html body .arena-app :where(.dashboard,.modal) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:#081437!important;color:#fff!important;border:1px solid #ffd45a66!important;border-radius:12px!important;font-family:'Cairo',sans-serif}
+html body .arena-app :where(.dashboard,.modal) :where(input,select,textarea)::placeholder{color:#8fa6d8!important}
+html body .arena-app :where(.dashboard,.modal) :where(input,select,textarea):focus{outline:none;border-color:#7fe8ff!important;box-shadow:0 0 0 3px #35e0ff33,0 0 18px #35e0ff44!important}
+html body .arena-app .dashboard table{color:#e9f1ff}html body .arena-app .dashboard :where(th){color:#ffd45a!important;border-color:#ffffff22!important}html body .arena-app .dashboard :where(td){border-color:#ffffff14!important}
+html body .arena-app .dashboard .btn.secondary.compact,html body .arena-app .dashboard .text-button{color:#cfe8ff!important}
+html body .arena-app .dashboard .btn.primary.compact{font-size:13px}
+html body .arena-app .dashboard .pill,html body .arena-app .dashboard .status-pill{background:#ffffff14!important;color:#7fe8ff!important;border:1px solid #ffffff33}
+html body .arena-app .dashboard .status-pill.completed{color:#ffd45a!important}
+html body .arena-app .dashboard .resource-icon{background:#ffffff14!important;color:#ffd45a!important}
+html body .arena-app .dashboard .session-card:hover,html body .arena-app .dashboard .activity-tile:hover{border-color:#ffd45a!important;box-shadow:0 14px 30px #000b,0 0 24px #ffd45a44!important}
+/* session builder + editors (modals) */
+html body .arena-app .modal-backdrop,html body .arena-app .editor-backdrop{background:#020818d9!important;backdrop-filter:blur(6px)}
+html body .arena-app .modal{background:linear-gradient(180deg,#ffffff14,#ffffff04 22%),linear-gradient(165deg,#10226a,#07123a 60%,#050b26)!important;border:1px solid #ffd45a88!important;border-radius:26px!important;color:#e9f1ff!important;box-shadow:0 0 0 4px #081437,0 0 60px #5a7bff44,0 30px 60px #000c!important}
+html body .arena-app .modal :where(h1,h2,h3,h4,label,legend,b,strong){color:#fff!important}
+html body .arena-app .modal :where(.muted,small,.builder-help,.builder-tip){color:#b4c8f3!important}
+html body .arena-app .modal :where(.builder-settings,.builder-sequence,.design-fieldset,.builder-session-template,.builder-starter-panel,.review-session,.branch-choice,.type-picker>*){background:#ffffff0d!important;border-color:#ffffff2e!important;border-radius:16px!important;color:#e9f1ff!important}
+html body .arena-app .modal .modal-header,html body .arena-app .modal .modal-footer{background:transparent!important;border-color:#ffffff22!important}
+html body .arena-app .modal .btn.primary{background:linear-gradient(180deg,#ffffff99 0,#fff0 18%),linear-gradient(180deg,#ffe27a,#f0a416 55%,#b36a06)!important;color:#2a1600!important;border:0!important;border-radius:999px!important;box-shadow:0 5px 0 #6a3d03,0 10px 22px #000a!important;font-weight:800}
+html body .arena-app .modal .btn.secondary{background:#0d1d52cc!important;color:#fff!important;border:1px solid #35e0ff88!important}
+html body .arena-app .modal .sequence-number{background:radial-gradient(circle at 32% 25%,#fff,#ffe27a 20%,#f0a416 70%)!important;color:#2a1600!important}
+html body .arena-app .modal .segment button.active,html body .arena-app .modal .segment .active{background:#ffd45a!important;color:#2a1600!important}
+/* small fix: mobile/desktop header, sign-out stays on the same row */
+html body .arena-app .workspace-brand-header .account-exit{white-space:nowrap;align-self:center}
+@media (max-width:760px){html body .arena-app .workspace-brand-header{flex-wrap:nowrap;gap:8px}html body .arena-app .workspace-brand-header :where(.trainer-home-button span,.account-exit){font-size:11px}html body .arena-app .workspace-brand-header .trainer-home-button span{display:none}}
+html body .arena-app .dashboard .session-card-meta{flex-wrap:wrap;row-gap:8px;color:#b4c8f3}html body .arena-app .dashboard .session-card-meta code{color:#ffd45a;margin-inline-start:auto}
