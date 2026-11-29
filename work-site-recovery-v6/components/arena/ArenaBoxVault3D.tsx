@@ -36,15 +36,15 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
     scene.add(new THREE.HemisphereLight(0xd8efff,0x0b1e36,2.7));
     const key=new THREE.SpotLight(0xffe0a6,135,30,Math.PI/4,.5,1.7);
     key.position.set(-5,8,9);scene.add(key);
-    const teal=new THREE.PointLight(0x24d5ab,120,30);
+    const teal=new THREE.PointLight(0xe0243f,110,30);
     teal.position.set(5,2,6);scene.add(teal);
-    const cyan=new THREE.PointLight(0x359cf5,90,30);
+    const cyan=new THREE.PointLight(0x4a6fe0,90,30);
     cyan.position.set(-4,-1,7);scene.add(cyan);
-    const navy=new THREE.MeshStandardMaterial({color:0x0b2d4a,metalness:.72,roughness:.33,side:THREE.DoubleSide});
-    const blue=new THREE.MeshStandardMaterial({color:0x155d83,metalness:.58,roughness:.31,side:THREE.DoubleSide});
-    const gold=new THREE.MeshStandardMaterial({color:0xc7a86e,metalness:.86,roughness:.27,side:THREE.DoubleSide});
-    const glow=new THREE.MeshStandardMaterial({color:0x24dba8,metalness:.35,roughness:.22,emissive:0x04a87e,emissiveIntensity:1.5,side:THREE.DoubleSide});
-    const dark=new THREE.MeshStandardMaterial({color:0x172d3d,metalness:.83,roughness:.31,side:THREE.DoubleSide});
+    const navy=new THREE.MeshStandardMaterial({color:0x0a1745,metalness:.72,roughness:.33,side:THREE.DoubleSide});
+    const blue=new THREE.MeshStandardMaterial({color:0x1b3d9c,metalness:.58,roughness:.31,side:THREE.DoubleSide});
+    const gold=new THREE.MeshStandardMaterial({color:0xe8b84a,metalness:.86,roughness:.27,side:THREE.DoubleSide});
+    const glow=new THREE.MeshStandardMaterial({color:0xe0243f,metalness:.35,roughness:.22,emissive:0xa81028,emissiveIntensity:1.5,side:THREE.DoubleSide});
+    const dark=new THREE.MeshStandardMaterial({color:0x101a3d,metalness:.83,roughness:.31,side:THREE.DoubleSide});
     assets.push(navy,blue,gold,glow,dark);
     const material=(name:string)=>name.startsWith('9Base')?dark:name.startsWith('7Box')?navy:
       name.startsWith('5Chasis')?blue:name.startsWith('4Lights')?glow:
@@ -78,7 +78,7 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
       const badge=new THREE.Sprite(mat);badge.position.set(0,-.19,.83);badge.scale.set(.5,.5,1);
       chest.add(badge);assets.push(texture,mat);
      }
-     const rimMat=new THREE.MeshBasicMaterial({color:0x14d3b2,transparent:true,opacity:.12,depthWrite:false});
+     const rimMat=new THREE.MeshBasicMaterial({color:0xffd45a,transparent:true,opacity:.12,depthWrite:false});
      const rim=new THREE.Mesh(new THREE.RingGeometry(.69,.75,40),rimMat);
      rim.position.z=-.42;chest.add(rim);assets.push(rim.geometry,rimMat);
      crates.push({root:chest,lid,rim,index:i,open:0,since:-1});
