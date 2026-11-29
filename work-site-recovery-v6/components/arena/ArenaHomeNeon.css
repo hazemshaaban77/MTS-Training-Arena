@@ -24,3 +24,15 @@ html body .arena-app .dashboard .activity-tile .tile-arrow{color:#ffd45a!importa
 html body .arena-app .dashboard .arena-practice-library-card__try{background:linear-gradient(180deg,#ef5a73,#c8203b 55%,#8e0c25)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 #4d0614!important}
 html body .arena-app .dashboard footer{color:#8fa6d8!important;border-color:#ffffff1f!important}
 html body .arena-app .dashboard .error-banner{background:#5a0f20!important;color:#fff!important}
+
+html body .arena-app .dashboard .start-here{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 22px;padding:14px 18px;border-radius:22px;border:1px solid #ffd45a77;background:linear-gradient(180deg,#ffffff1a,#ffffff05 40%,#0000001f),linear-gradient(90deg,#10226a,#0a1745);box-shadow:0 12px 30px #000a,inset 0 1px 0 #ffffff55}
+html body .arena-app .dashboard .start-here__title{display:flex;flex-direction:column;gap:2px;min-width:150px}
+html body .arena-app .dashboard .start-here__title b{color:#fff;font-size:17px}
+html body .arena-app .dashboard .start-here ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1;min-width:280px}
+html body .arena-app .dashboard .start-here button{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:10px 12px;border-radius:16px;border:1px solid #ffffff33;background:#ffffff0f;color:#fff;cursor:pointer;transition:transform .15s,border-color .15s}
+html body .arena-app .dashboard .start-here button:hover{transform:translateY(-2px);border-color:#ffd45a}
+html body .arena-app .dashboard .start-here i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#2a1600;background:radial-gradient(circle at 32% 25%,#fff,#ffe27a 20%,#f0a416 70%);box-shadow:0 3px 0 #6a3d03,0 0 14px #ffc23f88}
+html body .arena-app .dashboard .start-here span span,html body .arena-app .dashboard .start-here button>span{display:flex;flex-direction:column;gap:2px}
+html body .arena-app .dashboard .start-here button b{font-size:14px;color:#fff}
+html body .arena-app .dashboard .start-here small{font-size:11px;color:#b4c8f3}
+@media (max-width:760px){html body .arena-app .dashboard .start-here ol{grid-template-columns:1fr}}
