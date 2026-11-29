@@ -15,16 +15,23 @@ export function safePayout(a,cleared){
  const level=(a.safeLevels||[]).filter(x=>x<=cleared).sort((x,y)=>y-x)[0];
  return level?a.questions[level-1].points:0;
 }
-export function activeQuestion(a,show){return show.current&&a.questions[show.current.level]||null;}
+// Reserve questions: a later contestant (variant > 0) gets the reserve question for the
+// same level when the trainer provided one, so nobody sees a question twice.
+// Same prize, same options count rules. Without a reserve the base question is used.
+export function questionAt(a,attempt,level){
+ const v=attempt?.variant||0;
+ return v>0&&a.reserve?.[level]?.[v-1]||a.questions[level];
+}
+export function activeQuestion(a,show){return show.current&&questionAt(a,show.current,show.current.level)||null;}
 export function showCommand(a,show,action,extra,now,deadline){
  validateChampionship(a);
  const current=show.current,attempts=show.attempts||[],used=show.usedContestants||[];
  if(action==='cast'){
   const id=extra.player;
   if(show.phase!=='casting'||!id||typeof id!=='string'||used.includes(id))throw Error('SHOW_CAST');
-  const attempt={id:extra.attemptId,player:id,level:0,cleared:0,usedLifelines:[],history:[],status:'playing',earned:0};
+  const attempt={id:extra.attemptId,player:id,variant:(show.attempts||[]).length,level:0,cleared:0,usedLifelines:[],history:[],status:'playing',earned:0};
   if(!attempt.id)throw Error('STATE');
-  return {show:{...show,phase:'answering',current:attempt,pending:null,lastReveal:null,audienceVotes:{},usedContestants:[...used,id],lastCompleted:show.lastCompleted},deadline:now+a.questions[0].timer*1000};
+  return {show:{...show,phase:'answering',current:attempt,pending:null,lastReveal:null,audienceVotes:{},usedContestants:[...used,id],lastCompleted:show.lastCompleted},deadline:now+questionAt(a,attempt,0).timer*1000};
  }
  if(!current)throw Error('SHOW_STATE');
  // The accepted final answer stays private until the authoritative two-second boundary.
@@ -44,17 +51,17 @@ export function showCommand(a,show,action,extra,now,deadline){
  }
  if(action==='audience'){
   if(!current.usedLifelines.includes('audience')||extra.player===current.player||show.audienceVotes?.[extra.player]!==undefined||
-   !Number.isInteger(extra.choice)||extra.choice<0||extra.choice>=a.questions[current.level].options.length)throw Error('SHOW_AUDIENCE');
+   !Number.isInteger(extra.choice)||extra.choice<0||extra.choice>=questionAt(a,current,current.level).options.length)throw Error('SHOW_AUDIENCE');
   return {show:{...show,audienceVotes:{...show.audienceVotes,[extra.player]:extra.choice}},deadline};
  }
- const question=a.questions[current.level];
+ const question=questionAt(a,current,current.level);
  if(action==='answer'){
   if(extra.player!==current.player||!Number.isInteger(extra.answer)||extra.answer<0||extra.answer>=question.options.length)throw Error('SHOW_ANSWER');
   if(!deadline||deadline<=now)throw Error('SHOW_TIMEOUT');
   return {show:{...show,phase:'suspense',pending:{answer:extra.answer,acceptedAt:now},audienceVotes:{}},deadline:now+CHAMPIONSHIP_SUSPENSE_MS};
  }
  if(action==='withdraw'){
-  if(extra.player!==current.player||current.cleared<1)throw Error('SHOW_WITHDRAW');
+  if(extra.player!==current.player||current.cleared<Math.max(1,Number(a.walkAwayFrom)||1))throw Error('SHOW_WITHDRAW');
   const amount=a.questions[current.cleared-1].points;
   return settle(show,current,{...current,status:'withdrawn',earned:amount},now);
  }
@@ -65,14 +72,17 @@ export function showCommand(a,show,action,extra,now,deadline){
  throw Error('SHOW_ACTION');
 }
 function resolveChampionshipAnswer(a,show,answer,now){
- const current=show.current,question=a.questions[current.level];
+ const current=show.current,question=questionAt(a,current,current.level);
  const correct=answer===question.correct;
  const history=[...current.history,{level:current.level,choice:answer,correct}];
  const reveal={level:current.level,correct,resolvedAt:now};
  if(correct&&current.level+1<a.questions.length){
   const advanced={...current,history,level:current.level+1,cleared:current.level+1};
-  return {show:{...show,phase:'answering',pending:null,lastReveal:reveal,current:advanced,audienceVotes:{}},deadline:now+a.questions[advanced.level].timer*1000};
+  return {show:{...show,phase:'answering',pending:null,lastReveal:reveal,current:advanced,audienceVotes:{}},deadline:now+questionAt(a,advanced,advanced.level).timer*1000};
  }
+ // Warm-up: a miss on the very first question is forgiven. The contestant may be cast again.
+ if(!correct&&a.warmup===true&&current.level===0)
+  return settle({...show,pending:null,lastReveal:reveal,usedContestants:(show.usedContestants||[]).filter(x=>x!==current.player)},current,{...current,history,cleared:0,status:'warmup-missed',earned:0},now);
  const cleared=current.cleared+Number(correct),amount=correct?question.points:safePayout(a,cleared);
  const status=correct?'champion':'eliminated';
  return settle({...show,pending:null,lastReveal:reveal},current,{...current,history,cleared,status,earned:amount},now);
@@ -103,7 +113,7 @@ export function showPublic(a,show,viewer,host=false){
   audienceOpen:show.phase==='answering'&&!!current?.usedLifelines.includes('audience'),
   audienceVotes:audienceCount,
   voted:viewer?show.audienceVotes?.[viewer]!==undefined:false,
-  canAnswer:mine&&show.phase==='answering',canWithdraw:mine&&show.phase==='answering'&&current.cleared>0,
+  canAnswer:mine&&show.phase==='answering',canWithdraw:mine&&show.phase==='answering'&&current.cleared>=Math.max(1,Number(a.walkAwayFrom)||1),
   winner:show.phase==='completed'?show.lastCompleted?.player:null,
   audienceCount:audienceCount.reduce((x,y)=>x+y,0)};
 }

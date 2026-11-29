@@ -209,6 +209,47 @@ test('championship: independent attempts, lifelines, audience, safe prizes and s
  db.sql.close();
 });
 
+test('championship: warm-up forgiven, walk-away threshold, reserve questions for the next contestant',async()=>{
+ const {showCommand,showStart,activeQuestion}=await import('../lib/championship.mjs');
+ const q=(i:number,c=0)=>({type:'Quiz',timer:30,prompt:'Q'+i,options:['A','B','C','D'],correct:c,points:(i+1)*100,speed:false});
+ const a:any={type:'Ultimate Game Show',showFormat:'championship',participation:'individual',betEnabled:false,minimumLevels:7,
+  safeLevels:[],warmup:true,walkAwayFrom:3,questions:[0,1,2,3,4,5,6].map(i=>q(i)),reserve:[[q(10,1)]]};
+ let show:any=showStart(),now=1000;
+ show=showCommand(a,show,'cast',{player:'p1',attemptId:'a1'},now,null).show;
+ assert.equal(activeQuestion(a,show).prompt,'Q0');
+ show=showCommand(a,show,'answer',{player:'p1',answer:3},now,now+5000).show;
+ show=showCommand(a,show,'resolve',{},now+3000,now+2000).show;
+ assert.equal(show.lastCompleted.status,'warmup-missed');
+ assert.equal(show.lastCompleted.earned,0);
+ assert.equal(show.usedContestants.includes('p1'),false,'warm-up miss may be recast');
+ show=showCommand(a,show,'cast',{player:'p2',attemptId:'a2'},now,null).show;
+ assert.equal(activeQuestion(a,show).prompt,'Q10','next contestant gets the reserve question');
+ assert.equal(show.current.variant,1);
+ assert.throws(()=>showCommand(a,{...show,current:{...show.current,cleared:2}},'withdraw',{player:'p2'},now,now+5000),{message:'SHOW_WITHDRAW'});
+ const out:any=showCommand(a,{...show,current:{...show.current,cleared:3}},'withdraw',{player:'p2'},now,now+5000);
+ assert.equal(out.payout.points,300);
+});
+
+test('open the box: optional single swap, then open',async()=>{
+ const db=database();
+ const a:any={...sample('Open the Box'),swap:true,rounds:3,items:['one','two','three','four']};
+ const code=await room(db,[a]),p:any=await enroll(db,{code,name:'Boxer'});
+ await control(db,code,'start');
+ const first=await state(db,code,undefined,true);
+ await call(db,'control',{code,revision:first.revision,action:'box',index:1});
+ let st=await state(db,code,undefined,true);
+ assert.equal(st.game.pick.index,1);assert.ok(!st.game.box,'a pick alone does not open the box');
+ await call(db,'control',{code,revision:st.revision,action:'boxswap'});
+ st=await state(db,code,undefined,true);
+ assert.equal(st.game.pick.swapped,true);assert.notEqual(st.game.pick.index,1);
+ await assert.rejects(()=>call(db,'control',{code,revision:st.revision,action:'boxswap'}),{message:'STATE'});
+ const swapped=st.game.pick.index;
+ await call(db,'control',{code,revision:st.revision,action:'box',confirm:true});
+ st=await state(db,code,undefined,true);
+ assert.equal(st.game.box.index,swapped);assert.equal(st.game.pick,null);
+ db.sql.close();
+});
+
 test('championship: expired round ends only the attempt and never double-pays',async()=>{
  const db=database();
  const a:any={...sample('Ultimate Game Show'),showFormat:'championship',

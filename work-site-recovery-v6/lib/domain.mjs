@@ -34,6 +34,7 @@ export function validateActivity(a,depth=0){
   const amounts=a.questions.map(q=>q.points);
   ok(amounts.every((p,i)=>Number.isInteger(p)&&p>0&&p<=10000&&(i===0||p>amounts[i-1])));
   ok(Array.isArray(a.safeLevels)&&a.safeLevels.length<=3&&new Set(a.safeLevels).size===a.safeLevels.length&&a.safeLevels.every(x=>Number.isInteger(x)&&x>=1&&x<=a.questions.length));
+  if(a.reserve!==undefined){ok(Array.isArray(a.reserve)&&a.reserve.length<=a.questions.length);for(const g of a.reserve){ok(Array.isArray(g)&&g.length<=5);for(const q of g)ok(q&&q.type==='Quiz'&&typeof q.prompt==='string'&&Array.isArray(q.options)&&q.options.length===4&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4&&Number.isInteger(q.timer)&&q.timer>=5&&q.timer<=300);}}
   ok(a.participation==='individual'&&a.betEnabled!==true);return a;
  }
  if(['Quiz','Ultimate Game Show'].includes(type)&&a.questions){ok(Array.isArray(a.questions)&&a.questions.length>=(type==='Ultimate Game Show'&&a.minimumLevels===7?7:1)&&a.questions.length<=500);a.questions.forEach(q=>validateActivity({...q,timer:q.timer??a.timer},depth+1));return a;}
@@ -46,7 +47,7 @@ export function validateActivity(a,depth=0){
  else if(type==='Live Poll'){ok(['choice','rating','word','priority',undefined].includes(a.pollKind));if(!['word','rating'].includes(a.pollKind))ok(list(a.options,2,20));ok(a.correct==null);a.scored=false;}
  else if(type==='Flashcards'){ok(list(a.fronts,1,500)&&list(a.backs,1,500)&&a.fronts.length===a.backs.length);ok(['host','learner',undefined].includes(a.flipPermission));ok(['practice','challenge',undefined].includes(a.trainingMode));a.timer=0;a.scored=a.trainingMode==='challenge';}
  else if(['Wheel of Fortune','Spin Wheel'].includes(type)){
-  if(a.sectors){ok(Array.isArray(a.sectors)&&a.sectors.length>=2&&a.sectors.length<=20);for(const s of a.sectors){ok(str(s.label,100)&&['question','prize','penalty','mystery','challenge'].includes(s.kind)&&Number.isInteger(s.points??0)&&Math.abs(s.points??0)<=10000);if(s.kind==='question'){ok(Array.isArray(s.questions)&&s.questions.length>0&&s.questions.length<=30);s.questions.forEach(q=>validateActivity(q,depth+1));}}}
+  if(a.sectors){ok(Array.isArray(a.sectors)&&a.sectors.length>=2&&a.sectors.length<=20);for(const s of a.sectors){ok(s.multiplier===undefined||s.multiplier===2||s.multiplier===3);ok(str(s.label,100)&&['question','prize','penalty','mystery','challenge'].includes(s.kind)&&Number.isInteger(s.points??0)&&Math.abs(s.points??0)<=10000);if(s.kind==='question'){ok(Array.isArray(s.questions)&&s.questions.length>0&&s.questions.length<=30);s.questions.forEach(q=>validateActivity(q,depth+1));}}}
   else ok(list(a.items,2,20));a.timer=0;ok(Number.isInteger(a.rounds??1)&&(a.rounds??1)>=1&&(a.rounds??1)<=50);ok((a.spinDuration??6)>=4&&(a.spinDuration??6)<=12);
  }else if(type==='Open the Box'){ok(list(a.items,2,30));if(a.boxes){ok(a.boxes.length===a.items.length);for(const b of a.boxes){ok(['question','challenge','surprise'].includes(b.kind));if(b.question)validateActivity(b.question,depth+1);ok(Number.isInteger(b.points??0)&&Math.abs(b.points??0)<=10000);}}a.timer=0;}
  else if(type==='Escape Room'){ok(Array.isArray(a.rooms)&&a.rooms.length>=1&&a.rooms.length<=5);for(const r of a.rooms){ok(str(r.title,100)&&Array.isArray(r.puzzles)&&r.puzzles.length>0&&r.puzzles.length<=30);r.puzzles.forEach(q=>validateActivity(q,depth+1));}ok(['individual','team','collaborative',undefined].includes(a.mode));a.timer=0;}
@@ -69,7 +70,7 @@ export function flattenDeck(activities){
 }
 export function publicActivity(a,{closed=false,reveal=null,host=false}={}){
  if(!a)return null;const r=JSON.parse(JSON.stringify(a));
- for(const k of ['correct','order','pairs','assignments','backs','accepted','regions','nodes','rooms','sectors','boxes','questions','explanation','reviewPlayers'])delete r[k];
+ for(const k of ['correct','order','pairs','assignments','backs','accepted','regions','nodes','rooms','sectors','boxes','questions','reserve','explanation','reviewPlayers'])delete r[k];
  if(a.sectors)r.sectors=a.sectors.map((s,i)=>({
   label:host?s.label:String(i+1),kind:host?s.kind:'hidden',repeatable:!!s.repeatable
  }));

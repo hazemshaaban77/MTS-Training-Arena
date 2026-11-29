@@ -62,7 +62,7 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
      {show.lastCompleted&&<div className="championship-stage__last"><strong>{t('المحاولة السابقة','Last run')}</strong>
       <b>{(s.players||[]).find((p:any)=>p.uid===show.lastCompleted.player)?.name||t('متسابق','Contestant')}</b>
       <span>{show.lastCompleted.earned.toLocaleString()} {t('نقطة','points')} · {
-       show.lastCompleted.status==='eliminated'?t('خرج بعد إجابة خطأ','Eliminated'):
+       show.lastCompleted.status==='warmup-missed'?t('سؤال إحماء، لا يُحسب. جرّب مرة ثانية','Warm-up question. It does not count. Try again'):show.lastCompleted.status==='eliminated'?t('خرج بعد إجابة خطأ','Eliminated'):
        show.lastCompleted.status==='withdrawn'?t('انسحب بالجائزة','Walked away'):t('انتهى الوقت','Timed out')}</span></div>}
      {host&&s.status==='question'&&<button className="btn secondary" disabled={busy} onClick={()=>onControl('showfinish')}>
       <Trophy size={16}/>{t('إنهاء البرنامج وإعلان الترتيب','Finish show & reveal standings')}</button>}
@@ -147,7 +147,7 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
    <h3><Users size={18}/>{t('نتائج المحاولات المعتمدة','Official attempt results')}</h3>
    <div>{show.attempts.map((attempt:any,i:number)=><div key={attempt.id||i}>
     <strong>{(s.players||[]).find((p:any)=>p.uid===attempt.player)?.name||t('متسابق','Contestant')}</strong>
-    <span>{attempt.status==='champion'?t('بطل','Champion'):attempt.status==='withdrawn'?t('انسحب','Walked away'):attempt.status==='timed-out'?t('انتهى الوقت','Timed out'):t('خرج','Eliminated')}</span>
+    <span>{attempt.status==='champion'?t('بطل','Champion'):attempt.status==='warmup-missed'?t('إحماء','Warm-up'):attempt.status==='withdrawn'?t('انسحب','Walked away'):attempt.status==='timed-out'?t('انتهى الوقت','Timed out'):t('خرج','Eliminated')}</span>
     <b>{attempt.earned.toLocaleString()} {t('نقطة','points')}</b>
    </div>)}</div>
   </section>}

@@ -15,7 +15,7 @@ async function saveProgress(db:D1Database,s:any,actor:string,old:any,data:any,ev
 }
 export async function settleWheel(db:D1Database,s:any,a:any,rt:any,now:number){
  if(!rt.spin||rt.spin.revealed||rt.spin.revealAt>now)return;
- const spin={...rt.spin,revealed:true},sector=a.sectors?.[spin.index],points=['question','challenge','penalty'].includes(sector?.kind)?0:Math.round((sector?.points??0)*(a.weight??1));
+ const spin={...rt.spin,revealed:true},sector=a.sectors?.[spin.index],points=['question','challenge','penalty'].includes(sector?.kind)?0:Math.round((sector?.points??0)*(a.weight??1)*(Number(sector?.multiplier)>1?Number(sector.multiplier):1));
  const next={...rt,spin,used:sector?.repeatable?rt.used:[...new Set([...(rt.used||[]),spin.index])],turn:(rt.turn||0)+1,target:null};
  const statements:D1PreparedStatement[]=[];
  if(spin.target)statements.push(db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? FROM sessions WHERE code=? AND revision=?").bind(s.code,`wheel:${s.current}:${spin.id}`,spin.target,s.current,'wheel',points,JSON.stringify({sector:spin.index,turn:rt.turn}),now,s.code,s.revision));
@@ -24,7 +24,7 @@ export async function settleWheel(db:D1Database,s:any,a:any,rt:any,now:number){
 }
 export async function gameInteract(db:D1Database,s:any,a:any,rt:any,p:any,b:any,now:number,host:boolean){
  if(s.status!=='question'||s.paused)fail('CLOSED',409);
- if(['selectturn','spin','respin','box'].includes(b.action)){
+ if(['selectturn','spin','respin','box','boxswap'].includes(b.action)){
   if(!['Wheel of Fortune','Spin Wheel','Open the Box'].includes(a.type))fail('STATE',409);
   const players:any[]=(await db.prepare("SELECT id,name,team FROM players WHERE session=? AND approval='approved' AND eligible_from<=? ORDER BY joined_at").bind(s.code,s.current).all()).results;if(!players.length)fail('PLAYER');
   let target=rt.target||players[(rt.turn||0)%players.length].id;
@@ -46,8 +46,23 @@ export async function gameInteract(db:D1Database,s:any,a:any,rt:any,p:any,b:any,
    if(rt.spin?.revealed&&a.sectors?.[rt.spin.index]?.kind==='question'){const old=await read(db,s,`wheel:${rt.spin.id}:${rt.spin.target}`);if((old.data.step||0)<a.sectors[rt.spin.index].questions.length)fail('STATE',409);}
    if((rt.turn||0)>=(a.rounds??a.items?.length??1)&&b.action!=='respin')fail('ROUNDS_COMPLETE',409);
    if(b.action==='respin'){if(!host||typeof b.reason!=='string'||b.reason.trim().length<5)fail('REASON');if(rt.spin?.revealed)fail('IMMUTABLE',409);await audit(db,s.owner,s.code,'wheel-respin',{reason:b.reason,previous:rt.spin?.id});}
+   if(a.type==='Open the Box'&&a.swap===true&&b.action==='boxswap'){
+    // One optional swap: the pick moves to a random other unopened box, then it must be opened.
+    if(!rt.pick||rt.pick.swapped)fail('STATE',409);
+    const free=a.items.map((_:any,k:number)=>k).filter((k:number)=>k!==rt.pick.index&&(a.repeatable||!rt.used?.includes(k)));
+    if(!free.length)fail('STATE',409);
+    rt={...rt,target,pick:{index:free[fairIndex(free.length)],target,swapped:true}};
+    const r=await writeSession(db,s,{...s,runtime:JSON.stringify(rt),revision:s.revision+1});if(!r.meta.changes)fail('STALE',409);return {ok:true};
+   }
+   if(b.action==='boxswap')fail('ACTION');
+   if(a.type==='Open the Box'&&a.swap===true&&b.action==='box'&&!(b.confirm===true&&rt.pick)){
+    const i=b.index;if(!Number.isInteger(i)||i<0||i>=a.items.length||rt.used?.includes(i)&&!a.repeatable)fail('STATE',409);
+    rt={...rt,target,pick:{index:i,target,swapped:false}};
+    const r=await writeSession(db,s,{...s,runtime:JSON.stringify(rt),revision:s.revision+1});if(!r.meta.changes)fail('STALE',409);return {ok:true};
+   }
+   if(b.action==='box'&&rt.pick&&b.confirm===true){b={...b,index:rt.pick.index};}
    if(b.action==='box'){
-    const i=b.index;if(!Number.isInteger(i)||i<0||i>=a.items.length||rt.used?.includes(i)&&!a.repeatable)fail('STATE',409);const box=a.boxes?.[i]||(!a.boxes?{kind:'challenge',detail:a.items[i]}:undefined),id=crypto.randomUUID();rt={...rt,target,box:{id,index:i,target,done:!box?.question},used:[...(rt.used||[]),i],turn:(rt.turn||0)+1};
+    const i=b.index;if(!Number.isInteger(i)||i<0||i>=a.items.length||rt.used?.includes(i)&&!a.repeatable)fail('STATE',409);const box=a.boxes?.[i]||(!a.boxes?{kind:'challenge',detail:a.items[i]}:undefined),id=crypto.randomUUID();rt={...rt,target,pick:undefined,box:{id,index:i,target,done:!box?.question},used:[...(rt.used||[]),i],turn:(rt.turn||0)+1};
     const points=box?.kind==='surprise'&&!box.question?Math.round((box.points||0)*(a.weight??1)):0;
     const statements:D1PreparedStatement[]=[];if(target)statements.push(db.prepare('INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? FROM sessions WHERE code=? AND revision=?').bind(s.code,'box:'+id,target,s.current,'box',points,JSON.stringify({box:i}),now,s.code,s.revision));
     statements.push(db.prepare('UPDATE sessions SET runtime=?,reveal=?,revision=revision+1 WHERE code=? AND revision=?').bind(JSON.stringify(rt),i,s.code,s.revision));const result=await batch(db,statements);if(!result.at(-1)?.meta.changes)fail('STALE',409);return {ok:true};
@@ -106,7 +121,7 @@ export async function gameInteract(db:D1Database,s:any,a:any,rt:any,p:any,b:any,
   if(grade!==null&&(!Number.isInteger(grade)||grade<0||grade>10||
     ![1,-1].includes(b.direction)))fail('AWARD');
   const canonical=grade===null?b.delta:b.direction*
-   Math.min(10000,Math.round(grade*Number(a.points??1000)*Number(a.weight??1)/10));
+   Math.min(10000,Math.round(grade*Number(a.points??1000)*Number(a.weight??1)*(!isBox&&Number(challenge?.multiplier)>1?Number(challenge.multiplier):1)/10));
   const delta=b.delta;
   if(!Number.isInteger(delta)||Math.abs(delta)>10000||
     (grade===null&&delta===0)||delta!==canonical)fail('AWARD');
@@ -174,7 +189,7 @@ export async function gameInteract(db:D1Database,s:any,a:any,rt:any,p:any,b:any,
   if(b.action!=='decision')fail('ACTION');const node=a.nodes.find((x:any)=>x.id===(d.node||a.start));if(!node||node.ending||!Number.isInteger(b.choice)||!node.choices[b.choice])fail('STATE');const c=node.choices[b.choice];d.node=c.next;d.consequence=c.consequence;d.path=[...(d.path||[]),{node:node.id,choice:b.choice,consequence:c.consequence}];
   if(a.scored!==false&&c.points)events.push({id:`scenario:${s.current}:${p.id}:${node.id}`,player:p.id,kind:'scenario',points:Math.round(c.points*(a.weight??1)),detail:{node:node.id,choice:b.choice}});
  }else if(['Wheel of Fortune','Spin Wheel'].includes(a.type)&&b.action==='miniquiz'){
-  if(!rt.spin?.revealed||rt.spin.target!==p.id)fail('FORBIDDEN',403);const sector=a.sectors[rt.spin.index];if(sector.kind!=='question')fail('STATE');const miniActor=`wheel:${rt.spin.id}:${p.id}`,miniOld=await read(db,s,miniActor),md={...miniOld.data},step=md.step||0,q=sector.questions[step];if(b.version!==miniOld.version)fail('STALE',409);if(!q)fail('CLOSED');const deadline=(md.clock||rt.spin.revealAt-(rt.pausedTotal||0))+q.timer*1000+(rt.pausedTotal||0);let g:any;if(now>=deadline)g={points:0,correct:false};else try{g=grade({...q,weight:a.weight??1,speed:true},b.answer,{remaining:deadline-now,duration:q.timer*1000});}catch{fail('ANSWER');}md.step=step+1;md.clock=now-(rt.pausedTotal||0);md.lastCorrect=!!g.correct;events.push({id:`mini:${rt.spin.id}:${step}`,player:p.id,kind:'wheel-quiz',points:g.points,detail:{step}});await saveProgress(db,s,miniActor,miniOld,md,events,now);return {ok:true};
+  if(!rt.spin?.revealed||rt.spin.target!==p.id)fail('FORBIDDEN',403);const sector=a.sectors[rt.spin.index];if(sector.kind!=='question')fail('STATE');const miniActor=`wheel:${rt.spin.id}:${p.id}`,miniOld=await read(db,s,miniActor),md={...miniOld.data},step=md.step||0,q=sector.questions[step];if(b.version!==miniOld.version)fail('STALE',409);if(!q)fail('CLOSED');const deadline=(md.clock||rt.spin.revealAt-(rt.pausedTotal||0))+q.timer*1000+(rt.pausedTotal||0);let g:any;if(now>=deadline)g={points:0,correct:false};else try{g=grade({...q,weight:(a.weight??1)*(Number(sector.multiplier)>1?Number(sector.multiplier):1),speed:true},b.answer,{remaining:deadline-now,duration:q.timer*1000});}catch{fail('ANSWER');}md.step=step+1;md.clock=now-(rt.pausedTotal||0);md.lastCorrect=!!g.correct;events.push({id:`mini:${rt.spin.id}:${step}`,player:p.id,kind:'wheel-quiz',points:g.points,detail:{step}});await saveProgress(db,s,miniActor,miniOld,md,events,now);return {ok:true};
  }else if(a.type==='Open the Box'&&b.action==='boxquiz'){
   if(!rt.box||rt.box.target!==p.id)fail('FORBIDDEN',403);const box=a.boxes?.[rt.box.index];if(!box?.question||d.boxes?.includes(rt.box.id))fail('STATE');let g:any;try{g=grade({...box.question,weight:a.weight??1},b.answer);}catch{fail('ANSWER');}d.boxes=[...(d.boxes||[]),rt.box.id];events.push({id:`boxquiz:${rt.box.id}`,player:p.id,kind:'box-quiz',points:g.points});
  }else fail('ACTION');
@@ -185,8 +200,8 @@ export async function gameSnapshot(db:D1Database,s:any,a:any,rt:any,p:any,host:b
  const actor=p?groupActor(a,p):'',old=p?await read(db,s,actor):{data:{},version:0},d:any=old.data,game:any={version:old.version||0};
  if(['Wheel of Fortune','Spin Wheel','Open the Box'].includes(a.type)){
   const players:any[]=(await db.prepare("SELECT id AS uid,name,team FROM players WHERE session=? AND approval='approved' AND eligible_from<=? ORDER BY joined_at").bind(s.code,s.current).all()).results;
-  game.target=rt.target||players[(rt.turn||0)%Math.max(1,players.length)]?.uid;game.turn=rt.turn||0;game.rounds=a.rounds??a.items?.length??1;game.used=rt.used||[];
-  if(rt.spin){game.spinTarget=rt.spin.target;game.spin={id:rt.spin.id,startsAt:rt.spin.startsAt,stopsAt:rt.spin.stopsAt,revealAt:rt.spin.revealAt,revealed:!!rt.spin.revealed,index:now>=rt.spin.stopsAt?rt.spin.index:null};if(rt.spin.revealed){const sector=a.sectors?.[rt.spin.index];game.outcome=sector?{label:sector.label,kind:sector.kind,detail:sector.detail,points:sector.points||0}:a.items[rt.spin.index];if(sector?.kind==='question'){const md=await read(db,s,`wheel:${rt.spin.id}:${rt.spin.target}`),q=sector.questions[md.data.step||0];game.mini={version:md.version,step:md.data.step||0,total:sector.questions.length,question:q?publicActivity(q):null,deadline:q?(md.data.clock||rt.spin.revealAt-(rt.pausedTotal||0))+q.timer*1000+(rt.pausedTotal||0):null,lastCorrect:md.data.lastCorrect};}}}
+  game.target=rt.target||players[(rt.turn||0)%Math.max(1,players.length)]?.uid;game.turn=rt.turn||0;game.rounds=a.rounds??a.items?.length??1;game.used=rt.used||[];game.pick=a.swap===true&&rt.pick?{index:rt.pick.index,swapped:!!rt.pick.swapped}:null;game.swapEnabled=a.swap===true;
+  if(rt.spin){game.spinTarget=rt.spin.target;game.spin={id:rt.spin.id,startsAt:rt.spin.startsAt,stopsAt:rt.spin.stopsAt,revealAt:rt.spin.revealAt,revealed:!!rt.spin.revealed,index:now>=rt.spin.stopsAt?rt.spin.index:null};if(rt.spin.revealed){const sector=a.sectors?.[rt.spin.index];game.outcome=sector?{label:sector.label,kind:sector.kind,detail:sector.detail,points:sector.points||0,multiplier:Number(sector.multiplier)>1?Number(sector.multiplier):undefined}:a.items[rt.spin.index];if(sector?.kind==='question'){const md=await read(db,s,`wheel:${rt.spin.id}:${rt.spin.target}`),q=sector.questions[md.data.step||0];game.mini={version:md.version,step:md.data.step||0,total:sector.questions.length,question:q?publicActivity(q):null,deadline:q?(md.data.clock||rt.spin.revealAt-(rt.pausedTotal||0))+q.timer*1000+(rt.pausedTotal||0):null,lastCorrect:md.data.lastCorrect};}}}
   if(rt.box){const box=a.boxes?.[rt.box.index];game.box={id:rt.box.id,target:rt.box.target,index:rt.box.index,label:a.items[rt.box.index],kind:box?.kind||(!a.boxes?'challenge':undefined),detail:box?.detail,question:box?.question?publicActivity(box.question):null,answered:!!d.boxes?.includes(rt.box.id)};}
   // Public projector/trainee view receives the official signed number only;
   // written trainer performance notes stay available exclusively in host state.

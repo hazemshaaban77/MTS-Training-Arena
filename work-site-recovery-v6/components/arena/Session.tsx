@@ -69,6 +69,19 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
   if(s.status==='question'&&s.show?.phase==='suspense'){const k=s.code+':drum:'+s.current+':'+s.show?.level;if(endSoundKey.current!==k){endSoundKey.current=k;audio.current?.play('drumroll',o);}}
   if(['completed','archived'].includes(s.status)){const k=s.code+':end';if(endSoundKey.current!==k){endSoundKey.current=k;audio.current?.play('fanfare',o);}}
  },[display,s?.status,s?.show?.phase,s?.show?.level,s?.current,s?.code,quiet]);
+ // Wheel ticks and box burst follow the server state, so a separate projector device hears them too.
+ const gameSoundKey=useRef('');
+ useEffect(()=>{
+  if(!display||!s)return;
+  const o={quiet:quiet||!!s.runtime?.quiet,light:false};
+  const sp=s.spin?.id?'spin:'+s.spin.id:'',bx=s.box?.id?'box:'+s.box.id:'';
+  const key=s.code+':'+s.current+':'+sp+':'+bx;
+  if(gameSoundKey.current===key)return;
+  const first=gameSoundKey.current==='';gameSoundKey.current=key;
+  if(first)return;
+  if(bx)audio.current?.play('burst',o);
+  else if(sp)audio.current?.play('spin',o);
+ },[display,s?.code,s?.current,s?.spin?.id,s?.box?.id,quiet]);
  const refreshLatest=useRef<()=>Promise<void>>(async()=>{});
  const refreshIssued=useRef(0),refreshApplied=useRef(0);
  const lastRefreshError=useRef<string|null>(null);
@@ -309,7 +322,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
  async function command(action:string,index?:number,extra:any={}){if(busy)return;setBusy(true);setError('');try{const result=await api('control',{code,revision:s.revision,action,index,...extra});
   if(result.code){navigate('host',result.code);return;}
   if(['spin','respin','reveal','box','selectturn','showcast'].includes(action))
-   audio.current?.play(action==='spin'||action==='respin'?'spin':action==='box'?'burst':'stage',
+   audio.current?.play(action==='spin'||action==='respin'?'stage':action==='box'?'stage':'stage',
     {quiet:quiet||!!s.runtime?.quiet,light:intensity!=='full'});
   await refresh();}catch(e:any){setError(e.message);await refresh();}finally{setBusy(false);setEndConfirm(false);}}
  function beginSession(){

@@ -62,7 +62,7 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
      <div className="wheel-challenge-card__eyebrow"><Flag size={19}/><span>{t('بطاقة التحدي الرسمية','OFFICIAL CHALLENGE CARD')}</span><b>#{String(spin.index+1).padStart(2,'0')}</b></div>
      <div className="wheel-challenge-card__body">
       <div className="wheel-challenge-card__copy"><small>{g.outcome.kind==='penalty'?t('تحدّي التقييم','ASSESSMENT CHALLENGE'):t('مهمة جديدة','NEW MISSION')}</small>
-       <h3>{g.outcome.label}</h3>
+       <h3>{g.outcome.label}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}
        <p>{g.outcome.detail||a.prompt||t('نفّذ المهمة أمام الفريق','Complete the mission for your team')}</p>
       </div>
       <div className="wheel-challenge-card__spotlight"><span>{t('صاحب التحدي','CHALLENGER')}</span><strong>{turnPlayer?.name||t('المشارك صاحب الدور','Current player')}</strong><small>{t('التقييم من المدرب بعد التنفيذ','Trainer evaluates after completion')}</small></div>
@@ -72,7 +72,7 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
        <><Clock size={18}/><span>{t('بانتظار تنفيذ التحدي وتقييم المدرب','AWAITING PRACTICAL PERFORMANCE & TRAINER REVIEW')}</span></>}
      </footer>
     </article>:
-    <div role="status" aria-live="polite" className={'reveal-result wheel-outcome-grand outcome-'+g.outcome.kind} key={spin.id}><span>✦ {g.outcome.kind||t('النتيجة','OUTCOME')}</span><h3>{g.outcome.label||g.outcome}</h3><p>{g.outcome.detail}</p>{!!g.outcome.points&&g.outcome.kind!=='penalty'&&<strong>{g.outcome.points>0?'+':''}{g.outcome.points}</strong>}</div>
+    <div role="status" aria-live="polite" className={'reveal-result wheel-outcome-grand outcome-'+g.outcome.kind} key={spin.id}><span>✦ {g.outcome.kind||t('النتيجة','OUTCOME')}</span><h3>{g.outcome.label||g.outcome}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}<p>{g.outcome.detail}</p>{!!g.outcome.points&&g.outcome.kind!=='penalty'&&<strong>{g.outcome.points>0?'+':''}{g.outcome.points}</strong>}</div>
    )}
    {pendingGrade&&<p className="wheel-grade-required" role="status">
     <ShieldCheck size={18}/>{t('العجلة متوقفة لحين اعتماد تقييم التحدّي من المدرب. النتيجة هتتسجل على السيرفر قبل الدور الجاي.','The next spin is locked until the trainer commits the practical challenge grade to the server.')}

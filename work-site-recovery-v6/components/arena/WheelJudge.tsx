@@ -19,7 +19,7 @@ export default function WheelJudge({ar,game,session,activity,busy,onControl,mode
  const targetId=isBox?reveal?.target:game?.spinTarget;
  const target=(session.players||[]).find((x:any)=>x.uid===targetId);
  const base=Number(activity.points??1000);
- const weight=Number(activity.weight??1);
+ const weight=Number(activity.weight??1)*(!isBox&&Number(sector?.multiplier)>1?Number(sector.multiplier):1);
  const points=Math.min(10000,Math.round(grade*base*weight/10));
  const delta=direction*points;
  const cleanReason=reason.trim();

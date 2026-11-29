@@ -20,15 +20,23 @@ export function OpenBoxExperience({a,ar,host,actor,usable,closed,busy,g,mine,s,o
  },[g.box?.id,!!g.manualJudgement]);
  const openCount=new Set(used.filter(i=>i>=0&&i<items.length)).size;
  const canChoose=!closed&&!busy&&(host||usable);
+ const pick=g.pick&&Number.isInteger(g.pick.index)?g.pick:null;
+ const canAct=!closed&&!busy&&(host||usable);
  function open(i:number){
   if(!canChoose||(!a.repeatable&&used.includes(i)))return;
   if(host)onControl('box',i);else send('box',{index:i});
  }
+ function confirmOpen(){if(!canAct||!pick)return;if(host)onControl('box',pick.index,{confirm:true});else send('box',{confirm:true});}
+ function swapBox(){if(!canAct||!pick||pick.swapped)return;if(host)onControl('boxswap');else send('boxswap');}
  return <section className="presentation-play box-stage box-stage--vault"
   aria-label={t('لعبة افتح الصندوق','Open the Box game')}>
   <div className="box-vault-heading"><span className="eyebrow"><Sparkles size={17}/>{t('اختار صندوقك… واكتشف المفاجأة','PICK A BOX. UNLOCK THE SURPRISE.')}</span>
    <div className="box-vault-stats"><span><Gift size={16}/>{items.length-openCount} {t('صندوق متبقي','remaining')}</span><span>{openCount}/{items.length} {t('اتفتحوا','opened')}</span></div>
   </div>
+  {pick&&!g.box&&<div className="box-swap-panel" role="status"><strong>{t('اخترت صندوق رقم ','Box chosen: number ')}{pick.index+1}</strong>
+   <p>{pick.swapped?t('اتبدّل الصندوق. افتحه دلوقتي.','Swapped once. Open it now.'):t('تقدر تبدّله مرة واحدة بصندوق المدرب قبل ما تفتحه.','You may swap it once with the trainer\'s box before opening.')}</p>
+   <div><button type="button" className="btn primary" disabled={!canAct} onClick={confirmOpen}>{t('افتح الصندوق','Open it')}</button>
+   {!pick.swapped&&<button type="button" className="btn secondary" disabled={!canAct} onClick={swapBox}>{t('بدّل مرة واحدة','Swap once')}</button>}</div></div>}
   <ArenaBoxVault3D items={items} used={used} active={selectedIndex} canChoose={canChoose} repeatable={!!a.repeatable} onOpen={open} ar={ar}/>
   {g.box&&!retired&&<div className={'box-vault-reveal'+(g.manualJudgement?' box-vault-reveal--retiring':'')} role="status" aria-live="polite" key={g.box.index}>
    <div className="box-vault-reveal__badge"><Sparkles size={21}/>{t('المفاجأة اتكشفت','THE REVEAL')}</div>
