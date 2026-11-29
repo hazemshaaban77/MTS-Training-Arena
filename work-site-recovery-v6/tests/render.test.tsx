@@ -1772,7 +1772,9 @@ test('ImportVerse evidence-marked sixty-minute preset contains all ten engines a
  assert.ok(importVerseQuestions.filter(q=>q.episode===6).every(q=>q.source==='Episode 6 Word script'));
  assert.ok(deck[2].questions.some((q:any)=>q.sourceEpisode===6));
  const fresh=newSessionActivity('Ultimate Game Show','ar');
- assert.equal(fresh.questions.length,7);
+ assert.equal(fresh.questions.length,12);
+ assert.deepEqual(fresh.safeLevels,[6,10]);
+ assert.equal(newSessionActivity('Ultimate Game Show','en').questions.length,12);
  assert.equal(fresh.showFormat,'championship');
  assert.doesNotThrow(()=>validateActivity(structuredClone(fresh)));
  const old=sample('Ultimate Game Show','ar');

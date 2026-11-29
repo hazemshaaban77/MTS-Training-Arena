@@ -12,19 +12,18 @@ import QuestionStudio from './QuestionStudio';
 import {isKnowledgeQuestionType} from '../../lib/question-authoring';
 import {estimateSessionAgenda} from '../../lib/session-planning';
 import {makeSessionStarter,sessionTemplateOptions,type SessionTemplateId} from '../../lib/session-templates';
-/** Fresh Ultimate Game Shows always have a seven-rung championship deck.
+/** Fresh Ultimate Game Shows start with the locked 12-level deck (server minimum stays 7).
+ * Previously: a seven-rung championship deck.
  * Existing saved sessions remain untouched; they retain their original rules. */
+import {GRAND_CHALLENGE_PRIZES,GRAND_CHALLENGE_QUESTIONS,GRAND_CHALLENGE_SAFE_LEVELS} from '../../lib/grand-challenge-deck';
 export function newSessionActivity(type:string,language:'ar'|'en'):Activity{
  const a=sample(type,language);
  if(type!=='Ultimate Game Show')return a;
- const prizes=[100,250,500,1000,2000,3500,5000];
+ const deck=GRAND_CHALLENGE_QUESTIONS;
  return {...a,showFormat:'championship',minimumLevels:7,participation:'individual',
-  betEnabled:false,safeLevels:[3,5],timer:0,
-  questions:prizes.map((points,i)=>({
-   type:'Quiz',prompt:language==='ar'?'السؤال '+(i+1)+' · عدّل السؤال والإجابات من الاستوديو':
-    'Question '+(i+1)+' · edit in the studio',timer:45,points,speed:false,
-   options:language==='ar'?['اختيار أ','اختيار ب','اختيار ج','اختيار د']:['Option A','Option B','Option C','Option D'],correct:0
-  }))};
+  betEnabled:false,safeLevels:GRAND_CHALLENGE_SAFE_LEVELS,timer:0,
+  questions:GRAND_CHALLENGE_PRIZES.map((points,i)=>{const q=deck[i][language];return {
+   type:'Quiz',prompt:q.prompt,timer:45,points,speed:false,options:q.options,correct:q.correct};})};
 }
 export default function Builder({ar,initial,onClose,onCreated,onGoHome,source,live,owner}:{ar:boolean;initial:string;onClose:()=>void;onCreated:(c:string)=>void;onGoHome?:()=>void;source?:any;live?:any;owner?:string}){
  const t=(a:string,e:string)=>ar?a:e,seed=source||{};
