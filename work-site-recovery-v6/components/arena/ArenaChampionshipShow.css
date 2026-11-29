@@ -95,3 +95,52 @@ html body .championship-stage__level-up{background:linear-gradient(90deg,#17995f
  html body .championship-stage__options>button{min-height:56px;padding:8px 26px}
  html body .championship-stage__ladder li{border-radius:12px}
 }
+
+/* ===== Gloss pass: richer elements, light and depth (layout and logic unchanged) ===== */
+html body .championship-stage::before{background:
+ conic-gradient(from 200deg at 18% -8%,transparent 0 8%,#35e0ff2e 11%,transparent 15%),
+ conic-gradient(from 150deg at 82% -8%,transparent 0 8%,#ff3fd12b 11%,transparent 15%),
+ conic-gradient(from 178deg at 50% -12%,transparent 0 5%,#ffd45a30 8%,transparent 11%),
+ radial-gradient(ellipse at 50% 112%,#ffb43a40,transparent 55%)}
+html body .championship-stage__question{
+ background:linear-gradient(180deg,#ffffff22 0,#ffffff08 18%,transparent 19%),linear-gradient(160deg,#16306b,#0a1740 60%,#190a45)!important;
+ border:2px solid #ffd96a!important;border-radius:26px!important;
+ box-shadow:0 0 0 4px #0a1235,0 0 0 6px #ffd96a88,0 0 40px #5a7bff66,0 24px 40px #00000099,inset 0 2px 0 #ffffff55,inset 0 -18px 40px #00000066!important}
+html body .championship-stage__options>button{
+ border:2px solid #ffffff88!important;border-radius:999px!important;overflow:hidden;position:relative;
+ box-shadow:0 8px 0 #0008,0 14px 26px #000a,0 0 22px var(--gc-c,#4a8cff88),inset 0 2px 0 #fff9,inset 0 -14px 22px #0000004d!important;
+ text-shadow:0 2px 4px #0009;transition:transform .15s,filter .15s}
+html body .championship-stage__options>button:nth-child(1){--gc-c:#ff4d6d99;background:linear-gradient(180deg,#ff8aa0 0,#e0243f 48%,#a1102a 52%,#c8203b 100%)!important}
+html body .championship-stage__options>button:nth-child(2){--gc-c:#3fb6ff99;background:linear-gradient(180deg,#8fd6ff 0,#1f86e6 48%,#0f58b0 52%,#1d78d6 100%)!important}
+html body .championship-stage__options>button:nth-child(3){--gc-c:#ffc23f99;background:linear-gradient(180deg,#ffe38a 0,#f0a416 48%,#b36a06 52%,#e08f10 100%)!important}
+html body .championship-stage__options>button:nth-child(4){--gc-c:#3fe08f99;background:linear-gradient(180deg,#a3f5c2 0,#1fc468 48%,#0f8444 52%,#1aa85a 100%)!important}
+html body .championship-stage__options>button::after{content:"";position:absolute;left:4%;right:4%;top:3px;height:42%;border-radius:999px;background:linear-gradient(180deg,#ffffff88,#ffffff08);pointer-events:none}
+html body .championship-stage__options>button:not(:disabled):hover{transform:translateY(-3px) scale(1.015);filter:brightness(1.12)}
+html body .championship-stage__options>button.selected{filter:brightness(1.18) saturate(1.2);box-shadow:0 0 0 4px #fff,0 0 36px 8px #ffe27acc,0 10px 24px #000a,inset 0 2px 0 #fffc!important}
+html body .championship-stage__ladder li{
+ background:linear-gradient(180deg,#ffffff2a,#ffffff05 45%,#0000002a),linear-gradient(90deg,#1b2f7a,#0d1b4d)!important;
+ border:1px solid #ffffff44!important;border-radius:12px!important;box-shadow:0 4px 10px #0009,inset 0 1px 0 #ffffff66}
+html body .championship-stage__ladder li.safe{background:linear-gradient(180deg,#ffffff44,#ffffff05 45%,#0000002a),linear-gradient(90deg,#7a5200,#3d2a00)!important;border-color:#ffd96a!important;box-shadow:0 0 14px #ffc23f88,inset 0 1px 0 #fff8}
+html body .championship-stage__ladder li.won{background:linear-gradient(180deg,#ffffff44,#ffffff05 45%,#0000002a),linear-gradient(90deg,#0f8a50,#07502f)!important;box-shadow:0 0 12px #3fe08f77,inset 0 1px 0 #fff8}
+html body .championship-stage__ladder li.active{background:linear-gradient(180deg,#fff7c4,#ffcc3a 50%,#e08f10)!important;color:#2a1600!important;box-shadow:0 0 0 2px #fff,0 0 28px 6px #ffd45acc,inset 0 2px 0 #fff!important;text-shadow:0 1px 0 #fff8}
+html body .championship-stage__contestant .championship-stage__clock{box-shadow:0 0 0 3px #ffd96a,0 0 26px 4px #38e1ffaa,inset 0 3px 8px #fff6,inset 0 -8px 14px #0006!important;background:radial-gradient(circle at 35% 28%,#5fd0ff,#143d9b 60%,#081a52)!important}
+html body .championship-stage__lifelines>div:first-of-type button{
+ background:radial-gradient(circle at 32% 25%,#fff 0,#ffe27a 14%,#f0a416 52%,#8a4e04 100%)!important;color:#2a1600!important;
+ border:2px solid #fff6c8!important;box-shadow:0 6px 0 #5a3202,0 10px 20px #000a,0 0 22px #ffc23f99,inset 0 -6px 10px #7a4a0455!important}
+html body .championship-stage__lifelines button.used{filter:grayscale(1) brightness(.6)}
+html body .championship-stage__submit{background:linear-gradient(180deg,#ffffffaa 0,#ffffff00 16%),linear-gradient(180deg,#5ff0a8,#10b060 55%,#0a7a40)!important;box-shadow:0 6px 0 #05502a,0 12px 24px #000a,0 0 26px #3fe08f99!important;border-radius:999px!important}
+html body .championship-stage__spotlight{filter:drop-shadow(0 0 22px #ffe27acc)}
+/* hex answer tiles: colour the inner fill per answer, gloss on top */
+html body .championship-stage__options>button{border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;background:linear-gradient(180deg,#fff,#ffd96a 40%,#9a6a10)!important}
+html body .championship-stage__options>button:nth-child(1)::before{background:linear-gradient(180deg,#ff6b86 0,#d81f3d 50%,#8e0c25 52%,#b81a35 100%)}
+html body .championship-stage__options>button:nth-child(2)::before{background:linear-gradient(180deg,#6cc6ff 0,#1b7ee0 50%,#0b4a9e 52%,#176bc4 100%)}
+html body .championship-stage__options>button:nth-child(3)::before{background:linear-gradient(180deg,#ffd868 0,#eb9a0e 50%,#a35c04 52%,#d4830c 100%)}
+html body .championship-stage__options>button:nth-child(4)::before{background:linear-gradient(180deg,#7ceeaa 0,#16bb5f 50%,#0b7a3d 52%,#15a055 100%)}
+html body .championship-stage__options>button::after{left:6%;right:6%;top:5px;height:40%;clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
+html body .championship-stage__options>button.selected::before{background:linear-gradient(180deg,#fffbe0 0,#ffd45a 50%,#ff9f1c 100%)}
+html body .championship-stage__options>button.selected::after{opacity:.5}
+html body .championship-stage__options>button.removed{opacity:.28!important}
+html body .championship-stage__options>button:disabled:not(.selected):not(.removed){filter:saturate(.55) brightness(.7)}
+html body .championship-stage__options>button:disabled:not(.selected):not(.removed){filter:none}
+html body .championship-stage__options>button:not(.selected)>b{color:#fff;text-shadow:0 2px 0 #0007,0 0 10px #0008}
+html body .championship-stage__options>button:not(.selected){text-shadow:0 2px 3px #0009}
