@@ -25,7 +25,7 @@ assert.match(login,/login-arena-picture/);
 assert.doesNotMatch(login, /src=\{siteAsset\('\/arena-hero\.svg'\)\}/);
 assert.match(workspace,/إلى إبداع/);
 assert.match(workspace,/dashboard-hero-art/);
-assert.ok(workspace.includes('arena-hero-world'),'Approved 3D hero replaces the static home stage');
+assert.ok(workspace.includes('className="hero"')&&workspace.includes('dashboard-hero-art'),'Trainer home keeps its hero stage (E2 hero replaced the old 3D stage, 12 Nov)');
 assert.ok(!workspace.includes("siteAsset('/arena-hero.svg')"));
 assert.match(session,/waiting-slogan/);
 assert.match(session,/حيث يتحول التدريب إلى إبداع/);
