@@ -52,7 +52,9 @@ export async function gameInteract(db:D1Database,s:any,a:any,rt:any,p:any,b:any,
     const statements:D1PreparedStatement[]=[];if(target)statements.push(db.prepare('INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? FROM sessions WHERE code=? AND revision=?').bind(s.code,'box:'+id,target,s.current,'box',points,JSON.stringify({box:i}),now,s.code,s.revision));
     statements.push(db.prepare('UPDATE sessions SET runtime=?,reveal=?,revision=revision+1 WHERE code=? AND revision=?').bind(JSON.stringify(rt),i,s.code,s.revision));const result=await batch(db,statements);if(!result.at(-1)?.meta.changes)fail('STALE',409);return {ok:true};
    }else if(b.action!=='selectturn'){
-    const sectors=a.sectors||a.items.map((label:string)=>({label,repeatable:true}));const available=sectors.map((_:any,i:number)=>i).filter((i:number)=>sectors[i].repeatable||!rt.used?.includes(i));if(!available.length)fail('ROUNDS_COMPLETE',409);
+    const sectors=a.sectors||a.items.map((label:string)=>({label,repeatable:true}));let available=sectors.map((_:any,i:number)=>i).filter((i:number)=>sectors[i].repeatable||!rt.used?.includes(i));if(!available.length)fail('ROUNDS_COMPLETE',409);
+    // Never land on the same slice twice in a row when another slice is available.
+    if(available.length>1&&Number.isInteger(rt.spin?.index)&&b.action!=='respin')available=available.filter((i:number)=>i!==rt.spin.index);
     const index=available[fairIndex(available.length)],id=crypto.randomUUID(),duration=(a.spinDuration??6)*1000;
     // Three-second pre-spin is issued by the server; both phone and projector
     // use startsAt, never a local countdown. Previously this was only 450ms.

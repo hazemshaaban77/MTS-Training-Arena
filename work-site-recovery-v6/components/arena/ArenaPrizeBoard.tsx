@@ -1,6 +1,6 @@
 'use client';
 import './ArenaPrizeBoard.css';
-import {Crown,Medal,Trophy} from 'lucide-react';
+import {Crown,Gift,Medal,Trophy} from 'lucide-react';
 
 /** Final podium: the very last thing on the projector. Read-only, uses the
  * server-confirmed ranking (s.teams / s.individual). It invents no prizes. */
@@ -18,7 +18,7 @@ export default function ArenaPrizeBoard({s,ar}:{s:any;ar:boolean}){
     <span className="prize-board__medal">{i===0?<Crown size={34}/>:<Medal size={30}/>}</span>
     <b className="prize-board__name">{String(r.name||r.team||'').slice(0,40)||names[i]}</b>
     <strong className="prize-board__score">{Number(r.score).toLocaleString(ar?'ar-EG':'en-US')}<small>{t('نقطة','PTS')}</small></strong>
-    <span className="prize-board__block"><em>{i+1}</em><i>{names[i]}</i></span>
+    {s?.prizes?.[i]&&<span className="prize-board__prize"><Gift size={16}/>{String(s.prizes[i])}</span>}<span className="prize-board__block"><em>{i+1}</em><i>{names[i]}</i></span>
    </div>;})}
   </div>
  </section>;
