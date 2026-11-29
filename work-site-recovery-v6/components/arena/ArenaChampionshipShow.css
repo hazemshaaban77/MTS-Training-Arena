@@ -144,3 +144,23 @@ html body .championship-stage__options>button:disabled:not(.selected):not(.remov
 html body .championship-stage__options>button:disabled:not(.selected):not(.removed){filter:none}
 html body .championship-stage__options>button:not(.selected)>b{color:#fff;text-shadow:0 2px 0 #0007,0 0 10px #0008}
 html body .championship-stage__options>button:not(.selected){text-shadow:0 2px 3px #0009}
+
+/* ===== Palette: midnight navy + carnival crimson, gold accent (matches the red wheel) ===== */
+html body .championship-stage::before{background:
+ conic-gradient(from 200deg at 18% -8%,transparent 0 8%,#ffd45a2e 11%,transparent 15%),
+ conic-gradient(from 150deg at 82% -8%,transparent 0 8%,#e0243f33 11%,transparent 15%),
+ conic-gradient(from 178deg at 50% -12%,transparent 0 5%,#ffd45a38 8%,transparent 11%),
+ radial-gradient(ellipse at 50% 112%,#c8203b44,transparent 55%)}
+html body .championship-stage__options>button:nth-child(n)::before{background:linear-gradient(180deg,#2b4fb8 0,#12307f 50%,#081c5a 52%,#0d2a78 100%)}
+html body .championship-stage__options>button:nth-child(n){background:linear-gradient(180deg,#fff0b8,#ffd45a 40%,#a8740f)!important}
+html body .championship-stage__options>button:nth-child(n)>b{color:#ffd45a}
+html body .championship-stage__options>button:not(:disabled):not(.selected):hover::before{background:linear-gradient(180deg,#ef5a73 0,#c8203b 50%,#8e0c25 52%,#b01a35 100%)}
+html body .championship-stage__options>button:not(.selected)>b{color:#ffd45a}
+html body .championship-stage__options>button.selected::before{background:linear-gradient(180deg,#fff3c0 0,#ffd45a 50%,#e8a317 100%)}
+html body .championship-stage__ladder li{background:linear-gradient(180deg,#ffffff2a,#ffffff05 45%,#0000002a),linear-gradient(90deg,#16296b,#0a1745)!important}
+html body .championship-stage__ladder li.won{background:linear-gradient(180deg,#ffffff44,#ffffff05 45%,#0000002a),linear-gradient(90deg,#c8203b,#7d0f26)!important;box-shadow:0 0 12px #e0243f77,inset 0 1px 0 #fff8}
+html body .championship-stage__ladder li.safe{background:linear-gradient(180deg,#ffffff44,#ffffff05 45%,#0000002a),linear-gradient(90deg,#16296b,#0a1745)!important;border-color:#ffd45a!important;box-shadow:0 0 14px #ffd45a99,inset 0 1px 0 #fff8}
+html body .championship-stage__ladder li.safe.won{background:linear-gradient(180deg,#ffffff44,#ffffff05 45%,#0000002a),linear-gradient(90deg,#c8203b,#7d0f26)!important}
+html body .championship-stage__contestant .championship-stage__clock{box-shadow:0 0 0 3px #ffd45a,0 0 26px 4px #ffd45a88,inset 0 3px 8px #fff6,inset 0 -8px 14px #0006!important;background:radial-gradient(circle at 35% 28%,#4a6fe0,#12307f 60%,#081c5a)!important}
+html body .championship-stage__submit{background:linear-gradient(180deg,#ffffffaa 0,#ffffff00 16%),linear-gradient(180deg,#ef5a73,#c8203b 55%,#8e0c25)!important;color:#fff!important;box-shadow:0 6px 0 #4d0614,0 12px 24px #000a,0 0 26px #e0243f99!important}
+html body .championship-stage__question{border-color:#ffd45a!important}
