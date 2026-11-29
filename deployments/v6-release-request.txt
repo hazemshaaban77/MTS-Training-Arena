@@ -224,3 +224,4 @@ Do not claim ALL ten gameplay mechanics are fully 3D; only the ten opener worlds
 
 Release request 2026-11-29: owner (Hazem) asked by WhatsApp voice note to publish the E2 login, games, trainer-restyle and projector updates on the existing V6 Pages site. Front end only. Backend Worker is NOT changed by this release. Rollback source: f1be5e9e (previous V6 release).
 release: rules pass 29 Nov 2026 19:10 (warm-up, swap box, double points, reserve)
+release: editor v2 wheel and box 29 Nov 2026 20:35
