@@ -1,3 +1,50 @@
+// lib/learning-rules.ts
+var learningTypes = ["Quiz", "True/False", "Dropdown", "Fill Blank", "Match It", "Order It", "Image Hotspot"];
+function learningQuestion(a) {
+  return !!a && learningTypes.includes(a.type) && !a.questions && a.mainType !== "Ultimate Game Show" && a.scored !== false;
+}
+function learningScore(a, base, correct, input) {
+  const power = input.powerUp || "none", confidence = input.confidence;
+  if (!["none", "double", "shield"].includes(power)) throw Error("POWER_UP");
+  if ((power !== "none" || confidence != null) && !learningQuestion(a)) throw Error("LEARNING_DISABLED");
+  if (power !== "none" && (!a.powerUps || a.learningMode === "practice")) throw Error("LEARNING_DISABLED");
+  if (a.confidencePoints) {
+    if (![1, 2, 3].includes(confidence)) throw Error("CONFIDENCE");
+  } else if (confidence != null) throw Error("LEARNING_DISABLED");
+  if (a.learningMode === "practice") return { points: 0, power: "none", confidence: null };
+  let points = base;
+  if (a.confidencePoints) points += correct === 1 ? confidence * 100 : -(confidence - 1) * 100;
+  if (power === "double" && correct === 1) points *= 2;
+  if (power === "shield" && correct === 0) points = Math.max(0, points);
+  return { points, power, confidence: confidence ?? null };
+}
+function reviewQuestions(deck, answers, current, mode) {
+  const candidates = deck.map((a, round) => {
+    const rows = answers.filter((x) => x.round === round && (x.correct === 0 || x.correct === 1));
+    const wrong = rows.filter((x) => x.correct === 0);
+    return { a, round, rows, wrong, ratio: rows.length ? wrong.length / rows.length : 0 };
+  }).filter((x) => x.round <= current && learningQuestion(x.a) && !x.a.reviewMode && x.a.learningMode !== "practice" && x.wrong.length > 0 && (mode === "redemption" || x.ratio >= 0.3));
+  if (mode === "smart") candidates.sort((a, b) => b.ratio - a.ratio || b.wrong.length - a.wrong.length || a.round - b.round);
+  return candidates.slice(0, 20).map(({ a, round, wrong }) => ({
+    ...a,
+    questions: void 0,
+    reviewMode: mode,
+    sourceRound: round,
+    reviewPlayers: wrong.map((x) => x.player),
+    powerUps: false,
+    confidencePoints: false,
+    speed: false,
+    learningMode: "classic",
+    points: Math.min(500, a.points ?? 1e3),
+    weight: 1,
+    wrongPenalty: 0,
+    revealMode: "manual",
+    participation: "all",
+    betEnabled: false,
+    section: mode === "smart" ? "Smart repetition" : "Redemption round"
+  }));
+}
+
 // lib/upstream/activity-contract.mjs
 var TYPES = Object.freeze(["Quiz", "Live Poll", "Order It", "Match It", "Categorize", "Spin Wheel", "Open the Box", "Flashcards", "Ultimate Game Show", "Scenario Challenge", "Dropdown"]);
 var object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -80,6 +127,44 @@ function evaluateActivity(a, answer) {
   return { graded: true, correct, points: correct ? 100 : 0 };
 }
 
+// lib/reveal-policy.mjs
+var REVEAL_DELAY_SECONDS = [0, 2, 3, 5];
+var REVEAL_FX = ["light", "standard", "cinematic"];
+var special = /* @__PURE__ */ new Set([
+  "Meta Plan",
+  "Categorize",
+  "Scenario Challenge",
+  "Escape Room",
+  "Wheel of Fortune",
+  "Spin Wheel",
+  "Open the Box",
+  "Flashcards"
+]);
+var canConfigureAnswerReveal = (activity) => {
+  if (!activity || special.has(activity.type)) return false;
+  if (activity.showFormat === "championship" || activity.mainType === "Ultimate Game Show" && activity.showFormat === "championship") return false;
+  return true;
+};
+function revealPolicy(activity, settings = {}) {
+  const configurable = canConfigureAnswerReveal(activity);
+  const mode = activity?.revealMode === "manual" || activity?.revealMode === "auto" ? activity.revealMode : settings.reveal === "manual" ? "manual" : "auto";
+  const seconds = REVEAL_DELAY_SECONDS.includes(activity?.revealDelay) ? activity.revealDelay : 0;
+  const fx = REVEAL_FX.includes(activity?.revealFx) ? activity.revealFx : "cinematic";
+  const sound = activity?.revealSound === true;
+  return { configurable, mode, delayMs: seconds * 1e3, seconds, fx, sound };
+}
+function initialRevealRuntime(activity, settings = {}, at) {
+  const p = revealPolicy(activity, settings);
+  if (!p.configurable) return { keyRevealed: false, keyRevealAt: null, keyRevealedAt: null };
+  if (p.mode === "manual") return { keyRevealed: false, keyRevealAt: null, keyRevealedAt: null };
+  return {
+    keyRevealed: p.delayMs === 0,
+    keyRevealAt: at + p.delayMs,
+    keyRevealedAt: p.delayMs === 0 ? at : null
+  };
+}
+var dueAutoReveal = (runtime, now) => runtime?.keyRevealed !== true && Number.isFinite(runtime?.keyRevealAt) && runtime.keyRevealAt <= now;
+
 // lib/domain.mjs
 var ok = (v) => {
   if (!v) throw Error("DECK");
@@ -92,9 +177,29 @@ var presentation = (type) => ["Spin Wheel", "Wheel of Fortune", "Open the Box", 
 var unscored = (a) => ["Meta Plan", "Categorize", "Live Poll", "Flashcards"].includes(a.type) || a.scored === false;
 function validateActivity2(a, depth = 0) {
   ok(a && typeof a === "object" && !Array.isArray(a) && depth <= 3 && str2(a.prompt) && Number.isInteger(a.timer) && a.timer >= 0 && a.timer <= 3600);
+  if (a.revealMode !== void 0) ok(["manual", "auto"].includes(a.revealMode));
+  if (a.revealDelay !== void 0) ok(REVEAL_DELAY_SECONDS.includes(a.revealDelay));
+  if (a.revealFx !== void 0) ok(REVEAL_FX.includes(a.revealFx));
+  if (a.revealSound !== void 0) ok(typeof a.revealSound === "boolean");
   if (a.media != null) {
     ok(a.media && typeof a.media === "object" && ["image", "video"].includes(a.media.type) && str2(a.media.url, 2048) && /^https:\/\/[^\s]+$/i.test(a.media.url) && (!a.media.alt || typeof a.media.alt === "string" && a.media.alt.length <= 200));
   }
+  if (a.learningMode !== void 0) ok(["classic", "speed", "practice"].includes(a.learningMode));
+  for (const key of ["powerUps", "confidencePoints"]) if (a[key] !== void 0) ok(typeof a[key] === "boolean");
+  if (a.learningMode || a.powerUps || a.confidencePoints) {
+    ok(["Quiz", "True/False", "Dropdown", "Fill Blank", "Match It", "Order It", "Image Hotspot"].includes(a.type));
+    if (a.learningMode === "practice") {
+      ok(!a.powerUps && !a.confidencePoints);
+      a.timer = 0;
+      a.speed = false;
+    }
+    if (a.learningMode === "classic") a.speed = false;
+    if (a.learningMode === "speed") {
+      ok(a.timer > 0);
+      a.speed = true;
+    }
+  }
+  if (a.videoCheckpoint !== void 0) ok(a.media?.type === "video" && /\.(mp4|webm)(\?|$)/i.test(a.media.url) && Number.isFinite(a.videoCheckpoint) && a.videoCheckpoint >= 0 && a.videoCheckpoint <= 3600 && a.timer === 0);
   const type = a.type;
   if (type === "Ultimate Game Show" && a.showFormat === "championship") {
     if (!Array.isArray(a.questions) || a.questions.length < (a.minimumLevels === 7 ? 7 : 2) || a.questions.length > 20) throw Error("DECK");
@@ -103,6 +208,13 @@ function validateActivity2(a, depth = 0) {
     const amounts = a.questions.map((q) => q.points);
     ok(amounts.every((p, i) => Number.isInteger(p) && p > 0 && p <= 1e4 && (i === 0 || p > amounts[i - 1])));
     ok(Array.isArray(a.safeLevels) && a.safeLevels.length <= 3 && new Set(a.safeLevels).size === a.safeLevels.length && a.safeLevels.every((x) => Number.isInteger(x) && x >= 1 && x <= a.questions.length));
+    if (a.reserve !== void 0) {
+      ok(Array.isArray(a.reserve) && a.reserve.length <= a.questions.length);
+      for (const g of a.reserve) {
+        ok(Array.isArray(g) && g.length <= 5);
+        for (const q of g) ok(q && q.type === "Quiz" && typeof q.prompt === "string" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correct) && q.correct >= 0 && q.correct < 4 && Number.isInteger(q.timer) && q.timer >= 5 && q.timer <= 300);
+      }
+    }
     ok(a.participation === "individual" && a.betEnabled !== true);
     return a;
   }
@@ -138,6 +250,7 @@ function validateActivity2(a, depth = 0) {
     if (a.sectors) {
       ok(Array.isArray(a.sectors) && a.sectors.length >= 2 && a.sectors.length <= 20);
       for (const s of a.sectors) {
+        ok(s.multiplier === void 0 || s.multiplier === 2 || s.multiplier === 3);
         ok(str2(s.label, 100) && ["question", "prize", "penalty", "mystery", "challenge"].includes(s.kind) && Number.isInteger(s.points ?? 0) && Math.abs(s.points ?? 0) <= 1e4);
         if (s.kind === "question") {
           ok(Array.isArray(s.questions) && s.questions.length > 0 && s.questions.length <= 30);
@@ -208,10 +321,10 @@ function flattenDeck(activities) {
   activities.forEach((root, group) => {
     let step = 0;
     function visit(a, parent = null) {
-      const merged = parent ? { ...a, timer: a.timer ?? parent.timer, weight: a.weight ?? parent.weight ?? 1, points: a.points ?? parent.points ?? 1e3, wrongPenalty: a.wrongPenalty ?? parent.wrongPenalty ?? 0, speed: a.speed ?? parent.speed ?? true, section: a.section || parent.section || parent.prompt, betEnabled: a.betEnabled ?? parent.betEnabled ?? false, participation: a.participation ?? parent.participation ?? "all", stageTheme: a.stageTheme ?? parent.stageTheme ?? "orbital", progression: a.progression || parent.progression || "manual" } : { ...a };
+      const merged = parent ? { ...a, timer: a.timer ?? parent.timer, revealMode: a.revealMode ?? parent.revealMode, revealDelay: a.revealDelay ?? parent.revealDelay, revealFx: a.revealFx ?? parent.revealFx, revealSound: a.revealSound ?? parent.revealSound, weight: a.weight ?? parent.weight ?? 1, points: a.points ?? parent.points ?? 1e3, wrongPenalty: a.wrongPenalty ?? parent.wrongPenalty ?? 0, speed: a.speed ?? parent.speed ?? true, section: a.section || parent.section || parent.prompt, betEnabled: a.betEnabled ?? parent.betEnabled ?? false, participation: a.participation ?? parent.participation ?? "all", stageTheme: a.stageTheme ?? parent.stageTheme ?? "orbital", progression: a.progression || parent.progression || "manual" } : { ...a };
       if (a.questions && !(a.type === "Ultimate Game Show" && a.showFormat === "championship")) {
         for (const q of a.questions) visit(q, merged);
-      } else flat.push({ ...merged, mainType: root.type, group, step: step++, revealDelay: root.type === "Ultimate Game Show" ? 2e3 : 0 });
+      } else flat.push({ ...merged, mainType: root.type, group, step: step++ });
     }
     visit(root);
   });
@@ -220,7 +333,7 @@ function flattenDeck(activities) {
 function publicActivity(a, { closed = false, reveal = null, host = false } = {}) {
   if (!a) return null;
   const r = JSON.parse(JSON.stringify(a));
-  for (const k of ["correct", "order", "pairs", "assignments", "backs", "accepted", "regions", "nodes", "rooms", "sectors", "boxes", "questions", "explanation"]) delete r[k];
+  for (const k of ["correct", "order", "pairs", "assignments", "backs", "accepted", "regions", "nodes", "rooms", "sectors", "boxes", "questions", "reserve", "explanation", "reviewPlayers"]) delete r[k];
   if (a.sectors) r.sectors = a.sectors.map((s, i) => ({
     label: host ? s.label : String(i + 1),
     kind: host ? s.kind : "hidden",
@@ -268,7 +381,7 @@ function evaluate(a, answer) {
     if (!Array.isArray(answer) || answer.length !== a.items.length || !answer.every((x) => idx(x, a.categories.length))) throw Error("ANSWER");
     correct = answer.every((x, i) => x === a.assignments[i]);
   } else throw Error("ANSWER");
-  return { correct: unscored(a) ? null : Number(correct), evaluation: Number(correct), points: correct && !unscored(a) ? a.points ?? 1e3 : !correct && !unscored(a) ? -(a.wrongPenalty || 0) : 0 };
+  return { correct: unscored(a) ? null : Number(correct), evaluation: Number(correct), points: a.learningMode === "practice" ? 0 : correct && !unscored(a) ? a.points ?? 1e3 : !correct && !unscored(a) ? -(a.wrongPenalty || 0) : 0 };
 }
 function grade(a, answer, { remaining = 1, duration = 1 } = {}) {
   const g = evaluate(a, answer);
@@ -309,9 +422,9 @@ function nextState(s, action, now, index) {
         paused: 0,
         remaining: 0,
         reveal: null,
-        runtime: JSON.stringify({ ...JSON.parse(s.runtime || "{}"), show: { phase: "casting", current: null, attempts: [], usedContestants: [], audienceVotes: {}, lastCompleted: null }, phase: "casting", targets: [], spin: void 0, box: void 0 })
+        runtime: JSON.stringify({ ...JSON.parse(s.runtime || "{}"), show: { phase: "casting", current: null, attempts: [], usedContestants: [], audienceVotes: {}, lastCompleted: null }, phase: "casting", targets: [], keyRevealed: false, keyRevealAt: null, keyRevealedAt: null, spin: void 0, box: void 0 })
       };
-    return { ...n, current, status: "question", started_at: now, deadline: a.participation && a.participation !== "all" || a.betEnabled ? null : a.timer ? now + a.timer * 1e3 : null, paused: 0, remaining: 0, reveal: null, runtime: JSON.stringify({ ...JSON.parse(s.runtime || "{}"), spin: void 0, box: void 0, metaCount: void 0, addedTime: 0, keyRevealed: false, targets: [], phase: a.participation && a.participation !== "all" ? "casting" : a.betEnabled ? "betting" : "answering", used: [], turn: 0, target: null }) };
+    return { ...n, current, status: "question", started_at: now, deadline: a.participation && a.participation !== "all" || a.betEnabled ? null : a.timer ? now + a.timer * 1e3 : null, paused: 0, remaining: 0, reveal: null, runtime: JSON.stringify({ ...JSON.parse(s.runtime || "{}"), spin: void 0, box: void 0, metaCount: void 0, addedTime: 0, keyRevealed: false, keyRevealAt: null, keyRevealedAt: null, targets: [], phase: a.participation && a.participation !== "all" ? "casting" : a.betEnabled ? "betting" : "answering", used: [], turn: 0, target: null }) };
   }
   if (action === "close") {
     if (s.status !== "question") throw Error("STATE");
@@ -541,7 +654,7 @@ async function saveProgress(db, s, actor, old, data, events = [], now = Date.now
 }
 async function settleWheel(db, s, a, rt, now) {
   if (!rt.spin || rt.spin.revealed || rt.spin.revealAt > now) return;
-  const spin = { ...rt.spin, revealed: true }, sector = a.sectors?.[spin.index], points = ["question", "challenge", "penalty"].includes(sector?.kind) ? 0 : Math.round((sector?.points ?? 0) * (a.weight ?? 1));
+  const spin = { ...rt.spin, revealed: true }, sector = a.sectors?.[spin.index], points = ["question", "challenge", "penalty"].includes(sector?.kind) ? 0 : Math.round((sector?.points ?? 0) * (a.weight ?? 1) * (Number(sector?.multiplier) > 1 ? Number(sector.multiplier) : 1));
   const next = { ...rt, spin, used: sector?.repeatable ? rt.used : [.../* @__PURE__ */ new Set([...rt.used || [], spin.index])], turn: (rt.turn || 0) + 1, target: null };
   const statements = [];
   if (spin.target) statements.push(db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? FROM sessions WHERE code=? AND revision=?").bind(s.code, `wheel:${s.current}:${spin.id}`, spin.target, s.current, "wheel", points, JSON.stringify({ sector: spin.index, turn: rt.turn }), now, s.code, s.revision));
@@ -553,11 +666,15 @@ async function settleWheel(db, s, a, rt, now) {
 }
 async function gameInteract(db, s, a, rt, p, b, now, host) {
   if (s.status !== "question" || s.paused) fail2("CLOSED", 409);
-  if (["selectturn", "spin", "respin", "box"].includes(b.action)) {
+  if (["selectturn", "spin", "respin", "box", "boxswap"].includes(b.action)) {
     if (!["Wheel of Fortune", "Spin Wheel", "Open the Box"].includes(a.type)) fail2("STATE", 409);
     const players = (await db.prepare("SELECT id,name,team FROM players WHERE session=? AND approval='approved' AND eligible_from<=? ORDER BY joined_at").bind(s.code, s.current).all()).results;
     if (!players.length) fail2("PLAYER");
     let target = rt.target || players[(rt.turn || 0) % players.length].id;
+    const previousSpin = rt.spin;
+    const pendingManualWheelGrade = ["Wheel of Fortune", "Spin Wheel"].includes(a.type) && previousSpin?.revealed && ["challenge", "penalty"].includes(a.sectors?.[previousSpin.index]?.kind) && !rt.judgements?.[previousSpin.id];
+    if (pendingManualWheelGrade && ["spin", "respin", "selectturn"].includes(b.action))
+      fail2("GRADE_REQUIRED", 409);
     if (b.action === "selectturn") {
       if (!host) fail2("FORBIDDEN", 403);
       if (b.mode === "random") target = players[fairIndex(players.length)].id;
@@ -584,11 +701,32 @@ async function gameInteract(db, s, a, rt, p, b, now, host) {
         if (rt.spin?.revealed) fail2("IMMUTABLE", 409);
         await audit(db, s.owner, s.code, "wheel-respin", { reason: b.reason, previous: rt.spin?.id });
       }
+      if (a.type === "Open the Box" && a.swap === true && b.action === "boxswap") {
+        if (!rt.pick || rt.pick.swapped) fail2("STATE", 409);
+        const free = a.items.map((_, k) => k).filter((k) => k !== rt.pick.index && (a.repeatable || !rt.used?.includes(k)));
+        if (!free.length) fail2("STATE", 409);
+        rt = { ...rt, target, pick: { index: free[fairIndex(free.length)], target, swapped: true } };
+        const r2 = await writeSession(db, s, { ...s, runtime: JSON.stringify(rt), revision: s.revision + 1 });
+        if (!r2.meta.changes) fail2("STALE", 409);
+        return { ok: true };
+      }
+      if (b.action === "boxswap") fail2("ACTION");
+      if (a.type === "Open the Box" && a.swap === true && b.action === "box" && !(b.confirm === true && rt.pick)) {
+        const i = b.index;
+        if (!Number.isInteger(i) || i < 0 || i >= a.items.length || rt.used?.includes(i) && !a.repeatable) fail2("STATE", 409);
+        rt = { ...rt, target, pick: { index: i, target, swapped: false } };
+        const r2 = await writeSession(db, s, { ...s, runtime: JSON.stringify(rt), revision: s.revision + 1 });
+        if (!r2.meta.changes) fail2("STALE", 409);
+        return { ok: true };
+      }
+      if (b.action === "box" && rt.pick && b.confirm === true) {
+        b = { ...b, index: rt.pick.index };
+      }
       if (b.action === "box") {
         const i = b.index;
         if (!Number.isInteger(i) || i < 0 || i >= a.items.length || rt.used?.includes(i) && !a.repeatable) fail2("STATE", 409);
         const box = a.boxes?.[i] || (!a.boxes ? { kind: "challenge", detail: a.items[i] } : void 0), id = crypto.randomUUID();
-        rt = { ...rt, target, box: { id, index: i, target, done: !box?.question }, used: [...rt.used || [], i], turn: (rt.turn || 0) + 1 };
+        rt = { ...rt, target, pick: void 0, box: { id, index: i, target, done: !box?.question }, used: [...rt.used || [], i], turn: (rt.turn || 0) + 1 };
         const points = box?.kind === "surprise" && !box.question ? Math.round((box.points || 0) * (a.weight ?? 1)) : 0;
         const statements = [];
         if (target) statements.push(db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? FROM sessions WHERE code=? AND revision=?").bind(s.code, "box:" + id, target, s.current, "box", points, JSON.stringify({ box: i }), now, s.code, s.revision));
@@ -598,10 +736,12 @@ async function gameInteract(db, s, a, rt, p, b, now, host) {
         return { ok: true };
       } else if (b.action !== "selectturn") {
         const sectors = a.sectors || a.items.map((label) => ({ label, repeatable: true }));
-        const available = sectors.map((_, i) => i).filter((i) => sectors[i].repeatable || !rt.used?.includes(i));
+        let available = sectors.map((_, i) => i).filter((i) => sectors[i].repeatable || !rt.used?.includes(i));
         if (!available.length) fail2("ROUNDS_COMPLETE", 409);
+        if (available.length > 1 && Number.isInteger(rt.spin?.index) && b.action !== "respin") available = available.filter((i) => i !== rt.spin.index);
         const index = available[fairIndex(available.length)], id = crypto.randomUUID(), duration = (a.spinDuration ?? 6) * 1e3;
-        rt = { ...rt, target, spin: { id, index, target, startsAt: now + 450, stopsAt: now + 450 + duration, revealAt: now + 450 + duration, revealed: false } };
+        const startsAt = now + 3e3, stopsAt = startsAt + duration;
+        rt = { ...rt, target, spin: { id, index, target, startsAt, stopsAt, revealAt: stopsAt, revealed: false } };
       }
     }
     const r = await writeSession(db, s, { ...s, runtime: JSON.stringify(rt), revision: s.revision + 1 });
@@ -634,19 +774,20 @@ async function gameInteract(db, s, a, rt, p, b, now, host) {
       fail2("FORBIDDEN", 403);
     if (!item || !isBox && !item.revealed || !["challenge", "penalty"].includes(challenge?.kind) || !item.target)
       fail2("STATE", 409);
+    if (b.revealId !== item.id || b.target !== item.target) fail2("STALE", 409);
     if (rt.judgements?.[item.id]) fail2("ALREADY_GRADED", 409);
-    const reason = String(b.reason || "").trim() || "Trainer performance grade / 10", awardId = b.adjustmentId;
-    if (reason.length > 280 || typeof awardId !== "string" || !/^[0-9a-fA-F-]{36}$/.test(awardId)) fail2("AWARD");
+    const reason = typeof b.reason === "string" ? b.reason.trim() : "", awardId = b.adjustmentId;
+    if (reason.length < 5 || reason.length > 280 || typeof awardId !== "string" || !/^[0-9a-fA-F-]{36}$/.test(awardId)) fail2("AWARD", 400);
     const grade2 = b.grade === void 0 ? null : b.grade;
     if (isBox && grade2 === null) fail2("AWARD");
     if (grade2 !== null && (!Number.isInteger(grade2) || grade2 < 0 || grade2 > 10 || ![1, -1].includes(b.direction))) fail2("AWARD");
-    const canonical = grade2 === null ? b.delta : b.direction * Math.min(1e4, Math.round(grade2 * Number(a.points ?? 1e3) * Number(a.weight ?? 1) / 10));
+    const canonical = grade2 === null ? b.delta : b.direction * Math.min(1e4, Math.round(grade2 * Number(a.points ?? 1e3) * Number(a.weight ?? 1) * (!isBox && Number(challenge?.multiplier) > 1 ? Number(challenge.multiplier) : 1) / 10));
     const delta = b.delta;
     if (!Number.isInteger(delta) || Math.abs(delta) > 1e4 || grade2 === null && delta === 0 || delta !== canonical) fail2("AWARD");
     const target = await db.prepare("SELECT id FROM players WHERE session=? AND id=? AND approval='approved'").bind(s.code, item.target).first();
     if (!target) fail2("PLAYER");
     const kind = isBox ? "box-judge" : "wheel-judge", eventId = kind + ":" + item.id;
-    const judgement = { grade: grade2, delta, direction: delta < 0 ? -1 : 1, reason };
+    const judgement = { grade: grade2, delta, direction: delta < 0 ? -1 : 1, reason, revealId: item.id, target: item.target, adjustmentId: awardId };
     const next = { ...rt, judgements: { ...rt.judgements || {}, [item.id]: judgement } };
     const details = JSON.stringify({
       source: isBox ? "box" : "wheel",
@@ -655,6 +796,7 @@ async function gameInteract(db, s, a, rt, p, b, now, host) {
       grade: grade2,
       delta,
       reason,
+      adjustmentId: awardId,
       actor: s.owner
     });
     const changes = await batch(db, [
@@ -773,7 +915,7 @@ async function gameInteract(db, s, a, rt, p, b, now, host) {
     let g;
     if (now >= deadline) g = { points: 0, correct: false };
     else try {
-      g = grade({ ...q, weight: a.weight ?? 1, speed: true }, b.answer, { remaining: deadline - now, duration: q.timer * 1e3 });
+      g = grade({ ...q, weight: (a.weight ?? 1) * (Number(sector.multiplier) > 1 ? Number(sector.multiplier) : 1), speed: true }, b.answer, { remaining: deadline - now, duration: q.timer * 1e3 });
     } catch {
       fail2("ANSWER");
     }
@@ -808,12 +950,14 @@ async function gameSnapshot(db, s, a, rt, p, host, now) {
     game.turn = rt.turn || 0;
     game.rounds = a.rounds ?? a.items?.length ?? 1;
     game.used = rt.used || [];
+    game.pick = a.swap === true && rt.pick ? { index: rt.pick.index, swapped: !!rt.pick.swapped } : null;
+    game.swapEnabled = a.swap === true;
     if (rt.spin) {
       game.spinTarget = rt.spin.target;
       game.spin = { id: rt.spin.id, startsAt: rt.spin.startsAt, stopsAt: rt.spin.stopsAt, revealAt: rt.spin.revealAt, revealed: !!rt.spin.revealed, index: now >= rt.spin.stopsAt ? rt.spin.index : null };
       if (rt.spin.revealed) {
         const sector = a.sectors?.[rt.spin.index];
-        game.outcome = sector ? { label: sector.label, kind: sector.kind, detail: sector.detail, points: sector.points || 0 } : a.items[rt.spin.index];
+        game.outcome = sector ? { label: sector.label, kind: sector.kind, detail: sector.detail, points: sector.points || 0, multiplier: Number(sector.multiplier) > 1 ? Number(sector.multiplier) : void 0 } : a.items[rt.spin.index];
         if (sector?.kind === "question") {
           const md = await read(db, s, `wheel:${rt.spin.id}:${rt.spin.target}`), q = sector.questions[md.data.step || 0];
           game.mini = { version: md.version, step: md.data.step || 0, total: sector.questions.length, question: q ? publicActivity(q) : null, deadline: q ? (md.data.clock || rt.spin.revealAt - (rt.pausedTotal || 0)) + q.timer * 1e3 + (rt.pausedTotal || 0) : null, lastCorrect: md.data.lastCorrect };
@@ -824,7 +968,12 @@ async function gameSnapshot(db, s, a, rt, p, host, now) {
       const box = a.boxes?.[rt.box.index];
       game.box = { id: rt.box.id, target: rt.box.target, index: rt.box.index, label: a.items[rt.box.index], kind: box?.kind || (!a.boxes ? "challenge" : void 0), detail: box?.detail, question: box?.question ? publicActivity(box.question) : null, answered: !!d.boxes?.includes(rt.box.id) };
     }
-    game.manualJudgement = rt.judgements?.[(a.type === "Open the Box" ? rt.box?.id : rt.spin?.id) || ""] || null;
+    const signed = rt.judgements?.[(a.type === "Open the Box" ? rt.box?.id : rt.spin?.id) || ""] || null;
+    game.manualJudgement = host ? signed : signed ? {
+      grade: signed.grade,
+      delta: signed.delta,
+      direction: signed.direction
+    } : null;
   }
   if (a.type === "Flashcards" && a.trainingMode === "challenge") {
     game.flashTarget = rt.flashTarget || null;
@@ -899,15 +1048,20 @@ function validateChampionship(a) {
   if (!Array.isArray(safe) || safe.length > 3 || safe.some((x) => !Number.isInteger(x) || x < 1 || x > a.questions.length) || new Set(safe).size !== safe.length) throw Error("DECK");
   return a;
 }
+var CHAMPIONSHIP_SUSPENSE_MS = 2e3;
 function showStart() {
-  return { phase: "casting", current: null, attempts: [], usedContestants: [], audienceVotes: {}, lastCompleted: null };
+  return { phase: "casting", current: null, attempts: [], usedContestants: [], audienceVotes: {}, pending: null, lastReveal: null, lastCompleted: null };
 }
 function safePayout(a, cleared) {
   const level = (a.safeLevels || []).filter((x) => x <= cleared).sort((x, y) => y - x)[0];
   return level ? a.questions[level - 1].points : 0;
 }
+function questionAt(a, attempt, level) {
+  const v = attempt?.variant || 0;
+  return v > 0 && a.reserve?.[level]?.[v - 1] || a.questions[level];
+}
 function activeQuestion(a, show) {
-  return show.current && a.questions[show.current.level] || null;
+  return show.current && questionAt(a, show.current, show.current.level) || null;
 }
 function showCommand(a, show, action, extra, now, deadline) {
   validateChampionship(a);
@@ -915,11 +1069,16 @@ function showCommand(a, show, action, extra, now, deadline) {
   if (action === "cast") {
     const id = extra.player;
     if (show.phase !== "casting" || !id || typeof id !== "string" || used.includes(id)) throw Error("SHOW_CAST");
-    const attempt = { id: extra.attemptId, player: id, level: 0, cleared: 0, usedLifelines: [], history: [], status: "playing", earned: 0 };
+    const attempt = { id: extra.attemptId, player: id, variant: (show.attempts || []).length, level: 0, cleared: 0, usedLifelines: [], history: [], status: "playing", earned: 0 };
     if (!attempt.id) throw Error("STATE");
-    return { show: { ...show, phase: "answering", current: attempt, audienceVotes: {}, usedContestants: [...used, id], lastCompleted: show.lastCompleted }, deadline: now + a.questions[0].timer * 1e3 };
+    return { show: { ...show, phase: "answering", current: attempt, pending: null, lastReveal: null, audienceVotes: {}, usedContestants: [...used, id], lastCompleted: show.lastCompleted }, deadline: now + questionAt(a, attempt, 0).timer * 1e3 };
   }
-  if (!current || show.phase !== "answering") throw Error("SHOW_STATE");
+  if (!current) throw Error("SHOW_STATE");
+  if (show.phase === "suspense") {
+    if (action !== "resolve" || !deadline || deadline > now || !Number.isInteger(show.pending?.answer)) throw Error("SHOW_STATE");
+    return resolveChampionshipAnswer(a, show, show.pending.answer, now);
+  }
+  if (show.phase !== "answering") throw Error("SHOW_STATE");
   if (action === "lifeline") {
     const kind = extra.kind;
     if (!["fifty", "audience", "time"].includes(kind) || current.usedLifelines.includes(kind)) throw Error("SHOW_LIFELINE");
@@ -932,25 +1091,17 @@ function showCommand(a, show, action, extra, now, deadline) {
     };
   }
   if (action === "audience") {
-    if (!current.usedLifelines.includes("audience") || extra.player === current.player || show.audienceVotes?.[extra.player] !== void 0 || !Number.isInteger(extra.choice) || extra.choice < 0 || extra.choice >= a.questions[current.level].options.length) throw Error("SHOW_AUDIENCE");
+    if (!current.usedLifelines.includes("audience") || extra.player === current.player || show.audienceVotes?.[extra.player] !== void 0 || !Number.isInteger(extra.choice) || extra.choice < 0 || extra.choice >= questionAt(a, current, current.level).options.length) throw Error("SHOW_AUDIENCE");
     return { show: { ...show, audienceVotes: { ...show.audienceVotes, [extra.player]: extra.choice } }, deadline };
   }
-  const question = a.questions[current.level];
+  const question = questionAt(a, current, current.level);
   if (action === "answer") {
     if (extra.player !== current.player || !Number.isInteger(extra.answer) || extra.answer < 0 || extra.answer >= question.options.length) throw Error("SHOW_ANSWER");
     if (!deadline || deadline <= now) throw Error("SHOW_TIMEOUT");
-    const correct = extra.answer === question.correct;
-    const history = [...current.history, { level: current.level, choice: extra.answer, correct }];
-    if (correct && current.level + 1 < a.questions.length) {
-      const advanced = { ...current, history, level: current.level + 1, cleared: current.level + 1 };
-      return { show: { ...show, current: advanced, audienceVotes: {} }, deadline: now + a.questions[advanced.level].timer * 1e3 };
-    }
-    const cleared = current.cleared + Number(correct), amount = correct ? question.points : safePayout(a, cleared);
-    const status = correct ? "champion" : "eliminated";
-    return settle(show, current, { ...current, history, cleared, status, earned: amount }, now);
+    return { show: { ...show, phase: "suspense", pending: { answer: extra.answer, acceptedAt: now }, audienceVotes: {} }, deadline: now + CHAMPIONSHIP_SUSPENSE_MS };
   }
   if (action === "withdraw") {
-    if (extra.player !== current.player || current.cleared < 1) throw Error("SHOW_WITHDRAW");
+    if (extra.player !== current.player || current.cleared < Math.max(1, Number(a.walkAwayFrom) || 1)) throw Error("SHOW_WITHDRAW");
     const amount = a.questions[current.cleared - 1].points;
     return settle(show, current, { ...current, status: "withdrawn", earned: amount }, now);
   }
@@ -960,6 +1111,21 @@ function showCommand(a, show, action, extra, now, deadline) {
   }
   throw Error("SHOW_ACTION");
 }
+function resolveChampionshipAnswer(a, show, answer, now) {
+  const current = show.current, question = questionAt(a, current, current.level);
+  const correct = answer === question.correct;
+  const history = [...current.history, { level: current.level, choice: answer, correct }];
+  const reveal = { level: current.level, correct, resolvedAt: now };
+  if (correct && current.level + 1 < a.questions.length) {
+    const advanced = { ...current, history, level: current.level + 1, cleared: current.level + 1 };
+    return { show: { ...show, phase: "answering", pending: null, lastReveal: reveal, current: advanced, audienceVotes: {} }, deadline: now + questionAt(a, advanced, advanced.level).timer * 1e3 };
+  }
+  if (!correct && a.warmup === true && current.level === 0)
+    return settle({ ...show, pending: null, lastReveal: reveal, usedContestants: (show.usedContestants || []).filter((x) => x !== current.player) }, current, { ...current, history, cleared: 0, status: "warmup-missed", earned: 0 }, now);
+  const cleared = current.cleared + Number(correct), amount = correct ? question.points : safePayout(a, cleared);
+  const status = correct ? "champion" : "eliminated";
+  return settle({ ...show, pending: null, lastReveal: reveal }, current, { ...current, history, cleared, status, earned: amount }, now);
+}
 function settle(show, prior, result, now) {
   const finished = { ...result, finishedAt: now };
   return {
@@ -968,6 +1134,7 @@ function settle(show, prior, result, now) {
       phase: finished.status === "champion" ? "completed" : "casting",
       current: null,
       lastCompleted: finished,
+      pending: null,
       attempts: [...show.attempts, finished],
       audienceVotes: {}
     },
@@ -1010,11 +1177,13 @@ function showPublic(a, show, viewer, host = false) {
     question: q ? { type: q.type, prompt: q.prompt, options: q.options, timer: q.timer } : null,
     lifelines: (mine || host) && current ? current.usedLifelines : [],
     eliminatedChoices: (mine || host) && current?.usedLifelines.includes("fifty") ? eliminated : [],
-    audienceOpen: !!current?.usedLifelines.includes("audience"),
+    lastReveal: show.lastReveal ? { level: show.lastReveal.level, correct: show.lastReveal.correct, resolvedAt: show.lastReveal.resolvedAt } : null,
+    revealAt: show.phase === "suspense" ? show.pending?.acceptedAt + CHAMPIONSHIP_SUSPENSE_MS : null,
+    audienceOpen: show.phase === "answering" && !!current?.usedLifelines.includes("audience"),
     audienceVotes: audienceCount,
     voted: viewer ? show.audienceVotes?.[viewer] !== void 0 : false,
-    canAnswer: mine,
-    canWithdraw: mine && current.cleared > 0,
+    canAnswer: mine && show.phase === "answering",
+    canWithdraw: mine && show.phase === "answering" && current.cleared >= Math.max(1, Number(a.walkAwayFrom) || 1),
     winner: show.phase === "completed" ? show.lastCompleted?.player : null,
     audienceCount: audienceCount.reduce((x, y) => x + y, 0)
   };
@@ -1064,13 +1233,18 @@ async function mutateChampionship(db, s, activity, rt, body, now, player, host) 
   return { ok: true };
 }
 async function settleChampionshipTimeout(db, s, activity, rt, now) {
-  if (!isChampionship(activity) || s.status !== "question" || s.paused || !s.deadline || s.deadline > now || rt.show?.phase !== "answering") return false;
-  const result = showCommand(activity, rt.show, "timeout", {}, now, s.deadline), event = result.payout;
-  const runtime = JSON.stringify({ ...rt, show: result.show, phase: result.show.phase, targets: [] });
+  if (!isChampionship(activity) || s.status !== "question" || s.paused || !s.deadline || s.deadline > now || !["answering", "suspense"].includes(rt.show?.phase)) return false;
+  const result = showCommand(activity, rt.show, rt.show.phase === "suspense" ? "resolve" : "timeout", {}, now, s.deadline), event = result.payout;
+  const runtime = JSON.stringify({
+    ...rt,
+    show: result.show,
+    phase: result.show.phase,
+    targets: result.show.current ? [result.show.current.player] : []
+  });
   const statements = [
-    db.prepare("UPDATE sessions SET runtime=?,deadline=NULL,revision=revision+1 WHERE code=? AND revision=? AND current=? AND status='question' AND paused=0 AND deadline<=?").bind(runtime, s.code, s.revision, s.current, now),
-    db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM sessions WHERE code=? AND current=? AND revision=? AND json_extract(runtime,'$.show.lastCompleted.id')=?)").bind(s.code, "championship:" + s.current + ":" + event.id, event.player, s.current, event.kind, event.points, JSON.stringify(event.detail), now, s.code, s.current, s.revision + 1, event.id)
+    db.prepare("UPDATE sessions SET runtime=?,deadline=?,revision=revision+1 WHERE code=? AND revision=? AND current=? AND status='question' AND paused=0 AND deadline<=?").bind(runtime, result.deadline ?? null, s.code, s.revision, s.current, now)
   ];
+  if (event) statements.push(db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM sessions WHERE code=? AND current=? AND revision=? AND json_extract(runtime,'$.show.lastCompleted.id')=?)").bind(s.code, "championship:" + s.current + ":" + event.id, event.player, s.current, event.kind, event.points, JSON.stringify(event.detail), now, s.code, s.current, s.revision + 1, event.id));
   try {
     const result2 = await db.batch(statements);
     return !!result2[0]?.meta.changes;
@@ -1118,7 +1292,7 @@ async function service(db, req, owner, ctx = {}) {
     } catch {
       fail2("DECK");
     }
-    const settings2 = { tie: ["shared", "correct", "speed"].includes(b.settings?.tie) ? b.settings.tie : "shared", teamNames: Array.isArray(b.settings?.teamNames) && b.settings.teamNames.length >= 2 && b.settings.teamNames.length <= 20 ? b.settings.teamNames.map((x) => String(x).slice(0, 40)) : ["Lightning", "Wave"], progression: b.settings?.progression === "auto" ? "auto" : "manual", reveal: b.settings?.reveal === "manual" ? "manual" : "auto", surveyOnly: !!b.settings?.surveyOnly, teamScoring: b.settings?.teamScoring === "average" ? "average" : "sum" };
+    const settings2 = { tie: ["shared", "correct", "speed"].includes(b.settings?.tie) ? b.settings.tie : "shared", teamNames: Array.isArray(b.settings?.teamNames) && b.settings.teamNames.length >= 2 && b.settings.teamNames.length <= 20 ? b.settings.teamNames.map((x) => String(x).slice(0, 40)) : ["Lightning", "Wave"], progression: b.settings?.progression === "auto" ? "auto" : "manual", reveal: b.settings?.reveal === "manual" ? "manual" : "auto", prizes: Array.isArray(b.settings?.prizes) ? [0, 1, 2].map((i) => String(b.settings.prizes[i] ?? "").trim().slice(0, 80)) : void 0, surveyOnly: !!b.settings?.surveyOnly, teamScoring: b.settings?.teamScoring === "average" ? "average" : "sum" };
     if (settings2.teamNames.some((x) => !x.trim()) || new Set(settings2.teamNames).size !== settings2.teamNames.length) fail2("TEAM");
     const survey = b.survey ? validateSurvey(b.survey) : null;
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -1150,15 +1324,24 @@ async function service(db, req, owner, ctx = {}) {
     rt = JSON.parse(s.runtime || "{}");
   }
   if (s.status === "question" && !s.paused && s.deadline && s.deadline <= now && rt.phase !== "betting" && !isChampionship(active())) {
-    await db.prepare("UPDATE sessions SET status='results',paused=0,revision=revision+1 WHERE code=? AND revision=? AND status='question' AND paused=0 AND deadline<=?").bind(code, s.revision, now).run();
+    const closedAt = s.deadline || now;
+    const revealState = initialRevealRuntime(active(), settings, closedAt);
+    await db.prepare("UPDATE sessions SET status='results',paused=0,runtime=?,revision=revision+1 WHERE code=? AND revision=? AND status='question' AND paused=0 AND deadline<=?").bind(JSON.stringify({ ...rt, ...revealState }), code, s.revision, now).run();
     s = await db.prepare("SELECT * FROM sessions WHERE code=?").bind(code).first();
+    rt = JSON.parse(s.runtime || "{}");
+  }
+  if (s.status === "results" && canConfigureAnswerReveal(active()) && revealPolicy(active(), settings).mode === "auto" && dueAutoReveal(rt, now)) {
+    const nextRuntime = { ...rt, keyRevealed: true, keyRevealedAt: rt.keyRevealAt };
+    await db.prepare("UPDATE sessions SET runtime=?,revision=revision+1 WHERE code=? AND revision=? AND status='results'").bind(JSON.stringify(nextRuntime), code, s.revision).run();
+    s = await db.prepare("SELECT * FROM sessions WHERE code=?").bind(code).first();
+    rt = JSON.parse(s.runtime || "{}");
   }
   if (s.status === "question" && !s.paused && rt.spin?.revealAt <= now) {
     await settleWheel(db, s, active(), rt, now);
     s = await db.prepare("SELECT * FROM sessions WHERE code=?").bind(code).first();
     rt = JSON.parse(s.runtime || "{}");
   }
-  if (s.status === "results" && !["ladder", "championship"].includes(active()?.showFormat) && settings.progression === "auto" && (settings.reveal !== "manual" || rt.keyRevealed) && active()?.type !== "Meta Plan" && active()?.type !== "Categorize" && s.current + 1 < deck.length && now - (s.deadline || now) > 6e3) {
+  if (s.status === "results" && !["ladder", "championship"].includes(active()?.showFormat) && settings.progression === "auto" && (canConfigureAnswerReveal(active()) ? rt.keyRevealed === true || active()?.revealMode == null && settings.reveal !== "manual" : settings.reveal !== "manual" || rt.keyRevealed) && active()?.type !== "Meta Plan" && active()?.type !== "Categorize" && s.current + 1 < deck.length && now - (s.deadline || now) > 6e3) {
     const n = nextState(s, "next", now);
     await writeSession(db, s, n);
     s = await db.prepare("SELECT * FROM sessions WHERE code=?").bind(code).first();
@@ -1174,11 +1357,38 @@ async function service(db, req, owner, ctx = {}) {
     }
     const employeeKey = await hash(code + ":" + employeeId), recovery = normalizeRecoveryCode(b.recoveryCode);
     if (!/^[A-F0-9]{20}$/.test(recovery)) fail2("RECOVERY", 401);
-    const newToken = crypto.randomUUID() + crypto.randomUUID();
-    const r = await db.prepare("UPDATE players SET token=? WHERE session=? AND employee_key=? AND recovery_hash=?").bind(await hash(newToken), code, employeeKey, await hash(code + ":" + recovery)).run();
-    if (!r.meta.changes) fail2("RECOVERY", 401);
-    await audit(db, s.owner, code, "device-recovery");
-    return { token: newToken };
+    const attemptId = b.attemptId;
+    if (typeof attemptId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attemptId))
+      fail2("RECOVERY_ATTEMPT");
+    if (typeof s.anonymous_secret !== "string" || s.anonymous_secret.length < 32) fail2("RECOVERY", 401);
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(s.anonymous_secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const derive = async (kind) => {
+      const bytes2 = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(
+        "mts-arena-recover-v1:" + kind + ":" + code + ":" + employeeKey + ":" + recovery + ":" + attemptId.toLowerCase()
+      )));
+      return Array.from(bytes2).map((x) => x.toString(16).padStart(2, "0")).join("");
+    };
+    const newToken = await derive("token"), nextCode = (await derive("next-code")).slice(0, 20).toUpperCase();
+    const newTokenHash = await hash(newToken), newRecoveryHash = await hash(code + ":" + nextCode);
+    const oldRecoveryHash = await hash(code + ":" + recovery);
+    const updated = await db.prepare(
+      "UPDATE players SET token=?,recovery_hash=? WHERE session=? AND employee_key=? AND recovery_hash=?"
+    ).bind(newTokenHash, newRecoveryHash, code, employeeKey, oldRecoveryHash).run();
+    if (updated.meta.changes) {
+      await audit(db, s.owner, code, "device-recovery");
+    } else {
+      const sameAttempt = await db.prepare(
+        "SELECT id FROM players WHERE session=? AND employee_key=? AND token=? AND recovery_hash=?"
+      ).bind(code, employeeKey, newTokenHash, newRecoveryHash).first();
+      if (!sameAttempt) fail2("RECOVERY", 401);
+    }
+    return { token: newToken, recoveryCode: nextCode.match(/.{1,5}/g).join("-") };
   }
   if (url.pathname === "/api/join" && method === "POST") {
     if (["ready", "draft", "completed", "archived", "survey"].includes(s.status)) fail2(["ready", "draft"].includes(s.status) ? "NOT_LAUNCHED" : "ENDED");
@@ -1212,7 +1422,7 @@ async function service(db, req, owner, ctx = {}) {
     if (b.revision !== s.revision) fail2("STALE", 409);
     if (["showcast", "showfinish", "showlifeline"].includes(b.action) && isChampionship(active())) {
       if (b.action === "showfinish") {
-        if (s.status !== "question" || rt.show?.phase === "answering") fail2("SHOW_STATE", 409);
+        if (s.status !== "question" || !["casting", "completed"].includes(rt.show?.phase)) fail2("SHOW_STATE", 409);
         const n2 = nextState(s, "close", now);
         n2.deadline = null;
         const written = await writeSession(db, s, { ...n2, runtime: JSON.stringify(rt) });
@@ -1221,6 +1431,21 @@ async function service(db, req, owner, ctx = {}) {
         return { ok: true };
       }
       return mutateChampionship(db, s, active(), rt, b, now, null, true);
+    }
+    if (["redemption", "smartrepeat"].includes(b.action)) {
+      if (s.status !== "results" || canConfigureAnswerReveal(active()) && rt.keyRevealed !== true) fail2("REVEAL_PENDING", 409);
+      const mode = b.action === "redemption" ? "redemption" : "smart";
+      if (deck.some((a2) => a2.reviewMode === mode)) fail2("REVIEW_ALREADY_ADDED", 409);
+      const answers = (await db.prepare("SELECT round,player,correct FROM answers WHERE session=? AND round<=?").bind(code, s.current).all()).results;
+      const selected = reviewQuestions(deck, answers, s.current, mode);
+      if (!selected.length) fail2("NO_REVIEW_QUESTIONS", 409);
+      const blueprint = JSON.parse(s.blueprint || s.activities);
+      const nextBlueprint = [...blueprint, ...selected], next = flattenDeck(validateDeck(nextBlueprint));
+      if (next.length > 500) fail2("DECK");
+      const result = await db.prepare("UPDATE sessions SET activities=?,blueprint=?,revision=revision+1 WHERE code=? AND revision=?").bind(JSON.stringify(next), JSON.stringify(nextBlueprint), code, s.revision).run();
+      if (!result.meta.changes) fail2("STALE", 409);
+      await audit(db, owner, code, "learning-review", { mode, count: selected.length });
+      return { ok: true, added: selected.length };
     }
     if (["approve", "reject"].includes(b.action)) {
       const r2 = await db.prepare("UPDATE players SET approval=?,eligible_from=? WHERE session=? AND id=? AND approval='pending'").bind(b.action === "approve" ? "approved" : "rejected", s.current + 1, code, b.player).run();
@@ -1265,7 +1490,10 @@ async function service(db, req, owner, ctx = {}) {
       }
       if (b.action === "revealkey") {
         if (s.status !== "results") fail2("STATE");
+        if (rt.keyRevealed === true && canConfigureAnswerReveal(active())) fail2("ALREADY_REVEALED", 409);
         rt.keyRevealed = true;
+        rt.keyRevealAt = null;
+        rt.keyRevealedAt = now;
       }
       if (b.action === "metareveal") {
         if (s.status !== "results" || !active()?.assignments) fail2("STATE");
@@ -1318,7 +1546,7 @@ async function service(db, req, owner, ctx = {}) {
       await audit(db, owner, code, b.action, b.action === "notes" ? { notes: rt.notes } : b.action === "stagecast" ? { round: s.current, players: rt.targets } : { round: s.current });
       return { ok: true };
     }
-    if (["selectturn", "spin", "respin", "box", "override", "hint", "wheelaward", "boxaward", "flashjudge"].includes(b.action)) return gameInteract(db, s, active(), rt, null, b, now, true);
+    if (["selectturn", "spin", "respin", "box", "boxswap", "override", "hint", "wheelaward", "boxaward", "flashjudge"].includes(b.action)) return gameInteract(db, s, active(), rt, null, b, now, true);
     if (b.action === "finish" && s.survey && !rt.surveyFinished) {
       const survey = JSON.parse(s.survey);
       if (survey.stage === "before-ceremony") {
@@ -1330,6 +1558,8 @@ async function service(db, req, owner, ctx = {}) {
     }
     if (b.action === "close" && isChampionship(active())) fail2("SHOW_STATE", 409);
     if (b.action === "reveal" && active()?.type === "Flashcards" && active()?.trainingMode === "challenge" && !rt.flashGrades?.[String(b.index) + ":" + String(rt.flashTarget)]) fail2("GRADE_REQUIRED", 409);
+    if (["next", "finish"].includes(b.action) && s.status === "results" && canConfigureAnswerReveal(active()) && active()?.revealMode != null && rt.keyRevealed !== true)
+      fail2("REVEAL_PENDING", 409);
     let index = b.index;
     if (b.action === "reveal" && active()?.type === "Spin Wheel") index = fairIndex(active().items.length);
     let n;
@@ -1350,7 +1580,9 @@ async function service(db, req, owner, ctx = {}) {
     }
     if (b.action === "close") {
       n.deadline = now;
-      n.runtime = JSON.stringify({ ...rt, keyRevealed: !["Meta Plan", "Categorize", "Scenario Challenge"].includes(active()?.type) && settings.reveal !== "manual", revealAt: now + (active()?.mainType === "Ultimate Game Show" ? 2e3 : 0) });
+      const policy = revealPolicy(active(), settings);
+      const revealState = policy.configurable ? initialRevealRuntime(active(), settings, now) : { ...initialRevealRuntime(active(), settings, now), keyRevealed: !["Meta Plan", "Categorize", "Scenario Challenge"].includes(active()?.type) && settings.reveal !== "manual" };
+      n.runtime = JSON.stringify({ ...rt, ...revealState, revealAt: now + (active()?.mainType === "Ultimate Game Show" ? 2e3 : 0) });
     }
     if (b.action === "finish") n.runtime = JSON.stringify(rt);
     const r = await writeSession(db, s, n);
@@ -1373,6 +1605,7 @@ async function service(db, req, owner, ctx = {}) {
     if (player.approval !== "approved") fail2("PENDING", 403);
     if (s.status !== "question" || s.paused || s.deadline && s.deadline <= now || b.round !== s.current || player.eligible_from > s.current || ["betting", "casting"].includes(rt.phase) || rt.targets?.length && !rt.targets.includes(player.id)) fail2("CLOSED", 409);
     const a2 = active();
+    if (a2.reviewPlayers && !a2.reviewPlayers.includes(player.id)) fail2("REVIEW_NOT_ELIGIBLE", 403);
     if (isChampionship(a2) || presentation(a2.type) || a2.rooms || a2.nodes) fail2("PRESENTATION");
     let scored;
     try {
@@ -1392,6 +1625,13 @@ async function service(db, req, owner, ctx = {}) {
       const bet = await db.prepare("SELECT data FROM progress WHERE session=? AND round=? AND actor=?").bind(code, s.current, player.id).first();
       scored.points += 2 * (bet ? JSON.parse(bet.data).bet || 0 : 0);
     }
+    let learning;
+    try {
+      learning = learningScore(a2, scored.points, scored.correct, b);
+      scored.points = learning.points;
+    } catch (e) {
+      fail2(e.message);
+    }
     const receipt = a2.type === "Live Poll" && a2.anonymous ? await hash(s.anonymous_secret + ":poll:" + s.current + ":" + player.id) : null;
     const guard = " FROM sessions WHERE code=? AND current=? AND status='question' AND paused=0 AND (deadline IS NULL OR deadline>?) AND revision=?";
     try {
@@ -1399,11 +1639,19 @@ async function service(db, req, owner, ctx = {}) {
       if (receipt) {
         r = await db.prepare("INSERT INTO anonymous_responses(session,round,receipt,answer,created_at) SELECT ?,?,?,?,?" + guard).bind(code, s.current, receipt, JSON.stringify(b.answer), now, code, s.current, now, s.revision).run();
       } else {
-        r = await db.prepare("INSERT INTO answers(session,round,player,answer,points,correct,created_at,elapsed_ms) SELECT ?,?,?,?,?,?,?,?" + guard).bind(code, s.current, player.id, JSON.stringify(b.answer), scored.points, scored.correct, now, Math.max(0, a2.timer * 1e3 + (rt.addedTime || 0) - (s.deadline ? Math.min(a2.timer * 1e3 + (rt.addedTime || 0), s.deadline - now) : a2.timer * 1e3)), code, s.current, now, s.revision).run();
+        const statement = db.prepare("INSERT INTO answers(session,round,player,answer,points,correct,created_at,elapsed_ms) SELECT ?,?,?,?,?,?,?,?" + guard).bind(code, s.current, player.id, JSON.stringify(b.answer), scored.points, scored.correct, now, Math.max(0, a2.timer * 1e3 + (rt.addedTime || 0) - (s.deadline ? Math.min(a2.timer * 1e3 + (rt.addedTime || 0), s.deadline - now) : a2.timer * 1e3)), code, s.current, now, s.revision);
+        if (learning.power !== "none" || learning.confidence !== null) {
+          const records = [statement];
+          const event = (id, kind, detail) => db.prepare("INSERT INTO events(session,id,player,round,kind,points,detail,created_at) SELECT ?,?,?,?,?,0,?,?" + guard).bind(code, id, player.id, s.current, kind, JSON.stringify(detail), now, code, s.current, now, s.revision);
+          if (learning.power !== "none") records.push(event("learning-power:" + player.id + ":" + learning.power, "learning-power", { power: learning.power }));
+          records.push(event("learning-answer:" + s.current + ":" + player.id, "learning-answer", { confidence: learning.confidence, power: learning.power }));
+          r = (await db.batch(records))[0];
+        } else r = await statement.run();
       }
       if (!r.meta.changes) fail2("CLOSED", 409);
     } catch (e) {
       if (e instanceof ApiError) throw e;
+      if (String(e).includes("events.session, events.id")) fail2("POWER_ALREADY_USED", 409);
       if (a2.type === "Live Poll" && a2.allowChanges) {
         const table = receipt ? "anonymous_responses" : "answers", field = receipt ? "receipt" : "player";
         await db.prepare(`UPDATE ${table} SET answer=? WHERE session=? AND round=? AND ${field}=? AND EXISTS(SELECT 1 FROM sessions WHERE code=? AND status='question' AND paused=0 AND (deadline IS NULL OR deadline>?) AND revision=?)`).bind(JSON.stringify(b.answer), code, s.current, receipt || player.id, code, now, s.revision).run();
@@ -1456,7 +1704,10 @@ async function service(db, req, owner, ctx = {}) {
   for (const r of events) totals[r.player] = (totals[r.player] || 0) + r.total;
   const roundAnswers = (await db.prepare("SELECT player,answer,points,correct FROM answers WHERE session=? AND round=?").bind(code, s.current).all()).results;
   const anon = (await db.prepare("SELECT receipt,answer FROM anonymous_responses WHERE session=? AND round=?").bind(code, s.current).all()).results;
-  const closed = ["results", "completed", "survey", "archived"].includes(s.status), a = active() ?? null, revealed = closed && (["Meta Plan", "Categorize", "Scenario Challenge"].includes(a?.type) ? rt.keyRevealed === true : settings.reveal !== "manual" || rt.keyRevealed) && !(rt.revealAt > now);
+  const closed = ["results", "completed", "survey", "archived"].includes(s.status), a = active() ?? null;
+  const explicitReveal = a?.revealMode === "manual" || a?.revealMode === "auto";
+  const revealed = closed && (["Meta Plan", "Categorize", "Scenario Challenge"].includes(a?.type) ? rt.keyRevealed === true : rt.keyRevealed === true || !explicitReveal && settings.reveal !== "manual") && !(rt.revealAt > now);
+  const learningUsed = player ? (await db.prepare("SELECT detail FROM events WHERE session=? AND player=? AND kind='learning-power'").bind(code, player.id).all()).results.map((x) => JSON.parse(x.detail).power) : [];
   const mine = roundAnswers.find((x) => x.player === player?.id);
   let ownAnon = null;
   if (player && a?.anonymous) {
@@ -1475,14 +1726,14 @@ async function service(db, req, owner, ctx = {}) {
   if (["betting", "casting"].includes(rt.phase) && pub) {
     pub = { ...pub, prompt: a.section || a.mainType, options: [], correct: void 0 };
   }
-  return { code: s.code, title: s.title, language: s.language, teamMode: !!s.teams, surveyOnly: !!settings.surveyOnly, teamNames: settings.teamNames || ["Lightning", "Wave"], settings: host ? settings : void 0, status: s.status, current: s.current, revision: s.revision, deadline: s.deadline, paused: !!s.paused, remaining: s.remaining, reveal: s.reveal, serverNow: now, queue: deck.map((x, i) => ({ type: x.type, mainType: x.mainType, prompt: host || i < s.current || i === s.current && !["betting", "casting"].includes(rt.phase) ? x.prompt : x.mainType || x.type, timer: x.timer, group: x.group, step: x.step })), activity: pub, players: all.filter((p) => host || p.approval === "approved").map(({ eligible_from, employee_id, ...p }) => host ? { ...p, employeeId: employee_id } : p), ...boards, submitted: responses.length, tally: revealed || a?.type === "Live Poll" && a.liveResults ? tally : null, pollSummary: a?.type === "Live Poll" && (revealed || a.liveResults) ? summarizePoll(a, responses.map((x) => JSON.parse(x.answer))) : null, metaSummary: a?.assignments && (host || rt.analytics) ? a.items.map((_, i) => a.categories.map((_2, j) => roundAnswers.filter((x) => JSON.parse(x.answer)[i] === j).length)) : null, keyRevealed: revealed, runtime: { phase: rt.phase, targets: rt.targets || [], board: !!rt.board, quiet: !!rt.quiet, intensity: rt.intensity || "full", analytics: !!rt.analytics, highlight: rt.highlight, notes: host ? rt.notes : void 0 }, mine: player ? { id: player.id, name: player.name, employeeId: player.employee_id, approval: player.approval, language: player.language, eligible: player.approval === "approved" && player.eligible_from <= s.current && (!rt.targets?.length || rt.targets.includes(player.id)), answered: !!(mine || ownAnon), answer: mine ? JSON.parse(mine.answer) : ownAnon ? JSON.parse(ownAnon.answer) : null, points: revealed && mine ? mine.points : null, correct: revealed && mine ? mine.correct : null } : null, survey: closed && s.survey ? JSON.parse(s.survey) : null, surveySubmitted, surveyOpen: !!rt.surveyOpen, surveyCount: s.survey ? Number((await db.prepare("SELECT (SELECT COUNT(*) FROM answers WHERE session=? AND round=-1)+(SELECT COUNT(*) FROM anonymous_responses WHERE session=? AND round=-1) AS n").bind(code, code).first()).n) : 0, ...await gameSnapshot(db, s, a, rt, player, host, now), ...isChampionship(a) ? { show: showPublic(a, rt.show || showStart(), player?.id, host) } : {}, ...host ? { owner: s.owner, activities: deck, blueprint: JSON.parse(s.blueprint || s.activities), surveyDefinition: s.survey ? JSON.parse(s.survey) : null, metaAnalytics: a?.assignments ? roundAnswers.map((x) => ({ player: x.player, answer: JSON.parse(x.answer) })) : null } : {} };
+  return { code: s.code, title: s.title, language: s.language, teamMode: !!s.teams, surveyOnly: !!settings.surveyOnly, teamNames: settings.teamNames || ["Lightning", "Wave"], prizes: Array.isArray(settings.prizes) && settings.prizes.some((x) => x) ? settings.prizes : null, settings: host ? settings : void 0, status: s.status, current: s.current, revision: s.revision, deadline: s.deadline, paused: !!s.paused, remaining: s.remaining, reveal: s.reveal, serverNow: now, queue: deck.map((x, i) => ({ type: x.type, mainType: x.mainType, prompt: host || i < s.current || i === s.current && !["betting", "casting"].includes(rt.phase) ? x.prompt : x.mainType || x.type, timer: x.timer, group: x.group, step: x.step })), activity: pub, players: all.filter((p) => host || p.approval === "approved").map(({ eligible_from, employee_id, ...p }) => host ? { ...p, employeeId: employee_id } : p), ...boards, submitted: responses.length, tally: revealed || a?.type === "Live Poll" && a.liveResults ? tally : null, pollSummary: a?.type === "Live Poll" && (revealed || a.liveResults) ? summarizePoll(a, responses.map((x) => JSON.parse(x.answer))) : null, metaSummary: a?.assignments && (host || rt.analytics) ? a.items.map((_, i) => a.categories.map((_2, j) => roundAnswers.filter((x) => JSON.parse(x.answer)[i] === j).length)) : null, keyRevealed: revealed, revealScheduledAt: !revealed && Number.isFinite(rt.keyRevealAt) ? rt.keyRevealAt : null, revealMomentAt: revealed && Number.isFinite(rt.keyRevealedAt) ? rt.keyRevealedAt : null, runtime: { phase: rt.phase, targets: rt.targets || [], board: !!rt.board, quiet: !!rt.quiet, intensity: rt.intensity || "full", analytics: !!rt.analytics, highlight: rt.highlight, notes: host ? rt.notes : void 0 }, mine: player ? { learningUsed, id: player.id, name: player.name, employeeId: player.employee_id, approval: player.approval, language: player.language, eligible: (!a?.reviewPlayers || a.reviewPlayers.includes(player.id)) && player.approval === "approved" && player.eligible_from <= s.current && (!rt.targets?.length || rt.targets.includes(player.id)), answered: !!(mine || ownAnon), answer: mine ? JSON.parse(mine.answer) : ownAnon ? JSON.parse(ownAnon.answer) : null, points: revealed && mine ? mine.points : null, correct: revealed && mine ? mine.correct : null } : null, survey: closed && s.survey ? JSON.parse(s.survey) : null, surveySubmitted, surveyOpen: !!rt.surveyOpen, surveyCount: s.survey ? Number((await db.prepare("SELECT (SELECT COUNT(*) FROM answers WHERE session=? AND round=-1)+(SELECT COUNT(*) FROM anonymous_responses WHERE session=? AND round=-1) AS n").bind(code, code).first()).n) : 0, ...await gameSnapshot(db, s, a, rt, player, host, now), ...isChampionship(a) ? { show: showPublic(a, rt.show || showStart(), player?.id, host) } : {}, ...host ? { owner: s.owner, activities: deck, blueprint: JSON.parse(s.blueprint || s.activities), surveyDefinition: s.survey ? JSON.parse(s.survey) : null, metaAnalytics: a?.assignments ? roundAnswers.map((x) => ({ player: x.player, answer: JSON.parse(x.answer) })) : null } : {} };
 }
 async function writeSession(db, s, n) {
   return db.prepare("UPDATE sessions SET status=?,current=?,revision=?,started_at=?,deadline=?,paused=?,remaining=?,reveal=?,runtime=? WHERE code=? AND revision=?").bind(n.status, n.current, n.revision, n.started_at ?? null, n.deadline ?? null, n.paused, n.remaining, n.reveal ?? null, n.runtime || s.runtime || "{}", s.code, s.revision).run();
 }
 function summarizePoll(a, answers) {
   if (a.pollKind === "word") {
-    const words = {};
+    const words = /* @__PURE__ */ Object.create(null);
     answers.forEach((x) => {
       const key = String(x).trim().toLowerCase();
       words[key] = (words[key] || 0) + 1;
@@ -1501,6 +1752,24 @@ var firebaseConfig = {
   "databaseURL": "https://mts-quiz-64faa-default-rtdb.europe-west1.firebasedatabase.app",
   "projectId": "mts-quiz-64faa"
 };
+function stagingFirebaseConfig(raw) {
+  let c;
+  try {
+    c = typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch {
+    throw Error("STAGING_FIREBASE_NOT_CONFIGURED");
+  }
+  if (!c || typeof c.projectId !== "string" || !/^mts-arena-e2-[a-z0-9-]{3,30}$/.test(c.projectId) || c.projectId === firebaseConfig.projectId || typeof c.apiKey !== "string" || !/^AIza[\w-]{20,100}$/.test(c.apiKey) || c.apiKey === firebaseConfig.apiKey || c.authDomain !== c.projectId + ".firebaseapp.com") throw Error("STAGING_FIREBASE_NOT_CONFIGURED");
+  let u;
+  try {
+    u = new URL(c.databaseURL);
+  } catch {
+    throw Error("STAGING_FIREBASE_NOT_CONFIGURED");
+  }
+  const escaped = c.projectId.replace(/-/g, "\\-");
+  if (u.protocol !== "https:" || u.username || u.password || u.port || u.search || u.hash || u.pathname !== "/" || !new RegExp("^" + escaped + "(?:-default-rtdb)?(?:\\.[a-z0-9-]+)?\\.(?:firebasedatabase\\.app|firebaseio\\.com)$").test(u.hostname)) throw Error("STAGING_FIREBASE_NOT_CONFIGURED");
+  return { projectId: c.projectId, apiKey: c.apiKey, authDomain: c.authDomain, databaseURL: u.origin };
+}
 
 // lib/firebase-verifier.mjs
 var decoder = new TextDecoder();
@@ -1629,7 +1898,7 @@ async function handleArenaRequest(req, db, authorize = authorizeFirebaseTrainer,
     if (needsTrainer) {
       if (path === "/api/me" && !req.headers.get("X-Firebase-Token")) return Response.json({ authenticated: false, provider: "firebase" }, { headers: { "Cache-Control": "no-store" } });
       try {
-        trainer = await authorize(req, { projectId: firebaseConfig.projectId, databaseURL: firebaseConfig.databaseURL });
+        trainer = await authorize(req, { projectId: (options.firebase || firebaseConfig).projectId, databaseURL: (options.firebase || firebaseConfig).databaseURL });
       } catch (e) {
         const code = e.message || "INVALID_TOKEN";
         if (code === "AUTH_NETWORK" && typeof e.stage === "string") {
@@ -1752,10 +2021,10 @@ var defaultOrigin = "https://hazemshaaban77.github.io";
 var allowedMethods = "GET, POST, OPTIONS";
 var allowedHeaders = "Content-Type, X-Firebase-Token, X-Player-Token";
 var authHealthCache;
-async function authHealth(db) {
-  if (authHealthCache && authHealthCache.until > Date.now()) return authHealthCache.result;
+async function authHealth(db, config = firebaseConfig) {
+  if (config.projectId === firebaseConfig.projectId && authHealthCache && authHealthCache.until > Date.now()) return authHealthCache.result;
   const keys = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-  const url = new URL(firebaseConfig.databaseURL);
+  const url = new URL(config.databaseURL);
   url.pathname = "/arenaV1/trainerAllowlist.json";
   url.searchParams.set("shallow", "true");
   const statuses = await Promise.allSettled([
@@ -1775,12 +2044,13 @@ async function authHealth(db) {
     firebaseDatabase: statuses[1].status === "fulfilled" && [200, 401, 403].includes(statuses[1].value.status) ? "reachable" : "unavailable",
     appDatabase: ready ? "ready" : "unavailable"
   };
-  authHealthCache = { until: Date.now() + 6e4, result };
+  if (config.projectId === firebaseConfig.projectId) authHealthCache = { until: Date.now() + 6e4, result };
   return result;
 }
 var github_api_worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    let authConfig = firebaseConfig;
     const origin = request.headers.get("Origin");
     const allowed = (env.ARENA_PUBLIC_ORIGIN || defaultOrigin).replace(/\/$/, "");
     if (origin && origin !== allowed) return Response.json({ error: "ORIGIN" }, { status: 403 });
@@ -1796,6 +2066,38 @@ var github_api_worker_default = {
     if (request.method === "OPTIONS") {
       if (!origin) return Response.json({ error: "ORIGIN" }, { status: 403 });
       return new Response(null, { status: 204, headers: cors });
+    }
+    if (env.ARENA_DEPLOYMENT === "e2-staging") {
+      const expected = "https://mts-training-arena-e2-staging.pages.dev";
+      if (allowed !== expected || !["locked", "ready"].includes(env.ARENA_STAGING_LOCK || "")) {
+        return Response.json({ error: "STAGING_CONFIGURATION_INVALID" }, { status: 503, headers: cors });
+      }
+      if (env.ARENA_STAGING_LOCK === "ready") {
+        if (env.ARENA_STAGING_AUTH_MODE === "existing-v6") authConfig = firebaseConfig;
+        else if (env.ARENA_STAGING_AUTH_MODE === "isolated") {
+          try {
+            authConfig = stagingFirebaseConfig(env.ARENA_STAGING_FIREBASE_CONFIG);
+          } catch {
+            return Response.json({ error: "STAGING_FIREBASE_NOT_CONFIGURED" }, { status: 503, headers: cors });
+          }
+        } else return Response.json({ error: "STAGING_AUTH_MODE_REQUIRED" }, { status: 503, headers: cors });
+      }
+      if (url.pathname === "/api/staging-health" && request.method === "GET") {
+        let dbReady = false;
+        if (env.DB) try {
+          const row = await env.DB.prepare(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='sessions'"
+          ).first();
+          dbReady = row?.name === "sessions";
+        } catch {
+        }
+        return Response.json(
+          { stage: "e2-staging", locked: env.ARENA_STAGING_LOCK === "locked", databaseSchemaReady: dbReady },
+          { status: dbReady ? 200 : 503, headers: cors }
+        );
+      }
+      if (env.ARENA_STAGING_LOCK === "locked") return Response.json({ error: "STAGING_LOCKED" }, { status: 503, headers: cors });
+      if (url.pathname.startsWith("/media/") || ["/api/media-sign", "/api/media-upload", "/api/admin"].includes(url.pathname)) return Response.json({ error: "STAGING_MEDIA_DISABLED" }, { status: 403, headers: cors });
     }
     if (url.pathname === "/api/live-health" && request.method === "GET") {
       if (!env.LIVE) return Response.json({ ready: false, transport: "fallback" }, { status: 503, headers: cors });
@@ -1820,7 +2122,7 @@ var github_api_worker_default = {
     }
     if (url.pathname === "/api/auth-health") {
       if (request.method !== "GET") return Response.json({ error: "METHOD" }, { status: 405, headers: cors });
-      const result = await authHealth(env.DB);
+      const result = await authHealth(env.DB, authConfig);
       return Response.json(result, { status: 200, headers: { ...Object.fromEntries(cors), "Cache-Control": "public, max-age=60" } });
     }
     if (url.pathname === "/api/media-sign") {
@@ -1833,7 +2135,7 @@ var github_api_worker_default = {
         return Response.json({ error: "CLOUDINARY_NOT_CONFIGURED" }, { status: 503, headers: cors });
       }
       try {
-        await authorizeFirebaseTrainer(request, { projectId: firebaseConfig.projectId, databaseURL: firebaseConfig.databaseURL });
+        await authorizeFirebaseTrainer(request, { projectId: authConfig.projectId, databaseURL: authConfig.databaseURL });
       } catch {
         return Response.json({ error: "SIGN_IN" }, { status: 401, headers: cors });
       }
@@ -1880,7 +2182,7 @@ var github_api_worker_default = {
       if (!env.DB) return Response.json({ error: "DATABASE" }, { status: 503, headers: cors });
       let trainer;
       try {
-        trainer = await authorizeFirebaseTrainer(request, { projectId: firebaseConfig.projectId, databaseURL: firebaseConfig.databaseURL });
+        trainer = await authorizeFirebaseTrainer(request, { projectId: authConfig.projectId, databaseURL: authConfig.databaseURL });
       } catch {
         return Response.json({ error: "SIGN_IN" }, { status: 401, headers: cors });
       }
@@ -1936,8 +2238,9 @@ var github_api_worker_default = {
     }
     const response = await handleArenaRequest(request, env.DB, void 0, {
       allowedOrigin: allowed,
+      firebase: authConfig,
       adminUids: env.ARENA_ADMIN_UIDS?.split(",").map((x) => x.trim()).filter(Boolean) || [],
-      provision: createProvisioner(env.FIREBASE_SERVICE_ACCOUNT)
+      provision: env.ARENA_DEPLOYMENT === "e2-staging" ? void 0 : createProvisioner(env.FIREBASE_SERVICE_ACCOUNT)
     });
     if (response.ok && kind && bodyCode && env.LIVE) {
       try {
