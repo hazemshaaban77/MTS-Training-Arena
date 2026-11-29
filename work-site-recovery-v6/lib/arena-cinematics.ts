@@ -20,7 +20,7 @@ export function sceneFromHighlight(highlight:unknown,status:string,current:numbe
 export function canPreviewNext(status:string,current:number,total:number):boolean{
  return ['lobby','results'].includes(status)&&current+1<total;
 }
-export type ArenaCue='intro'|'stage'|'lock'|'reveal'|'correct'|'incorrect'|'tick'|'overtime'|'lead'|'victory'|'wheel'|'mystery'|'level'|'countdown';
+export type ArenaCue='intro'|'stage'|'lock'|'reveal'|'correct'|'incorrect'|'tick'|'overtime'|'lead'|'victory'|'wheel'|'mystery'|'level'|'countdown'|'drumroll'|'burst'|'fanfare'|'spin';
 export type ArenaMomentKind='champion'|'lead'|'streak'|'reveal';
 export function stageAtmosphere(type:string):string{
  const map:Record<string,string>={

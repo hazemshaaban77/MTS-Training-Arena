@@ -14,7 +14,7 @@ export function saveArenaAudio(prefs:ArenaAudioPreferences){
  try{localStorage.setItem('arena-audio-v2',JSON.stringify({...prefs,enabled:false}));}catch{}
 }
 
-const musical=new Set<ArenaCue>(['intro','stage','victory','level']);
+const musical=new Set<ArenaCue>(['intro','stage','victory','level','fanfare']);
 type Note={frequency:number;offset:number;duration:number;volume?:number;shape?:OscillatorType};
 const patterns:Record<ArenaCue,Note[]>={
  intro:[{frequency:196,offset:0,duration:.4,volume:.12,shape:'sawtooth'},
@@ -46,6 +46,15 @@ const patterns:Record<ArenaCue,Note[]>={
   {frequency:293.7,offset:.21,duration:.16,volume:.10},{frequency:440,offset:.4,duration:.4,volume:.15}],
  level:[{frequency:392,offset:0,duration:.13,volume:.12},{frequency:587,offset:.16,duration:.15,volume:.15},
   {frequency:784,offset:.37,duration:.28,volume:.2}],
+ drumroll:Array.from({length:34},(_,i)=>({frequency:110-i*.6,offset:i*.06-(i*i)*.00055,duration:.07,volume:.05+i*.0045,shape:'triangle' as OscillatorType})).concat([{frequency:70,offset:2.15,duration:.4,volume:.3,shape:'triangle' as OscillatorType}]),
+ burst:[{frequency:90,offset:0,duration:.35,volume:.3,shape:'triangle'},{frequency:660,offset:.04,duration:.12,volume:.14,shape:'square'},
+  {frequency:988,offset:.12,duration:.14,volume:.14},{frequency:1319,offset:.2,duration:.3,volume:.16},{frequency:1760,offset:.3,duration:.5,volume:.1}],
+ fanfare:[{frequency:392,offset:0,duration:.16,volume:.17,shape:'square'},{frequency:392,offset:.2,duration:.16,volume:.17,shape:'square'},
+  {frequency:392,offset:.4,duration:.16,volume:.17,shape:'square'},{frequency:523,offset:.6,duration:.45,volume:.2,shape:'square'},
+  {frequency:440,offset:1.1,duration:.18,volume:.17,shape:'square'},{frequency:523,offset:1.32,duration:.18,volume:.17,shape:'square'},
+  {frequency:659,offset:1.6,duration:.9,volume:.22,shape:'square'},{frequency:784,offset:1.6,duration:.9,volume:.16},
+  {frequency:1047,offset:1.6,duration:1.1,volume:.14},{frequency:130,offset:0,duration:.5,volume:.2,shape:'triangle'},{frequency:196,offset:1.6,duration:1.2,volume:.2,shape:'triangle'}],
+ spin:Array.from({length:28},(_,i)=>({frequency:1500,offset:i*.07+(i*i)*.0075,duration:.035,volume:.12,shape:'square' as OscillatorType})),
 };
 
 export class ArenaSoundEngine{
@@ -123,7 +132,7 @@ export class ArenaSoundEngine{
   if(!p.enabled||p.muted||options.quiet||!this.ctx||!this.master||!this.unlocked||this.ctx.state!=='running')return;
   if(musical.has(cue)?!p.music:!p.effects)return;
   const now=performance.now();
-  if(now-(this.lastPlayed[cue]||0)<(cue==='tick'||cue==='countdown'?650:200))return;
+  if(now-(this.lastPlayed[cue]||0)<(cue==='tick'||cue==='countdown'?650:cue==='fanfare'?1500:200))return;
   this.lastPlayed[cue]=now;
   const ctx=this.ctx,base=ctx.currentTime+.01;
   const notes=options.light?patterns[cue].slice(0,Math.min(3,patterns[cue].length)):patterns[cue];
