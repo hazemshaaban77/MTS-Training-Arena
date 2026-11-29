@@ -35,3 +35,9 @@ html body .trainee-entry b,html body .trainee-entry svg{color:#fff}
 html body .trainee-entry span{color:#a9cde6!important}
 html body .login-divider{border-color:#00e5ff33}
 html body .login-divider:before,html body .login-divider:after{background:#00e5ff33!important;border-color:#00e5ff33!important}
+/* Mobile header: keep the language button next to, not on top of, the Arena logo. */
+@media (max-width:700px){
+ html body .login-brand-header .brand-header-center{padding:0;gap:6px;justify-content:center!important;flex-wrap:nowrap}
+ html body .login-brand-header .brand-header-center .language{position:static;transform:none;order:3;margin:0;flex:none}
+ html body .login-brand-header .brand-header-center .arena-title-lockup{display:none}
+}
