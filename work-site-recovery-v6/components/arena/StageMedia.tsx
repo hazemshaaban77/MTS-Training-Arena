@@ -13,6 +13,6 @@ export default function StageMedia({media,checkpoint,onCheckpoint}:{media:ArenaM
       allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
    : media.type==='video'
    ? <video onTimeUpdate={e=>{if(checkpoint!=null&&!reached.current&&e.currentTarget.currentTime>=checkpoint){reached.current=true;e.currentTarget.pause();onCheckpoint?.();}}} onEnded={()=>{if(checkpoint!=null&&!reached.current){reached.current=true;onCheckpoint?.();}}} src={resolveArenaMediaUrl(media.url)} controls playsInline preload="metadata" aria-label={media.alt||'Training activity video'}/>
-   : <img src={resolveArenaMediaUrl(media.url)} alt={media.alt||'Training activity illustration'} loading="lazy"/>}
+   : <img src={resolveArenaMediaUrl(media.url)} alt={media.alt||'Training activity illustration'} loading="eager" decoding="async"/>}
  </div>;
 }
