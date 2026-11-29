@@ -1,0 +1,26 @@
+/* Trainer home: stage look (look only). Navy + crimson + gold, neon cyan accents like the login. Header with logos stays white. */
+html body .arena-app .workspace{background:radial-gradient(ellipse at 15% -5%,#2a4fbf55,transparent 45%),radial-gradient(ellipse at 90% 0%,#c8203b33,transparent 40%),linear-gradient(180deg,#061231,#040b22 60%,#030818)!important;color:#e9f1ff}
+html body .arena-app .workspace .dashboard{background:transparent!important;position:relative}
+html body .arena-app .workspace .dashboard::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;background:conic-gradient(from 195deg at 20% -10%,transparent 0 8%,#ffd45a22 11%,transparent 15%),conic-gradient(from 160deg at 80% -10%,transparent 0 8%,#35e0ff22 11%,transparent 15%)}
+html body .arena-app .dashboard .page-heading h1{color:#fff!important;text-shadow:0 0 28px #35e0ff44,0 6px 24px #02081c}
+html body .arena-app .dashboard .eyebrow{color:#7fe8ff!important}
+html body .arena-app .dashboard .muted,html body .arena-app .dashboard p.muted{color:#a9bde6!important}
+html body .arena-app .dashboard .btn.primary{background:linear-gradient(180deg,#ffffff99 0,#fff0 18%),linear-gradient(180deg,#ffe27a,#f0a416 55%,#b36a06)!important;color:#2a1600!important;border:0!important;border-radius:999px!important;box-shadow:0 5px 0 #6a3d03,0 10px 22px #000a,0 0 24px #ffc23f77!important;font-weight:800}
+html body .arena-app .dashboard .btn.secondary{background:#0d1d52cc!important;color:#fff!important;border:1px solid #35e0ff88!important;box-shadow:0 0 16px #35e0ff33}
+html body .arena-app .dashboard .hero{border:2px solid #ffd45a77!important;box-shadow:0 0 0 4px #081437,0 0 40px #5a7bff55,0 24px 48px #000a!important}
+html body .arena-app .dashboard .hero h2 em{background:linear-gradient(100deg,#00e5ff,#7a5cff 55%,#ff2bd6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important}
+html body .arena-app .dashboard .hero .btn.primary{color:#2a1600!important}
+html body .arena-app .dashboard .stats-strip{background:linear-gradient(180deg,#ffffff1a,#ffffff05 40%,#0000001f),linear-gradient(90deg,#10226a,#0a1745)!important;border:1px solid #ffd45a66!important;border-radius:22px!important;box-shadow:0 12px 30px #000a,inset 0 1px 0 #ffffff55!important;color:#fff}
+html body .arena-app .dashboard .stats-strip b{color:#ffd45a!important;text-shadow:0 0 16px #ffc23f66}
+html body .arena-app .dashboard .stats-strip span{color:#cfe0ff!important}
+html body .arena-app .dashboard .stats-strip>div{border-color:#ffffff22!important}
+html body .arena-app .dashboard .stats-strip .stat-icon{background:#ffffff14!important;color:#7fe8ff!important;border:1px solid #ffffff33}
+html body .arena-app .dashboard .section-heading h2{color:#fff!important}
+html body .arena-app .dashboard .count-badge{background:#ffd45a!important;color:#2a1600!important}
+html body .arena-app .dashboard .activity-tile,html body .arena-app .dashboard .session-card,html body .arena-app .dashboard .session-grid>*,html body .arena-app .dashboard .empty-state{background:linear-gradient(180deg,#ffffff1f,#ffffff05 38%,#0000002a),linear-gradient(160deg,#142a78,#0a1745)!important;border:1px solid #ffd45a77!important;border-radius:20px!important;box-shadow:0 10px 24px #000a,0 0 18px #35e0ff22,inset 0 1px 0 #ffffff55!important;color:#fff!important}
+html body .arena-app .dashboard .activity-tile b,html body .arena-app .dashboard .session-card h3,html body .arena-app .dashboard .empty-state h3{color:#fff!important}
+html body .arena-app .dashboard .activity-tile small,html body .arena-app .dashboard .empty-state p,html body .arena-app .dashboard .session-grid small{color:#b4c8f3!important}
+html body .arena-app .dashboard .activity-tile .tile-arrow{color:#ffd45a!important}
+html body .arena-app .dashboard .arena-practice-library-card__try{background:linear-gradient(180deg,#ef5a73,#c8203b 55%,#8e0c25)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 0 #4d0614!important}
+html body .arena-app .dashboard footer{color:#8fa6d8!important;border-color:#ffffff1f!important}
+html body .arena-app .dashboard .error-banner{background:#5a0f20!important;color:#fff!important}
