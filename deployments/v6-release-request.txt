@@ -235,3 +235,5 @@ Release request 2026-11-30b: explanation field in single-question editor.
 Release retry 2026-11-30c.
 
 Release request 2026-11-30d: gift mystery box look for Open the Box (chosen by Hazem).
+
+Release request 2026-11-30e: one-question-at-a-time editor flow (approved by Hazem).
