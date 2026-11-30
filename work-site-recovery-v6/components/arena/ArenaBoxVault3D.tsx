@@ -72,14 +72,15 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
       (upper(part.name)?lidPieces:model).add(mesh);
      }
      }else{
-      const built=buildMysteryCrate(THREE,look,assets);lid=built.lid;beam=built.beam;model.add(...built.model.children);
+      const built=buildMysteryCrate(THREE,look,assets,i);lid=built.lid;beam=built.beam;model.add(...built.model.children);
       model.traverse((o:any)=>{if(o.isMesh)o.userData.boxIndex=i;});
       model.scale.setScalar(2.15);
      }
      const number=document.createElement('canvas');number.width=128;number.height=128;
      const ctx=number.getContext('2d');
      if(ctx){
-      ctx.fillStyle='#ffe2a9';ctx.font='800 82px Cairo,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=look==='scifi'?'#ffe2a9':'#ffffff';ctx.font='800 82px Cairo,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      if(look!=='scifi'){ctx.lineWidth=14;ctx.strokeStyle='#1a0a24';ctx.lineJoin='round';ctx.strokeText(String(i+1).padStart(2,'0'),64,64);}
       ctx.fillText(String(i+1).padStart(2,'0'),64,64);
       const texture=new THREE.CanvasTexture(number);texture.colorSpace=THREE.SRGBColorSpace;
       const mat=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});

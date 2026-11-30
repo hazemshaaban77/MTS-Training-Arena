@@ -12,36 +12,39 @@ function questionTexture(THREE:any,color:string,glow:string,size=256){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 
-export function buildMysteryCrate(THREE:any,look:MysteryLook,assets:Array<{dispose:()=>void}>){
+export function buildMysteryCrate(THREE:any,look:MysteryLook,assets:Array<{dispose:()=>void}>,variant=0){
+ const v=((variant%3)+3)%3;
  const M=(o:any)=>{const m=new THREE.MeshStandardMaterial(o);assets.push(m);return m;};
  const G=(g:any)=>{assets.push(g);return g;};
  const mesh=(g:any,m:any,x=0,y=0,z=0)=>{const o=new THREE.Mesh(G(g),m);o.position.set(x,y,z);return o;};
  const model=new THREE.Group(),lid=new THREE.Group(),lidPieces=new THREE.Group();
- const gold=M({color:0xe8b84a,metalness:.9,roughness:.25});
- const glowMat=M({color:0xffd36b,emissive:0xffb830,emissiveIntensity:2.2,metalness:0,roughness:.5});
+ const gold=M({color:0xffcf5a,emissive:0xb07a10,emissiveIntensity:.25,metalness:.45,roughness:.28});
+ const glowMat=M({color:0xffe29a,emissive:0xffc040,emissiveIntensity:2.4,metalness:0,roughness:.5});
  const W=.7,D=.6,H=.42;
  // Glow that shows only once the lid opens.
  model.add(mesh(new THREE.PlaneGeometry(W-.08,D-.08).rotateX(-Math.PI/2),glowMat,0,H-.01,0));
- const qTex=questionTexture(THREE,look==='gift'?'#ffe3a0':'#ffe3a0',look==='gift'?'#e0243f':'#ffb830');assets.push(qTex);
+ const qTex=questionTexture(THREE,'#8a1230','#ffffff');assets.push(qTex);
  const qMat=new THREE.MeshBasicMaterial({map:qTex,transparent:true,depthWrite:false});assets.push(qMat);
  if(look==='gift'){
-  const navy=M({color:0x13235e,metalness:.35,roughness:.42}),crimson=M({color:0xc4163a,metalness:.3,roughness:.35,emissive:0x5a0716,emissiveIntensity:.5});
+  const body=[0xb8102f,0x1f4fd0,0x6a24c4][v],lidC=[0xd0204a,0x3a6df0,0x8a44e0][v],ribC=[0xffcf5a,0xff5577,0xffcf5a][v];
+  const navy=M({color:body,emissive:body,emissiveIntensity:.06,metalness:.12,roughness:.45}),lidMat=M({color:lidC,emissive:lidC,emissiveIntensity:.06,metalness:.12,roughness:.4}),crimson=M({color:ribC,emissive:ribC,emissiveIntensity:.12,metalness:.3,roughness:.3});
   model.add(mesh(new THREE.BoxGeometry(W,H,D),navy,0,H/2,0));
   // ribbon wraps body and lid
   model.add(mesh(new THREE.BoxGeometry(.12,H+.002,D+.012),crimson,0,H/2,0));
   lid.position.set(0,H,-D/2);lidPieces.position.set(0,0,D/2);lid.add(lidPieces);
-  lidPieces.add(mesh(new THREE.BoxGeometry(W+.06,.15,D+.06),navy,0,.075,0));
+  lidPieces.add(mesh(new THREE.BoxGeometry(W+.06,.15,D+.06),lidMat,0,.075,0));
   lidPieces.add(mesh(new THREE.BoxGeometry(.12,.152,D+.062),crimson,0,.075,0));
   lidPieces.add(mesh(new THREE.BoxGeometry(W+.062,.152,.12),crimson,0,.075,0));
   // gold bow: two loops and a knot
   for(const s of [-1,1]){const loop=mesh(new THREE.TorusGeometry(.085,.028,10,18),gold,s*.1,.21,0);loop.rotation.set(Math.PI/2.6,0,s*.7);lidPieces.add(loop);}
   lidPieces.add(mesh(new THREE.SphereGeometry(.05,14,10),gold,0,.18,0));
   // "?" on the front ribbon plaque
-  const plaque=mesh(new THREE.CircleGeometry(.11,28),M({color:0x0a1236,metalness:.4,roughness:.4}),0,H*.6,D/2+.004);model.add(plaque);
+  const plaque=mesh(new THREE.CircleGeometry(.11,28),M({color:0xfff3d6,emissive:0xfff3d6,emissiveIntensity:.15,metalness:0,roughness:.6}),0,H*.6,D/2+.004);model.add(plaque);
   const q=mesh(new THREE.PlaneGeometry(.2,.2),qMat,0,H*.6,D/2+.008);model.add(q);
  }else{
-  const wood=M({color:0x1d2a63,metalness:.2,roughness:.62}),dark=M({color:0x0e1740,metalness:.3,roughness:.5});
-  const red=M({color:0xc4163a,metalness:.45,roughness:.3,emissive:0x5a0716,emissiveIntensity:.6});
+  const wc=[0x9a4f1c,0x7f3a1c,0xb36a2a][v];
+  const wood=M({color:wc,emissive:wc,emissiveIntensity:.05,metalness:.05,roughness:.6}),dark=M({color:0x5a2a12,metalness:.1,roughness:.6});
+  const red=M({color:0xe0244a,metalness:.3,roughness:.3,emissive:0x8a0f28,emissiveIntensity:.7});
   model.add(mesh(new THREE.BoxGeometry(W,H,D),wood,0,H/2,0));
   // planks
   for(const y of [.1,.21,.32])model.add(mesh(new THREE.BoxGeometry(W+.004,.012,D+.004),dark,0,y,0));
@@ -53,7 +56,7 @@ export function buildMysteryCrate(THREE:any,look:MysteryLook,assets:Array<{dispo
   for(const x of [-.27,.27])lidPieces.add(mesh(new THREE.CylinderGeometry(D/2+.034,D/2+.034,.07,28,1,false,0,Math.PI).rotateZ(Math.PI/2),gold,x,0,0));
   // lock plate with "?"
   model.add(mesh(new THREE.BoxGeometry(.2,.2,.03),red,0,H*.86,D/2+.012));
-  model.add(mesh(new THREE.BoxGeometry(.17,.17,.034),dark,0,H*.86,D/2+.014));
+  model.add(mesh(new THREE.BoxGeometry(.17,.17,.034),M({color:0xfff3d6,emissive:0xfff3d6,emissiveIntensity:.15}),0,H*.86,D/2+.014));
   model.add(mesh(new THREE.PlaneGeometry(.2,.2),qMat,0,H*.86,D/2+.034));
  }
  // Light beam that rises out of the box as the lid opens (opacity driven by the caller).
