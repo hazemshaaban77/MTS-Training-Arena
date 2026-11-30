@@ -1681,6 +1681,25 @@ async function service(db, req, owner, ctx = {}) {
     }
     return { ok: true };
   }
+  if (url.pathname === "/api/my-report" && method === "GET") {
+    if (!player || player.approval !== "approved") fail2("PLAYER", 401);
+    if (!["results", "completed", "survey", "archived"].includes(s.status)) fail2("CLOSED", 409);
+    const keyOpen = ["completed", "survey", "archived"].includes(s.status);
+    const mineRows = (await db.prepare("SELECT round,answer,points,correct FROM answers WHERE session=? AND player=? AND round>=0 ORDER BY round").bind(code, player.id).all()).results;
+    const evPts = (await db.prepare("SELECT SUM(points) AS total FROM events WHERE session=? AND player=?").bind(code, player.id).all()).results;
+    const rounds = mineRows.filter((r) => r.round < s.current || keyOpen || r.round === s.current).map((r) => {
+      const a2 = deck[r.round] || {};
+      let ans = null;
+      try {
+        ans = JSON.parse(r.answer);
+      } catch {
+        ans = null;
+      }
+      return { round: r.round, type: a2.mainType || a2.type || "", prompt: String(a2.prompt || ""), options: keyOpen && Array.isArray(a2.options) ? a2.options : void 0, correctIndex: keyOpen && Number.isInteger(a2.correct) ? a2.correct : void 0, explanation: keyOpen && typeof a2.explanation === "string" ? a2.explanation : void 0, answer: ans, correct: r.correct === null || r.correct === void 0 ? null : Number(r.correct), points: Number(r.points) || 0 };
+    });
+    const total = rounds.reduce((n, r) => n + r.points, 0) + (Number(evPts[0]?.total) || 0);
+    return { code: s.code, title: s.title, language: s.language, status: s.status, player: { name: player.name, team: player.team || null }, points: total, rounds };
+  }
   if (url.pathname === "/api/report" && method === "GET") {
     requireReport();
     const players = (await db.prepare("SELECT id,name,employee_id,team,approval,joined_at FROM players WHERE session=?").bind(code).all()).results;
