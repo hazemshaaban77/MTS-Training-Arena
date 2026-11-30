@@ -321,3 +321,16 @@ test('E2 practice and poll cannot mint bonus scores; word aggregation accepts ob
  await control(db,code,'next');await call(db,'answer',{code,round:1,answer:'__proto__'},p.token);
  assert.equal((await state(db,code)).pollSummary.words.__proto__,1);db.sql.close();
 });
+
+import {sessionChecks} from '../lib/session-checks';
+test('readiness checks: catches empty choices, missing correct answer, thin wheel and clean decks',()=>{
+ assert.equal(sessionChecks([],true)[0].level,'error');
+ const good:any={type:'Quiz',prompt:'Q?',timer:30,options:['a','b','c'],correct:1};
+ assert.equal(sessionChecks([good]).length,0);
+ assert.ok(sessionChecks([{...good,options:['a','','c']}]).some(c=>c.level==='error'));
+ assert.ok(sessionChecks([{...good,correct:9}]).some(c=>c.level==='error'));
+ assert.ok(sessionChecks([{...good,options:['a','A','c']}]).some(c=>c.level==='warn'));
+ const wheel:any={type:'Wheel of Fortune',prompt:'W',timer:0,sectors:[{label:'x',kind:'prize',points:1},{label:'y',kind:'prize',points:1}]};
+ const w=sessionChecks([wheel]);assert.ok(w.length>=2&&w.every(c=>c.level==='warn'));
+ assert.ok(sessionChecks([{type:'Flashcards',prompt:'F',timer:0,fronts:['1','2'],backs:['1']} as any]).some(c=>c.level==='error'));
+});

@@ -58,3 +58,7 @@ html body .editor-body.guided.step-1 :is(.ed-s2,.ed-s4),html body .editor-body.g
 .adv-sum{cursor:pointer;font:700 14px Cairo,sans-serif;color:#f3c969;padding:4px 0}
 .studio{grid-template-columns:1fr!important}.studio-list{max-height:200px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.studio-add{grid-column:1/-1}
 .quick-add{border:1px dashed #d9a64a66;border-radius:12px;padding:6px 12px}
+
+.readiness{margin:10px 0;padding:10px 14px;border-radius:14px;border:1px solid #1f8a5b88;background:#1f8a5b18;color:#d6f5e6;font:700 14px/1.7 Cairo,sans-serif;text-align:start}
+.readiness.warn{border-color:#d9a64a99;background:#d9a64a14;color:#f6e3b0}.readiness.bad{border-color:#e0405a99;background:#e0405a14;color:#ffd5dc}
+.readiness ul{margin:6px 0 0;padding-inline-start:20px;font-weight:600;font-size:13px}.readiness li.error::marker{color:#ff6b81}
