@@ -257,6 +257,18 @@ export async function service(db:D1Database,req:Request,owner:string|null,ctx:Tr
   const receipt=survey.anonymous?await hash(s.anonymous_secret+':survey:'+player.id):player.id;
   try{if(survey.anonymous)await db.prepare('INSERT INTO anonymous_responses(session,round,receipt,answer,created_at) VALUES(?,-1,?,?,?)').bind(code,receipt,JSON.stringify(b.answers),now).run();else await db.prepare('INSERT INTO answers(session,round,player,answer,points,correct,created_at) VALUES(?,-1,?,?,0,NULL,?)').bind(code,player.id,JSON.stringify(b.answers),now).run();}catch{fail('ALREADY_ANSWERED',409);}return {ok:true};
  }
+ if(url.pathname==='/api/my-report'&&method==='GET'){
+  // A trainee sees ONLY their own rows (player resolved from their token). Never accepts a player id.
+  if(!player||player.approval!=='approved')fail('PLAYER',401);
+  if(!['results','completed','survey','archived'].includes(s.status))fail('CLOSED',409);
+  const keyOpen=['completed','survey','archived'].includes(s.status);
+  const mineRows:any[]=(await db.prepare('SELECT round,answer,points,correct FROM answers WHERE session=? AND player=? AND round>=0 ORDER BY round').bind(code,player.id).all()).results;
+  const evPts:any[]=(await db.prepare('SELECT SUM(points) AS total FROM events WHERE session=? AND player=?').bind(code,player.id).all()).results;
+  const rounds=mineRows.filter((r:any)=>r.round<s.current||keyOpen||r.round===s.current).map((r:any)=>{const a=deck[r.round]||{};let ans:any=null;try{ans=JSON.parse(r.answer);}catch{ans=null;}
+   return {round:r.round,type:a.mainType||a.type||'',prompt:String(a.prompt||''),options:keyOpen&&Array.isArray(a.options)?a.options:undefined,correctIndex:keyOpen&&Number.isInteger(a.correct)?a.correct:undefined,explanation:keyOpen&&typeof a.explanation==='string'?a.explanation:undefined,answer:ans,correct:r.correct===null||r.correct===undefined?null:Number(r.correct),points:Number(r.points)||0};});
+  const total=rounds.reduce((n:number,r:any)=>n+r.points,0)+(Number(evPts[0]?.total)||0);
+  return {code:s.code,title:s.title,language:s.language,status:s.status,player:{name:player.name,team:player.team||null},points:total,rounds};
+ }
  if(url.pathname==='/api/report'&&method==='GET'){
   requireReport();const players=(await db.prepare('SELECT id,name,employee_id,team,approval,joined_at FROM players WHERE session=?').bind(code).all()).results;
   const answers=(await db.prepare('SELECT round,player,answer,points,correct,created_at FROM answers WHERE session=? ORDER BY round,created_at').bind(code).all()).results;

@@ -1,4 +1,5 @@
 'use client';
+import MyReport from './MyReport';
 import {Award,CheckCircle2,Crown,Hash,Sparkles,Users,Zap} from 'lucide-react';
 
 /** Participant-focused finale backed exclusively by the already-loaded
@@ -29,7 +30,7 @@ export function ownSessionResult(s:any){
  };
 }
 
-export default function TraineeFinish({s,ar}:{s:any;ar:boolean}){
+export default function TraineeFinish({s,ar,token}:{s:any;ar:boolean;token?:string}){
  const own=ownSessionResult(s);
  if(!own)return null;
  const t=(a:string,e:string)=>ar?a:e;
@@ -63,6 +64,7 @@ export default function TraineeFinish({s,ar}:{s:any;ar:boolean}){
     <p>{t('الجلسة دي مفيهاش نقاط تنافسية مسجلة. شكرًا على تفاعلك ومشاركتك.',
       'No competitive points were recorded for this session. Thank you for taking part.')}</p>
    </div>}
+  <MyReport code={s.code} token={token} ar={ar}/>
   <div className="trainee-finish__divider"><Hash size={16}/>{t('شوف احتفال التتويج وترتيب المشاركين تحت','The championship ceremony and leaderboard are below')}</div>
  </section>;
 }

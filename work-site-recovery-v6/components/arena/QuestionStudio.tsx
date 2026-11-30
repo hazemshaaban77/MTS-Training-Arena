@@ -244,6 +244,8 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     <label>{t('اكتب نص السؤال','Question text')}
      <textarea rows={3} maxLength={2000} placeholder={t('السؤال اللي هيظهر للمتدرب…','What the learner will see…')}
       value={q.prompt} onChange={e=>patch({prompt:e.target.value})}/></label>
+    <label>{t('ليه ده الصح؟ (اختياري، بيظهر بعد الإجابة)','Why is it correct? (optional, shown after the answer)')}
+     <textarea rows={2} maxLength={500} value={(q as any).explanation||''} onChange={e=>patch({explanation:e.target.value})}/></label>
     <QuestionMediaPicker ar={ar} value={q.media} onError={setError}
      onChange={(media:QuestionMedia|undefined)=>patch(
       q.type==='Image Hotspot'&&media?.type==='image'?{media,image:media.url,videoCheckpoint:undefined}:{media,videoCheckpoint:media?.type==='video'?q.videoCheckpoint:undefined}

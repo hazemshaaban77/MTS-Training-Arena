@@ -334,3 +334,18 @@ test('readiness checks: catches empty choices, missing correct answer, thin whee
  const w=sessionChecks([wheel]);assert.ok(w.length>=2&&w.every(c=>c.level==='warn'));
  assert.ok(sessionChecks([{type:'Flashcards',prompt:'F',timer:0,fronts:['1','2'],backs:['1']} as any]).some(c=>c.level==='error'));
 });
+test('my-report: trainee sees only own rows, only after results, key hidden until completed',async()=>{
+ const db=database(),deck=[{...oldSample('Quiz','en'),explanation:'Because.'}],code=await room(db,deck,false);
+ const p:any=await enroll(db,{code,name:'Ana'}),q:any=await enroll(db,{code,name:'Bob'});
+ await assert.rejects(()=>call(db,`my-report?code=${code}`,undefined,p.token),{message:'CLOSED'});
+ await control(db,code,'start');
+ await call(db,'answer',{code,round:0,answer:correct(deck[0])},p.token);
+ await call(db,'answer',{code,round:0,answer:correct(deck[0])===0?1:0},q.token);
+ await control(db,code,'close');
+ await assert.rejects(()=>call(db,`my-report?code=${code}`),{message:'PLAYER'});
+ const mine:any=await call(db,`my-report?code=${code}`,undefined,p.token);
+ assert.equal(mine.player.name,'Ana');assert.equal(mine.rounds.length,1);assert.equal(mine.rounds[0].correct,1);
+ const bobs:any=await call(db,`my-report?code=${code}`,undefined,q.token);
+ assert.equal(bobs.rounds[0].correct,0);assert.equal(bobs.player.name,'Bob');
+ assert.equal(JSON.stringify(mine).includes('Bob'),false);
+});

@@ -506,7 +506,7 @@ test('trainee finale reports only real personal points, rank and team, not fabri
  assert.ok(noScores.includes('Every contribution counts!'));
  assert.ok(!noScores.includes('YOUR INDIVIDUAL RANK'), 'Unscored polls should not imply a competition rank');
  const source=readFileSync('components/arena/Session.tsx','utf8');
- assert.ok(source.includes('{isJoined&&<TraineeFinish s={s} ar={ar}/>'));
+ assert.ok(source.includes('{isJoined&&<TraineeFinish s={s} ar={ar} token={token}/>'));
  assert.ok(readFileSync('app/globals.css','utf8').includes('.trainee-finish__stats'));
 });
 
