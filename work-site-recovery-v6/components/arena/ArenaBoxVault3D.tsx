@@ -3,9 +3,10 @@
  * session API remains authoritative for box selection, reveal and scoring. */
 import {useEffect,useRef,useState} from 'react';
 import {loadArenaCrateGeometry} from './ArenaSciFiCrateGeometry';
+import {buildMysteryCrate,type MysteryLook} from './ArenaMysteryCrates';
 import './ArenaBoxVault3D.css';
-type Props={items:string[];used:number[];active:number;canChoose:boolean;repeatable:boolean;onOpen:(i:number)=>void;ar:boolean};
-export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,onOpen,ar}:Props){
+type Props={items:string[];used:number[];active:number;canChoose:boolean;repeatable:boolean;onOpen:(i:number)=>void;ar:boolean;look?:'scifi'|MysteryLook};
+export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,onOpen,ar,look='scifi'}:Props){
  const ref=useRef<HTMLDivElement>(null);
  const state=useRef({used,active,canChoose,repeatable,onOpen});
  const [unavailable,setUnavailable]=useState(false);
@@ -22,7 +23,7 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
    try{
     const THREE=await import('three');
     try{await document.fonts.load('800 82px Cairo');}catch{/* fall back to system font */}
-    const parts=await loadArenaCrateGeometry(THREE);
+    const parts=look==='scifi'?await loadArenaCrateGeometry(THREE):[];
     assets.push(...parts.map(x=>x.geometry));
     if(gone)return;
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:!coarse,powerPreference:coarse?'low-power':'high-performance'});
@@ -54,19 +55,26 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
     const world=new THREE.Group();scene.add(world);
     const count=items.length,columns=Math.min(5,Math.ceil(Math.sqrt(count*1.5))),rows=Math.ceil(count/columns);
     const dx=1.67,dy=1.79;
-    const crates:Array<{root:any;lid:any;rim:any;index:number;open:number;since:number}>=[];
+    const crates:Array<{root:any;lid:any;rim:any;beam?:any;index:number;open:number;since:number}>=[];
     for(let i=0;i<count;i++){
      const col=i%columns,row=Math.floor(i/columns);
      const chest=new THREE.Group();world.add(chest);
      chest.position.set((col-(Math.min(count,columns)-1)/2)*dx,((rows-1)/2-row)*dy,0);
      const model=new THREE.Group();model.position.y=-.75;model.scale.setScalar(2.15);chest.add(model);
+     let lid:any,beam:any;
+     if(look==='scifi'){
      // All source meshes are in their original GLB coordinate system.
-     const lid=new THREE.Group();lid.position.set(0,.603,-.31);model.add(lid);
+     lid=new THREE.Group();lid.position.set(0,.603,-.31);model.add(lid);
      const lidPieces=new THREE.Group();lidPieces.position.set(0,-.603,.31);lid.add(lidPieces);
      for(const part of parts){
       const mesh=new THREE.Mesh(part.geometry,material(part.name));
       mesh.userData.boxIndex=i;
       (upper(part.name)?lidPieces:model).add(mesh);
+     }
+     }else{
+      const built=buildMysteryCrate(THREE,look,assets);lid=built.lid;beam=built.beam;model.add(...built.model.children);
+      model.traverse((o:any)=>{if(o.isMesh)o.userData.boxIndex=i;});
+      model.scale.setScalar(2.15);
      }
      const number=document.createElement('canvas');number.width=128;number.height=128;
      const ctx=number.getContext('2d');
@@ -75,13 +83,13 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
       ctx.fillText(String(i+1).padStart(2,'0'),64,64);
       const texture=new THREE.CanvasTexture(number);texture.colorSpace=THREE.SRGBColorSpace;
       const mat=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});
-      const badge=new THREE.Sprite(mat);badge.position.set(0,-.19,.83);badge.scale.set(.5,.5,1);
+      const badge=new THREE.Sprite(mat);badge.position.set(0,look==='scifi'?-.19:-.6,look==='scifi'?.83:.8);badge.scale.set(look==='scifi'?.5:.4,look==='scifi'?.5:.4,1);
       chest.add(badge);assets.push(texture,mat);
      }
      const rimMat=new THREE.MeshBasicMaterial({color:0xffd45a,transparent:true,opacity:.12,depthWrite:false});
      const rim=new THREE.Mesh(new THREE.RingGeometry(.69,.75,40),rimMat);
      rim.position.z=-.42;chest.add(rim);assets.push(rim.geometry,rimMat);
-     crates.push({root:chest,lid,rim,index:i,open:0,since:-1});
+     crates.push({root:chest,lid,rim,beam,index:i,open:0,since:-1});
     }
     // Opening scene (visual only): rattle, light flash and a gold particle burst on the chosen crate.
     const burstLight=new THREE.PointLight(0xffd36b,0,9);burstLight.position.set(0,0,1.4);scene.add(burstLight);
@@ -147,6 +155,7 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
        chest.lid.rotation.x=-1.13*chest.open;
        if(!isActive&&burstLight.intensity>0)burstLight.intensity=Math.max(0,burstLight.intensity-dt*120);
       }
+      if(chest.beam)chest.beam.opacity=Math.max(0,Math.min(1,-chest.lid.rotation.x/1.0))*.3;
       chest.root.position.z=st.active===chest.index?.2:0;
       chest.rim.material.opacity=st.active===chest.index?.86:official?.27:.12;
      }
@@ -167,7 +176,7 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
      const horizontal=vertical*camera.aspect;
      const distance=Math.max(3.5,
        Math.max(frameSize.x/horizontal,frameSize.y/vertical)*1.23+frameSize.z*.55);
-     camera.position.set(frameCenter.x,frameCenter.y,frameCenter.z+distance);
+     camera.position.set(frameCenter.x,frameCenter.y+(look==='scifi'?0:distance*.07),frameCenter.z+distance);
      camera.lookAt(frameCenter);
      // Browser QA verifies real geometry fits the view after opening.
      if(frames%8===0){
@@ -198,8 +207,8 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
    if(renderer){renderer.domElement.removeEventListener('pointerup',select);renderer.domElement.removeEventListener('webglcontextlost',onLost);renderer.dispose();renderer.domElement.remove();}
    for(const item of assets)try{item.dispose();}catch{/* release GPU resource */}
   };
- },[items.length]);
- return <div data-source-model="agustin-honnun-sci-fi-crate" data-geometry-meshes="9" className={'arena-box3d'+(unavailable?' arena-box3d--lite':'')} role="group" aria-label={ar?'صناديق الجوائز ثلاثية الأبعاد':'3D prize vault'}>
+ },[items.length,look]);
+ return <div data-source-model={look==='scifi'?'agustin-honnun-sci-fi-crate':'procedural-'+look} data-geometry-meshes="9" className={'arena-box3d'+(unavailable?' arena-box3d--lite':'')} role="group" aria-label={ar?'صناديق الجوائز ثلاثية الأبعاد':'3D prize vault'}>
   {!unavailable&&<div className="arena-box3d__scene" aria-hidden="true" ref={ref}/>}
   <div className="arena-box3d__numbers" aria-label={ar?'اختيار الصندوق':'Choose a box'}>
    {items.map((label,i)=>{
@@ -210,9 +219,9 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
    })}
   </div>
   {unavailable&&<span className="arena-box3d__lite-note">{ar?'المجسم غير متاح على الجهاز؛ اختار الصندوق من الأرقام':'3D unavailable. Choose a numbered box.'}</span>}
-  <a className="arena-box3d__credit" href="https://sketchfab.com/3d-models/sci-fi-crate-now-free-8a8f77af0de14630b94d2cda49823a74"
+  {look==='scifi'&&<a className="arena-box3d__credit" href="https://sketchfab.com/3d-models/sci-fi-crate-now-free-8a8f77af0de14630b94d2cda49823a74"
      target="_blank" rel="noopener noreferrer" aria-label="Sci-Fi Crate 3D model by Agustín Hönnun, CC BY">
      Sci-Fi Crate · Agustín Hönnun · CC BY
-  </a>
+  </a>}
  </div>;
 }
