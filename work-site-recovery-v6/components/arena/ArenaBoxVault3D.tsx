@@ -6,7 +6,7 @@ import {loadArenaCrateGeometry} from './ArenaSciFiCrateGeometry';
 import {buildMysteryCrate,type MysteryLook} from './ArenaMysteryCrates';
 import './ArenaBoxVault3D.css';
 type Props={items:string[];used:number[];active:number;canChoose:boolean;repeatable:boolean;onOpen:(i:number)=>void;ar:boolean;look?:'scifi'|MysteryLook};
-export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,onOpen,ar,look='scifi'}:Props){
+export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,onOpen,ar,look='gift'}:Props){
  const ref=useRef<HTMLDivElement>(null);
  const state=useRef({used,active,canChoose,repeatable,onOpen});
  const [unavailable,setUnavailable]=useState(false);
