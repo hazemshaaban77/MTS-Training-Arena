@@ -226,3 +226,4 @@ Release request 2026-11-29: owner (Hazem) asked by WhatsApp voice note to publis
 release: rules pass 29 Nov 2026 19:10 (warm-up, swap box, double points, reserve)
 release: editor v2 wheel and box 29 Nov 2026 20:35
 release: editor for all games 29 Nov 2026 20:41
+release: readiness checks 30 Nov 2026 02:07
