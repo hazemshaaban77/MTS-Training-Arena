@@ -58,7 +58,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    setError(t('الحد الأقصى 10 مستويات للبطولة.','Maximum ten championship levels.'));return;
   }
   if(questions.length>=500){setError(t('وصلت للحد الأقصى 500 سؤال.','Maximum 500 questions.'));return;}
-  setQuestions(old=>[...old,makeQuestion(old.length,type)]);setActive(questions.length);setError('');
+  setQuestions(old=>[...old,inherit(makeQuestion(old.length,type))]);setActive(questions.length);setError('');
  }
  function loadSevenLevels(){
   if(questions.length&&typeof window!=='undefined'&&!window.confirm(t(
@@ -67,7 +67,11 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
   setMode('ladder');setSafety([3]);setQuestions(Array.from({length:7},(_,i)=>makeQuestion(i)));
   setActive(0);setError('');
  }
- function importFromBank(id:string){
+ const SHARED=['revealMode','revealDelay','revealFx','revealSound','learningMode','powerUps','confidencePoints'];
+ const inherit=(x:any)=>{const base:any=questions[0]||{};const out={...x};for(const k of SHARED){if(base[k]!==undefined)out[k]=base[k];}if(base.learningMode!==undefined)out.speed=base.speed;return out;};
+ const patchAll=(changes:Record<string,unknown>)=>{setQuestions(prev=>prev.map(item=>({...item,...changes})));setError('');};
+ const [bankOpen,setBankOpen]=useState(false),[bankQ,setBankQ]=useState('');
+ function importFromBank(id:string,fillCurrent=false){
   const item=bank.find(x=>x.id===id),source=item?.payload;
   if(!source||!isKnowledgeQuestionType(source.type)){
    setError(t('نوع السؤال ده مش مدعوم داخل تحدي المعرفة.',
@@ -78,7 +82,9 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     'Championship accepts only four-choice multiple-choice questions.'));return;
   }
   if(game&&mode==='ladder'&&questions.length>=10){setError(t('الحد الأقصى 10 مستويات.','Maximum 10 levels.'));return;}
-  const {questions:unused,mainType:unusedMain,...copy}=structuredClone(source);
+  const {questions:unused,mainType:unusedMain,...copy0}=structuredClone(source);
+  const copy=inherit(copy0);
+  if(fillCurrent&&q&&!String(q.prompt||'').trim()){setQuestions(old=>old.map((x,i)=>i===index?copy:x));setError('');return;}
   setQuestions(old=>[...old,copy]);
   setActive(questions.length);setError('');
  }
@@ -169,6 +175,23 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     <p>{t('سؤال واحد في كل مرة. خلّص السؤال وبعدين التالي.','One question at a time. Finish it, then go next.')}</p></div>
    <button className="icon-button" onClick={onCancel} aria-label={t('إغلاق','Close')}><X/></button>
   </header>
+  <details className="qs1__act"><summary>{t('إعدادات النشاط كله (بتنطبق على كل الأسئلة)','Whole-activity settings (apply to every question)')}</summary>
+    <label className="question-studio__title">{t('عنوان النشاط','Activity title')}<input maxLength={2000} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    {game&&<div className="question-studio__rules"><div className="question-studio__mode">
+      <button type="button" className={mode==='ladder'?'chosen':''} aria-pressed={mode==='ladder'} onClick={()=>chooseMode('ladder')}>{t('طريق البطولة','Championship')}</button>
+      <button type="button" className={mode==='classic'?'chosen':''} aria-pressed={mode==='classic'} onClick={()=>chooseMode('classic')}>{t('جولات حرة','Open rounds')}</button></div>
+     {mode==='ladder'&&!ladderAvailable&&<p role="status">{t('جاري التحقق من دعم قواعد المسابقة على السيرفر.','Checking server support for competition rules.')}</p>}</div>}
+    {ladder&&<fieldset className="question-studio__safety"><legend>{t('مستويات الأمان (حتى 3)','Safe levels (up to 3)')}</legend>
+     <div>{questions.map((_,i)=><label key={i}><input type="checkbox" checked={safety.includes(i+1)}
+      onChange={e=>setSafety(old=>e.target.checked?[...old,i+1].sort((a,b)=>a-b):old.filter(v=>v!==i+1))}
+      disabled={!safety.includes(i+1)&&safety.length>=3}/>{i+1}</label>)}</div></fieldset>}
+    {!game&&<fieldset className="arena-learning-tools"><legend>{t('قواعد التعلم لكل الأسئلة','Learning rules for all questions')}</legend>
+     <label>{t('وضع اللعب','Play mode')}<select value={q.learningMode||(q.speed===false?'classic':'speed')} onChange={e=>patchAll({learningMode:e.target.value,speed:e.target.value==='speed',...(e.target.value==='practice'?{timer:0,powerUps:false,confidencePoints:false}:{})})}><option value="classic">{t('كلاسيكي — نقاط ثابتة','Classic — fixed points')}</option><option value="speed">{t('سباق — نقاط حسب السرعة','Speed — timed points')}</option><option value="practice">{t('تدريب — بدون نقاط أو مؤقت','Practice — no points or timer')}</option></select></label>
+     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.powerUps} onChange={e=>patchAll({powerUps:e.target.checked})}/>{t('مضاعفة ودرع — كل مساعدة مرة واحدة لكل متدرب في الجلسة','Double and shield — each once per trainee per session')}</label>
+     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.confidencePoints} onChange={e=>patchAll({confidencePoints:e.target.checked})}/>{t('نقاط الثقة','Confidence points')}</label>
+    </fieldset>}
+    <AnswerRevealSettings ar={ar} activity={q} onChange={changes=>patchAll(changes)}/>
+  </details>
   <nav className="qs1__progress" aria-label={t('تقدّم الأسئلة','Question progress')}>
    <div className="qs1__chips">{questions.map((item,i)=><button type="button" key={i} aria-current={index===i?'step':undefined}
      className={'qs1__chip'+(index===i?' on':'')+(filled(item)?' done':'')} onClick={()=>{setActive(i);setError('');setListOpen(false);}}
@@ -198,6 +221,11 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    {!ladder&&<div className="type-pills" role="group" aria-label={t('نوع السؤال','Question type')}>
     {knowledgeQuestionTypes.map(type=><button type="button" key={type} className={(isKnowledgeQuestionType(q.type)?q.type:'Quiz')===type?'on':''}
       onClick={()=>{setQuestions(old=>old.map((item,i)=>i===index?changeKnowledgeQuestionType(item,type,ar):item));setError('');}}>{questionTypeLabel(type,ar)}</button>)}</div>}
+   {bank.length>0&&<div className="qs1__bank-pick">
+    <button type="button" className="qs1__link" onClick={()=>setBankOpen(v=>!v)}>{bankOpen?t('إخفاء بنك الأسئلة','Hide question bank'):t('📚 اختار سؤال من بنك الأسئلة','📚 Pick a question from the bank')}</button>
+    {bankOpen&&<div className="qs1__bank-panel"><input type="search" value={bankQ} onChange={e=>setBankQ(e.target.value)} placeholder={t('ابحث في بنك الأسئلة…','Search the question bank…')} aria-label={t('بحث في بنك الأسئلة','Search question bank')}/>
+     <ul>{bank.filter(x=>!bankQ.trim()||String(x.title||x.payload?.prompt||'').toLowerCase().includes(bankQ.trim().toLowerCase())).slice(0,60).map(x=><li key={x.id}><button type="button" onClick={()=>{importFromBank(x.id,true);setBankOpen(false);}}>{x.payload?.prompt||x.title}</button></li>)}</ul></div>}
+   </div>}
    <label>{t('نص السؤال','Question')}
     <textarea rows={3} maxLength={2000} placeholder={t('اكتب السؤال اللي هيظهر للمتدرب…','What the learner will see…')}
      value={q.prompt} onChange={e=>patch({prompt:e.target.value})}/></label>
@@ -213,24 +241,9 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     <label>{t('ليه ده الصح؟ (بيظهر بعد الإجابة)','Why is it correct? (shown after the answer)')}
      <textarea rows={2} maxLength={500} value={(q as any).explanation||''} onChange={e=>patch({explanation:e.target.value})}/></label>
    </details>
-   <details className="qs1__more"><summary>{t('خيارات متقدمة','Advanced options')}</summary>
-    {!game&&<fieldset className="arena-learning-tools"><legend>{t('قواعد التعلم لهذا السؤال','Learning rules for this question')}</legend>
-     <label>{t('وضع اللعب','Play mode')}<select value={q.learningMode||(q.speed===false?'classic':'speed')} onChange={e=>patch({learningMode:e.target.value,speed:e.target.value==='speed',...(e.target.value==='practice'?{timer:0,powerUps:false,confidencePoints:false}:{})})}><option value="classic">{t('كلاسيكي — نقاط ثابتة','Classic — fixed points')}</option><option value="speed">{t('سباق — نقاط حسب السرعة','Speed — timed points')}</option><option value="practice">{t('تدريب — بدون نقاط أو مؤقت','Practice — no points or timer')}</option></select></label>
-     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.powerUps} onChange={e=>patch({powerUps:e.target.checked})}/>{t('مضاعفة ودرع — كل مساعدة مرة واحدة لكل متدرب في الجلسة','Double and shield — each once per trainee per session')}</label>
-     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.confidencePoints} onChange={e=>patch({confidencePoints:e.target.checked})}/>{t('نقاط الثقة','Confidence points')}</label>
+   {q.media?.type==='video'&&/\.(mp4|webm)(\?|$)/i.test(q.media.url||'')&&<details className="qs1__more" open><summary>{t('فيديو: إيقاف عند ثانية معينة','Video: pause at a second')}</summary>
      {q.media?.type==='video'&&/\.(mp4|webm)(\?|$)/i.test(q.media.url||'')&&<label>{t('إيقاف الفيديو وظهور السؤال عند الثانية (فارغ = فيديو عادي)','Pause video and show question at second (blank = regular video)')}<input type="number" min={0} max={3600} value={q.videoCheckpoint??''} onChange={e=>patch({videoCheckpoint:e.target.value===''?undefined:Number(e.target.value),timer:0,speed:false,learningMode:q.learningMode==='speed'?'classic':q.learningMode})}/><small>{t('بدون مؤقت. نقطة تفاعل للمشاهدة وليست إثبات مشاهدة محميًا.','Untimed interaction; this is not protected proof of viewing.')}</small></label>}
-    </fieldset>}
-    <AnswerRevealSettings ar={ar} activity={q} onChange={changes=>patch(changes)}/>
-    <label className="question-studio__title">{t('عنوان النشاط','Activity title')}<input maxLength={2000} value={title} onChange={e=>setTitle(e.target.value)}/></label>
-    {game&&<div className="question-studio__rules"><div className="question-studio__mode">
-      <button type="button" className={mode==='ladder'?'chosen':''} aria-pressed={mode==='ladder'} onClick={()=>chooseMode('ladder')}>{t('طريق البطولة','Championship')}</button>
-      <button type="button" className={mode==='classic'?'chosen':''} aria-pressed={mode==='classic'} onClick={()=>chooseMode('classic')}>{t('جولات حرة','Open rounds')}</button></div>
-     {mode==='ladder'&&!ladderAvailable&&<p role="status">{t('جاري التحقق من دعم قواعد المسابقة على السيرفر.','Checking server support for competition rules.')}</p>}</div>}
-    {ladder&&<fieldset className="question-studio__safety"><legend>{t('مستويات الأمان (حتى 3)','Safe levels (up to 3)')}</legend>
-     <div>{questions.map((_,i)=><label key={i}><input type="checkbox" checked={safety.includes(i+1)}
-      onChange={e=>setSafety(old=>e.target.checked?[...old,i+1].sort((a,b)=>a-b):old.filter(v=>v!==i+1))}
-      disabled={!safety.includes(i+1)&&safety.length>=3}/>{i+1}</label>)}</div></fieldset>}
-   </details>
+   </details>}
   </div>}
   <footer className="modal-footer qs1__foot">
    <button type="button" className="btn secondary" onClick={()=>{setActive(Math.max(0,index-1));setError('');setListOpen(false);}} disabled={index===0}>{t('السابق','Back')}</button>

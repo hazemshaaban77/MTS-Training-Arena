@@ -95,3 +95,7 @@ html body .editor-body.guided.step-1 :is(.ed-s2,.ed-s4),html body .editor-body.g
 .studio-list--compact{display:grid;gap:8px;align-content:start}.studio-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .studio-next{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
 .studio{grid-template-columns:1fr!important}.studio-list--compact{max-height:none}
+.qs1__act{margin:10px 16px 0;border:1px solid #d9a64a55;border-radius:12px;padding:8px 12px;background:#d9a64a0d}.qs1__act summary{cursor:pointer;font-weight:800;color:#f3c969}.qs1__act>*:not(summary){margin-top:10px}
+.qs1__bank-panel{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid #ffffff22;border-radius:12px;background:#0b1830}.qs1__bank-panel input{width:100%}
+.qs1__bank-panel ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;display:grid;gap:6px}
+.qs1__bank-panel li button{width:100%;text-align:start;padding:8px 10px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0a;color:#f4efe0;font:600 13px Cairo,sans-serif;cursor:pointer}
