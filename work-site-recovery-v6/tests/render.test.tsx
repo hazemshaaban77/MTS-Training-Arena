@@ -1191,11 +1191,12 @@ test('quiz question studio exposes non-nested authoring, choice keys and safe mo
  for(const ar of [true,false]){
   const html=renderToStaticMarkup(<QuestionStudio ar={ar} activity={sample('Quiz',ar?'ar':'en')}
    onCancel={()=>{}} onSave={()=>{}}/>);
-  assert.ok(html.includes(ar?'أسئلة واضحة، خطوة بخطوة':'Build your knowledge quiz'));
+  assert.ok(html.includes(ar?'أسئلة الكويز':'Quiz questions'));
   assert.ok(html.includes(ar?'سؤال جديد':'New'));
   assert.ok(html.includes('type="radio"'));
   assert.ok(html.includes(ar?'أضف اختيار':'Add option')===false, 'Sample starts with four options');
-  assert.ok(html.includes(ar?'زمن الإجابة بالثواني':'Time limit (seconds)'));
+  assert.ok(html.includes(ar?'الوقت بالثواني':'Seconds'));
+  assert.ok(html.includes(ar?'السؤال التالي':'New question')||html.includes('Next question')||html.includes('سؤال جديد'));
   assert.ok(html.includes(ar?'انسخ السؤال':'Duplicate'));
   const show=renderToStaticMarkup(<QuestionStudio ar={ar} activity={sample('Ultimate Game Show',ar?'ar':'en')}
    onCancel={()=>{}} onSave={()=>{}}/>);
@@ -1513,8 +1514,8 @@ test('Quiz Studio supports seven different question types with real fields and m
   const activity:any={...sample('Quiz','en'),questions:[q]};
   const html=renderToStaticMarkup(<QuestionStudio ar={false} activity={activity}
    onCancel={()=>{}} onSave={()=>{}}/>);
-  assert.ok(html.includes('Current question type'),type);
-  assert.ok(html.includes('New question type'),type);
+  assert.ok(html.includes('Question type'),type);
+  assert.ok(html.includes('Next question')||html.includes('New question'),type);
   assert.ok(html.includes('Media type'),type);
   assert.ok(html.includes('Upload image or video from device'),type);
   assert.ok(html.includes('Image, video or YouTube link'),type);
