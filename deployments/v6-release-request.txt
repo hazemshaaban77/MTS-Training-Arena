@@ -229,3 +229,5 @@ release: editor for all games 29 Nov 2026 20:41
 release: readiness checks 30 Nov 2026 02:07
 
 Release request 2026-11-30: reports (focus, PDF, trainee own report endpoint), answer explanation field.
+
+Release request 2026-11-30b: explanation field in single-question editor.
