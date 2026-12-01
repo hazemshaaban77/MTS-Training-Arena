@@ -1,4 +1,5 @@
 'use client';
+import {journeyInfo} from '../../lib/journey';
 import {Activity,Clock3,Monitor,Radio,RefreshCw,ScanLine,ShieldCheck,Timer,Users,UserRoundCheck,UserRoundX,Zap} from 'lucide-react';
 
 type Player={uid:string;approval?:string};
@@ -32,7 +33,7 @@ export default function TrainerDirectorDashboard({ar,state:s,seconds,connected,t
   <header className="trainer-director-dashboard__heading">
    <div className="trainer-director-dashboard__label">
     <Zap size={22} aria-hidden="true"/><div><strong>{t('لوحة قيادة المدرب','LIVE DIRECTOR')}</strong>
-    <span>{status[ar?0:1]} · {t('النشاط','Activity')} {stats.activityNumber}/{stats.totalActivities}</span></div>
+    <span>{status[ar?0:1]} · {t('النشاط','Activity')} {journeyInfo(s.queue,s.current).index}/{journeyInfo(s.queue,s.current).total}{(()=>{const j=journeyInfo(s.queue,s.current);return j.steps>1?' · '+t('سؤال','Question')+' '+j.step+'/'+j.steps:'';})()}</span></div>
    </div>
    <div className={'trainer-director-dashboard__transport '+(connected?'is-connected':'is-offline')} role="status">
     <Radio size={16} aria-hidden="true"/>{!connected?t('تعذّر تحديث البيانات','Updates unavailable'):

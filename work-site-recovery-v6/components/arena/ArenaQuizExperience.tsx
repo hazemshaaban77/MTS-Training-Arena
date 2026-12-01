@@ -26,14 +26,15 @@ export default function ArenaQuizExperience({
     <Users size={18}/><b>{responses.toLocaleString(ar?'ar-EG':'en-US')}</b>{t('إجابة مستلمة','responses received')}
    </span>}
   </div>
-  {actor&&!s.mine?.answered&&!closed&&<div className="arena-quiz-show__tip"><HelpCircle size={17}/>
-    {t('اختار إجابتك، وبعدها اضغط تثبيت الإجابة قبل انتهاء الوقت.','Pick an answer, then lock it in before time runs out.')}</div>}
   <div className="arena-quiz-show__question">
+   {a.prompt&&<h2 className="arena-quiz-show__prompt">{a.prompt}</h2>}
    <QuestionComponent key={s.current} a={visibleQuestion} ar={ar} disabled={!canAnswer||busy}
     closed={closed} mine={s.mine} eliminated={s.game?.eliminated||[]}
     tally={revealed?s.tally:null} onSubmit={onSubmit}
     hideSubmit={!actor} hidePrompt={true}/>
   </div>
+  {actor&&!s.mine?.answered&&!closed&&<div className="arena-quiz-show__tip"><HelpCircle size={17}/>
+    {t('اختار إجابتك، وبعدها اضغط تثبيت الإجابة قبل انتهاء الوقت.','Pick an answer, then lock it in before time runs out.')}</div>}
   {closed&&!revealed&&<div role="status" className="arena-quiz-show__locked">
     <Hourglass size={25}/><div><strong>{t('النتيجة لسه ما اتكشفتش','ANSWER REVEAL PENDING')}</strong>
     <span>{t('استنى المدرب يكشف الإجابة لما تكون جاهزة.','The trainer will reveal the answer when it is ready.')}</span></div>
