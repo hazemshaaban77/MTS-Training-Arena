@@ -167,3 +167,13 @@ html body .session-shell.projector .live-rail{display:none!important}
 }
 html body .session-shell .match-item{background:linear-gradient(90deg,#0b2a74,#07194a)!important;color:#fff!important;font-weight:700;border-radius:var(--as-r-md)!important}
 html body .session-shell .match-board,html body .session-shell .arena-match-board{color:#fff}
+/* ===== white header (Hazem 11:58) ===== */
+html body .session-shell.session-shell.session-shell>header.session-brand-header.session-brand-header{background:#fff!important;border-bottom:2px solid var(--as-gold)!important;box-shadow:0 4px 18px #0006!important}
+html body .session-shell>header.session-brand-header .brand-logo-frame{background:transparent!important;padding:0!important}
+html body .session-shell>header.session-brand-header .session-code,html body .session-shell>header.session-brand-header .session-code *{color:#0a2a6b!important}
+html body .session-shell>header.session-brand-header .session-code{background:#eef3ff!important;border:1px solid #b7c9f0!important}
+html body .session-shell>header.session-brand-header .connection{background:#eef3ff!important;color:#0a2a6b!important;border:1px solid #b7c9f0!important}
+html body .session-shell>header.session-brand-header .language,
+html body .session-shell>header.session-brand-header .icon-button,
+html body .session-shell>header.session-brand-header .trainer-home-button{background:#eef3ff!important;color:#0a2a6b!important;border:1px solid #b7c9f0!important}
+html body .session-shell>header.session-brand-header .language *,html body .session-shell>header.session-brand-header .icon-button *,html body .session-shell>header.session-brand-header .trainer-home-button *{color:#0a2a6b!important}
