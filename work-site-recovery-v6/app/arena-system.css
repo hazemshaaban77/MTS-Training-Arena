@@ -291,3 +291,24 @@ html body .session-shell.projector .arena-quiz-show{zoom:1.22}
 html body .session-shell .arena-stage-media{margin:6px auto 8px!important;border-radius:var(--as-r-md)!important;border:1px solid var(--as-line-gold)!important;max-width:min(960px,100%)}
 html body .session-shell.trainee .arena-stage-media img,html body .session-shell.trainee .arena-stage-media video,html body .session-shell.trainee .arena-stage-media iframe{max-height:28vh!important;width:100%;aspect-ratio:16/9;object-fit:contain}
 html body .session-shell.projector .arena-stage-media img,html body .session-shell.projector .arena-stage-media video,html body .session-shell.projector .arena-stage-media iframe{max-height:34vh!important;object-fit:contain}
+/* Activity intro splash: one navy/gold look for every game */
+html body div.stage-splash.stage-splash.stage-splash{background:radial-gradient(ellipse 80% 55% at 50% 45%,#16409f 0%,#0a2a6b 40%,#030b24 100%)!important}
+html body div.stage-splash.stage-splash.stage-splash::before{opacity:.5}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-copy h2,html body .stage-splash .splash-center h2{color:#fff!important;text-shadow:0 6px 30px #000a,0 0 30px #ffd36b44}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-caption,html body .stage-splash .cinematic-beat-overline,html body .stage-splash .cinematic-brand-strap{color:var(--as-gold)!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-art-frame{border:1px solid var(--as-line-gold)!important;border-radius:var(--as-r-lg)!important;background:linear-gradient(160deg,#0c2f78,#061a4a)!important;box-shadow:var(--as-shadow)}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-beat{background:linear-gradient(160deg,#0c2f78,#061a4a)!important;border:1px solid var(--as-line)!important;border-radius:var(--as-r-sm)!important;border-top:3px solid var(--as-gold)!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-beat b{color:var(--as-gold)!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-start-label{background:#ffd36b22!important;border:1px solid var(--as-line-gold)!important;color:#ffe9b0!important;border-radius:999px!important}
+html body div.stage-splash.stage-splash.stage-splash .splash-skip,html body .stage-splash button{border-radius:999px!important;background:linear-gradient(180deg,var(--as-gold),var(--as-gold2))!important;color:#0b1d44!important;border:0!important;font-weight:900!important;min-height:44px}
+html body div.stage-splash.stage-splash.stage-splash .splash-progress{background:linear-gradient(90deg,var(--as-gold2),var(--as-gold))!important}
+@media (max-width:600px){
+ html body div.stage-splash.stage-splash.stage-splash{align-items:start}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker{padding-top:10px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker img{max-height:54px!important;width:auto!important}
+}
+@media (max-width:600px){
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-layout{grid-template-rows:auto minmax(0,1fr) 49px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker{flex-direction:column;gap:2px}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker img{max-height:40px!important}
+}
