@@ -177,3 +177,28 @@ html body .session-shell>header.session-brand-header .language,
 html body .session-shell>header.session-brand-header .icon-button,
 html body .session-shell>header.session-brand-header .trainer-home-button{background:#eef3ff!important;color:#0a2a6b!important;border:1px solid #b7c9f0!important}
 html body .session-shell>header.session-brand-header .language *,html body .session-shell>header.session-brand-header .icon-button *,html body .session-shell>header.session-brand-header .trainer-home-button *{color:#0a2a6b!important}
+/* ===== Phase 3b: Order, Dropdown and shared prompt ===== */
+html body .session-shell .question-prompt,html body .session-shell .nested-prompt{color:#fff!important;font-weight:800;line-height:1.5;text-shadow:none}
+html body .session-shell .arena-sequence{background:linear-gradient(160deg,#0d3487,#061a4a)!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-md)!important;padding:12px!important;color:#fff}
+html body .session-shell .arena-sequence__intro{display:none!important}
+html body .session-shell .arena-sequence__footer{display:none!important}
+html body .session-shell .arena-sequence__flow{display:flex;flex-direction:column;gap:6px!important}
+html body .session-shell .arena-sequence__step{min-height:0!important;padding:6px 10px!important;gap:8px!important;background:linear-gradient(90deg,#0b2a74,#07194a)!important;border:1.5px solid var(--as-line)!important;border-radius:var(--as-r-md)!important;color:#fff!important}
+html body .session-shell .arena-sequence__step-text{color:#fff!important;font-weight:700;font-size:15px}
+html body .session-shell .arena-sequence__index{background:linear-gradient(135deg,var(--as-gold),var(--as-gold2))!important;color:#2a1300!important;border-radius:10px!important;min-width:32px;height:32px;font-weight:900}
+html body .session-shell .arena-sequence__step-actions button,html body .session-shell .arena-sequence__drag{width:34px!important;height:34px!important;min-height:0!important;background:#ffffff14!important;border:1px solid #ffffff30!important;color:#fff!important;border-radius:10px!important}
+html body .session-shell .arena-sequence__connector{display:none!important}
+html body .session-shell .arena-sequence__submit{background:linear-gradient(90deg,#ffe08a,#ffa31f)!important;color:#2a1300!important;border:0!important;border-radius:999px!important;font-weight:800;min-height:44px;margin-top:8px;width:100%}
+@media(max-width:700px){html body .session-shell.trainee .arena-sequence__drag{display:none!important}}
+html body .session-shell .dropdown-question select,html body .session-shell .round-stage select{background:#061a4a!important;color:#fff!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-md)!important;min-height:48px}
+html body .session-shell .dropdown-question,html body .session-shell .dropdown-question span{color:var(--as-muted)!important}
+/* Poll */
+html body .session-shell .live-poll-vote__card{min-height:0!important;padding:8px 14px!important;background:linear-gradient(90deg,#0b2a74,#07194a)!important;border:1.5px solid var(--as-line)!important;border-radius:var(--as-r-md)!important;color:#fff!important;display:flex;align-items:center;gap:10px}
+html body .session-shell .live-poll-vote__card.selected{background:linear-gradient(90deg,#ffe08a,#ffa31f)!important;color:#2a1300!important;border-color:#fff3c4!important}
+html body .session-shell .live-poll-vote__card.selected *{color:#2a1300!important}
+html body .session-shell .live-poll-vote__choices{display:flex;flex-direction:column;gap:6px!important}
+html body .session-shell .live-poll-vote__number{opacity:.6;font-size:12px}
+html body .session-shell .live-poll-vote__submit{background:linear-gradient(90deg,#ffe08a,#ffa31f)!important;color:#2a1300!important;border:0!important;border-radius:999px!important;font-weight:800;min-height:44px;width:100%}
+html body .session-shell .live-poll-experience__privacy,html body .session-shell .live-poll-experience__header{color:var(--as-muted)!important}
+html body .session-shell .live-poll-experience__count{color:#fff!important}
+@media(max-width:700px){html body .session-shell.trainee .live-poll-experience__privacy{display:none}}

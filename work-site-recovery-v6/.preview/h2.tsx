@@ -1,13 +1,15 @@
 import {createRoot} from 'react-dom/client';
 import '../app/globals.css';
 import Session from '../components/arena/Session';
+import {sample,types as TYPES} from '../lib/catalog';
 import "../app/arena-system.css";
 localStorage.setItem('arena-player-123456','tok');
 const Q=new URLSearchParams(location.search);const mode=Q.get('m')||'lobby',qt=Q.get('t')||'quiz',vw=Q.get('v')||'play',ans=Q.get('a')!=='0';
 const base={code:'123456',title:'رحلة الاستيراد | ساحة التعلّم',language:'ar',status:'lobby',current:-1,revision:3,teamMode:false,teamNames:['Lightning','Wave'],queue:Array.from({length:15},(_,i)=>({type:'Quiz',mainType:'Quiz',prompt:'سؤال '+(i+1),timer:30,group:i<7?0:i-6,step:i<7?i:0})),players:Array.from({length:12},(_,i)=>({uid:'u'+i,name:'متدرب '+i,approval:'approved',team:'Wave'})),mine:{employeeId:'e1',name:'Hazem Shaaban',score:0,approval:'approved',eligible:true},runtime:{},serverNow:Date.now()};
 const act={type:'Quiz',mainType:'Quiz',prompt:'إيه أول خطوة قبل بدء رحلة الاستيراد؟',options:['إنشاء حساب','شحن البضائع','دفع الرسوم','لا شيء'],timer:30,section:'المرحلة الأولى',points:1000};
 const match={type:'Match It',mainType:'Quiz',prompt:'وصّل كل مصطلح بالمعنى المناسب',left:['ACID','B/L','Invoice'],right:['فاتورة تجارية','رقم تعريفي للشحنة','بوليصة شحن'],pairs:[1,2,0],timer:45,points:1000};
-const act0=qt==='match'?match:act;
+const smp=Q.get('s');const sm:any=smp?{...sample(smp),timer:30,points:1000,mainType:TYPES.includes(smp)?smp:'Quiz'}:null;
+const act0=sm||(qt==='match'?match:act);
 const state:any={...base,...(mode==='lobby'?{}:{status:mode==='question'?'question':'results',current:2,deadline:Date.now()+20000,activity:mode==='question'?act0:qt==='match'?match:{...act,correct:0},keyRevealed:mode==='results',submitted:10,individual:[],teams:[],mine:{...base.mine,answered:ans,answer:qt==='match'?[1,0,2]:1,points:mode==='results'?0:null,correct:mode==='results'?false:null,eligible:true}})};
 if(qt==='fin'){state.status='question';state.activity={type:'Ultimate Game Show',mainType:'Ultimate Game Show',showFormat:'championship',prompt:'التحدي الكبير',timer:30};state.mine={...state.mine,id:'e1'};state.players=state.players.map((p:any,i:number)=>i===0?{...p,uid:'e1',name:'Hazem Shaaban'}:p);const st=Q.get('st')||'win';state.show={phase:'casting',level:0,total:5,ladder:[100,200,300,500,1000],safeLevels:[],usedContestants:[],attempts:[],contestant:null,lastCompleted:{player:Q.get('who')==='other'?'u3':'e1',cleared:st==='win'?5:3,status:st==='win'?'champion':st==='out'?'eliminated':'withdrawn',earned:st==='win'?1000:300},question:null,lifelines:[],eliminatedChoices:[]};}
 (window as any).fetch=async(u:any)=>{const s=String(u);const body=/branding/.test(s)?{}:/state/.test(s)?state:{};return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}});};
