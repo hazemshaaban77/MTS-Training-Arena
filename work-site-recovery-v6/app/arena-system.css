@@ -247,3 +247,15 @@ html body .championship-stage__winner>.btn{border-radius:999px!important;min-hei
  html body .championship-stage__winner>svg{width:60px!important;height:60px!important}
  html body .championship-stage__winner{padding:18px 14px!important}
 }
+/* Phase 6: builder / editor (scoped to modal + studio, no class removed) */
+html body .activity-editor.modal{background:linear-gradient(160deg,#0c2f78,#061a4a)!important;border:1px solid var(--as-line-gold)!important;border-radius:var(--as-r-lg)!important;box-shadow:var(--as-shadow)!important;color:var(--as-text)}
+html body .activity-editor.modal .modal-header,html body .activity-editor.modal .modal-footer{background:transparent!important;border-color:#ffffff1f!important}
+html body .activity-editor.modal input,html body .activity-editor.modal select,html body .activity-editor.modal textarea{background:#04143b!important;border:1px solid var(--as-line)!important;border-radius:12px!important;color:#fff!important;min-height:44px}
+html body .activity-editor.modal input:focus,html body .activity-editor.modal select:focus,html body .activity-editor.modal textarea:focus{outline:2px solid var(--as-gold)!important;border-color:var(--as-gold)!important}
+html body .editor-steps button{border-radius:999px!important;border:1px solid var(--as-line)!important;background:#0a2a6b!important;color:#fff!important;font-weight:800}
+html body .editor-steps button.active,html body .editor-steps button[aria-selected=true],html body .editor-steps button[aria-current=step]{background:linear-gradient(180deg,var(--as-gold),var(--as-gold2))!important;color:#0b1d44!important;border-color:var(--as-gold)!important}
+html body .activity-editor.modal .btn.primary,html body .studio .btn.primary{border-radius:999px!important;background:linear-gradient(180deg,var(--as-gold),var(--as-gold2))!important;color:#0b1d44!important;font-weight:900!important;border:0!important}
+html body .activity-editor.modal .btn.secondary,html body .studio .btn.secondary{border-radius:999px!important;background:#ffffff14!important;border:1px solid var(--as-line-gold)!important;color:#fff!important}
+html body .design-fieldset,html body .adv-sum,html body .studio-card{background:#071a4d99!important;border:1px solid var(--as-line)!important;border-radius:var(--as-r-md)!important}
+html body .info-banner{background:#ffd36b1f!important;border:1px solid var(--as-line-gold)!important;border-radius:14px!important;color:#ffe9b0!important}
+html body .error-banner,html body .builder-warning{border-radius:14px!important}

@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import '../app/globals.css';import '../components/arena/ArenaPrizeBoard.css';
+import '../app/arena-system.css';import '../app/globals.css';import '../components/arena/ArenaPrizeBoard.css';
 import {ActivityEditor,newSessionActivity} from '../components/arena/Builder';
 const q=new URLSearchParams(location.search);
 const a=newSessionActivity(q.get('type')||'Wheel of Fortune','ar');
