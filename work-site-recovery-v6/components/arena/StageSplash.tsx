@@ -20,19 +20,19 @@ export default function StageSplash({type,label,ar,onComplete,durationMs=4600,pr
   <div className="cinematic-lights" aria-hidden="true"><i/><i/><i/></div>
   <div className="cinematic-rule cinematic-rule--top" aria-hidden="true"/>
   <section className="splash-center cinematic-center cinematic-layout">
-   <header className="cinematic-kicker"><ApprovedArenaLogo placement="intro"/><span className="cinematic-brand-strap"><Sparkles size={16}/>MTS TRAINING ARENA<Sparkles size={16}/></span></header>
+   <header className="cinematic-kicker"><ApprovedArenaLogo placement="intro"/><span className="cinematic-brand-strap" dir="ltr"><Sparkles size={16}/>MTS TRAINING ARENA<Sparkles size={16}/></span></header>
    <div className="cinematic-content-grid">
     <div className="cinematic-visual-zone">
      <div className="cinematic-art-frame arena-intro-world-frame"><ArenaWorld3D kind={base} mode="intro"/></div>
     </div>
     <div className="cinematic-copy">
-     <span className="cinematic-caption">{ar?identity.tagAr:identity.tagEn}</span>
+     <span className="cinematic-caption" dir={ar?'rtl':'ltr'}>{ar?identity.tagAr:identity.tagEn}</span>
      <h2>{label}</h2>
-     <p>{ar?identity.introAr:identity.introEn}</p>
+     <p dir={ar?'rtl':'ltr'}>{ar?identity.introAr:identity.introEn}</p>
      <div className="cinematic-beat-sequence" aria-hidden="true">
-      <span className="cinematic-beat-overline">{beats.overline}</span>
+      <span className="cinematic-beat-overline" dir="ltr">{beats.overline}</span>
       <div className="cinematic-beat-track">
-       {(ar?beats.ar:beats.en).map((name,i)=><span key={i} className={'cinematic-beat cinematic-beat-'+i}>
+       {(ar?beats.ar:beats.en).map((name,i)=><span key={i} dir={ar?'rtl':'ltr'} className={'cinematic-beat cinematic-beat-'+i}>
         <b>{String(i+1).padStart(2,'0')}</b>{name}</span>)}
       </div>
      </div>

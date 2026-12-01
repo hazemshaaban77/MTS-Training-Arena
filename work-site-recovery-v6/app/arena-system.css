@@ -416,3 +416,18 @@ html body .builder-newdraft>div{flex:1 1 260px;display:flex;flex-direction:colum
 html body .builder-newdraft b{color:var(--as-gold);font-size:14px;letter-spacing:.06em}
 html body .builder-newdraft span{font-size:14px;color:var(--as-muted)}
 html body .builder-newdraft .btn{min-height:40px;padding:0 16px}
+
+/* intro: keep trailing punctuation of English taglines/kickers trailing (bidi isolation) */
+html body div.stage-splash.stage-splash.stage-splash .cinematic-caption,html body div.stage-splash.stage-splash.stage-splash .cinematic-copy p,html body div.stage-splash.stage-splash.stage-splash .cinematic-beat,html body div.stage-splash.stage-splash.stage-splash .cinematic-beat-overline,html body div.stage-splash.stage-splash.stage-splash .cinematic-brand-strap{unicode-bidi:isolate!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-beat-overline,html body div.stage-splash.stage-splash.stage-splash .cinematic-brand-strap{direction:ltr!important}
+/* desktop: logo on its own line so it sits on the same centre line as the medallion and the title */
+@media (min-width:701px){
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker{flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;gap:6px!important;margin-inline:auto!important}
+}
+@media (min-width:521px){
+ html body div.stage-splash.stage-splash.stage-splash .approved-arena-logo--intro{display:block!important;margin-inline:auto!important}
+ html body div.stage-splash.stage-splash.stage-splash .approved-arena-logo--intro img{display:block;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;margin:0 auto}
+}
+@media (min-width:521px) and (max-height:820px){
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{width:min(30dvh,230px)!important;height:min(30dvh,230px)!important}
+}
