@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import '../app/globals.css';
 import Session from '../components/arena/Session';
+import "../app/arena-system.css";
 localStorage.setItem('arena-player-123456','tok');
 const mode=new URLSearchParams(location.search).get('m')||'lobby';
 const base={code:'123456',title:'رحلة الاستيراد | ساحة التعلّم',language:'ar',status:'lobby',current:-1,revision:3,teamMode:false,teamNames:['Lightning','Wave'],queue:Array.from({length:15},(_,i)=>({type:'Quiz',mainType:'Quiz',prompt:'سؤال '+(i+1),timer:30,group:i<7?0:i-6,step:i<7?i:0})),players:Array.from({length:12},(_,i)=>({uid:'u'+i,name:'متدرب '+i,approval:'approved',team:'Wave'})),mine:{employeeId:'e1',name:'Hazem Shaaban',score:0,approval:'approved',eligible:true},runtime:{},serverNow:Date.now()};

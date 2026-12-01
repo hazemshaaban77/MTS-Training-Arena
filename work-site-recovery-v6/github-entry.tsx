@@ -2,6 +2,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import ArenaApp from './components/arena/App';
 import './app/globals.css';
+import './app/arena-system.css';
 // Remove referral tracking from the visible URL without changing the actual route.
  // This also prevents chatgpt.com from showing in the address bar when opening a shared GitHub link.
  const cleanUrl=new URL(window.location.href);
