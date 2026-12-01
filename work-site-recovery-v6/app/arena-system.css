@@ -383,3 +383,25 @@ html body .session-shell.projector .sound-toggle.enabled{background:#0b2a63cc!im
 html[dir=rtl] body .session-shell.projector .sound-toggle{transform:translateX(50%)}
 @keyframes as-snd-pulse{0%,100%{box-shadow:0 8px 28px #ff9f1c55}50%{box-shadow:0 8px 40px #ffd36bcc}}
 html body .session-shell.projector .arena-sound-panel{position:fixed!important;inset-inline-end:14px;bottom:14px;z-index:55}
+
+/* Big Challenge on short projectors (1366x768, 1280x720): everything on one screen, no page scroll */
+@media (max-height:860px){
+ html body .session-shell.projector .round-stage:has(.championship-stage) .round-meta{display:none!important}
+ html body .session-shell.projector .round-stage:has(.championship-stage){padding:8px 14px!important;gap:6px!important}
+ html body .session-shell.projector .championship-stage{gap:6px!important;padding:8px 12px!important}
+ html body .session-shell.projector .championship-stage__intro{padding:2px 8px!important;min-height:0!important;height:auto!important;gap:10px!important}
+ html body .session-shell.projector .championship-stage__intro>div{padding:0!important;min-height:0!important;height:auto!important}
+ html body .session-shell.projector .championship-stage__intro h2{font-size:22px!important;line-height:1.2!important;margin:0!important}
+ html body .session-shell.projector .championship-stage__intro p,html body .session-shell.projector .championship-stage__intro small,html body .session-shell.projector .championship-stage__intro .eyebrow{display:none!important}
+ html body .session-shell.projector .championship-stage__layout{gap:10px!important;min-height:0!important}
+ html body .session-shell.projector .championship-stage__ladder{padding:6px 8px!important}
+ html body .session-shell.projector .championship-stage__ladder h3{margin:0 0 4px!important;font-size:13px!important}
+ html body .session-shell.projector .championship-stage__ladder ol{gap:2px!important}
+ html body .session-shell.projector .championship-stage__ladder li{min-height:0!important;height:30px!important;padding:0 10px!important;font-size:13px!important;line-height:1!important}
+ html body .session-shell.projector .championship-stage__ladder>p{display:none!important}
+ html body .session-shell.projector .championship-stage__contestant{padding:6px 12px!important;min-height:0!important}
+ html body .session-shell.projector .championship-stage__lifelines{padding:4px 10px!important;min-height:0!important}
+ html body .session-shell.projector .championship-stage__lifelines button{width:54px!important;height:54px!important}
+ html body .session-shell.projector .championship-stage__question{padding:8px 12px!important;min-height:0!important}
+ html body .session-shell.projector .championship-stage__footer{padding:2px 8px!important;min-height:0!important}
+}
