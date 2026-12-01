@@ -5284,3 +5284,14 @@ html body .trainer-readiness__check.is-on{border-color:#2fd199;background:linear
 html body .trainer-readiness__check:focus-within{outline:2px solid #f3c969;outline-offset:2px;border-radius:16px}
 @media(max-width:800px){.trainer-readiness__cards{grid-template-columns:1fr}html body .trainer-readiness__check{min-height:78px}}
 .trainer-readiness__tick svg{opacity:0;color:#fff}.trainer-readiness__check.is-on .trainer-readiness__tick svg{opacity:1}
+/* Trainee lobby: one phone screen, only what matters */
+.live-stage:has(.trainee-lobby) .session-progress,.live-stage:has(.trainee-lobby) .live-title .eyebrow,main:has(.trainee-lobby) .session-progress,main:has(.trainee-lobby) .live-title .eyebrow{display:none!important}
+main:has(.trainee-lobby) .live-title{margin:0 0 6px}main:has(.trainee-lobby) .live-title h1{font-size:clamp(16px,4.6vw,22px);margin:0}
+.trainee-lobby{display:grid!important;justify-items:center;align-content:center;gap:12px!important;text-align:center;min-height:calc(100dvh - 150px);max-height:calc(100dvh - 120px);overflow:hidden;padding:8px 16px 16px!important}
+.trainee-lobby .lobby-beacon{transform:scale(.62);margin:-22px 0!important}
+.trainee-lobby h2{font-size:clamp(22px,6.4vw,30px);line-height:1.35;margin:0}
+.trainee-lobby p{margin:0;max-width:32ch;font-size:14px;line-height:1.8}
+.trainee-lobby .approved-arena-logo,.trainee-lobby [class*=arena-logo]{max-height:110px}
+.trainee-lobby .approved-arena-logo img,.trainee-lobby [class*=arena-logo] img{max-height:100px;width:auto;max-width:70%}
+.trainee-lobby__count{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;border:1px solid #d9a64a66;background:#0b1a38;color:#f3c969;font:700 14px Cairo,sans-serif}.trainee-lobby__count b{font-size:17px}
+.trainee-lobby .waiting-pulse{margin:0}
