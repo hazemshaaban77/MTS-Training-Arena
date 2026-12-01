@@ -349,3 +349,17 @@ test('my-report: trainee sees only own rows, only after results, key hidden unti
  assert.equal(bobs.rounds[0].correct,0);assert.equal(bobs.player.name,'Bob');
  assert.equal(JSON.stringify(mine).includes('Bob'),false);
 });
+
+import {showStart as lifelineStart,showCommand as lifelineCommand,showPublic as lifelinePublic} from '../lib/championship.mjs';
+test('championship: 50/50 and audience help apply to ONE question only, next question has all choices',()=>{
+ const qs=[1,2,3].map(i=>({type:'Quiz',prompt:'q'+i,options:['a','b','c','d'],correct:1,timer:30,points:i*100}));
+ const a:any={type:'Ultimate Game Show',showFormat:'championship',questions:qs,safeLevels:[],walkAwayFrom:1};
+ let r:any=lifelineCommand(a,lifelineStart(),'cast',{player:'p1',attemptId:'t1'},1000,null);
+ r=lifelineCommand(a,r.show,'lifeline',{kind:'fifty'},1100,r.deadline);
+ assert.deepEqual(lifelinePublic(a,r.show,'p1',false).eliminatedChoices,[0,2]);
+ r=lifelineCommand(a,r.show,'answer',{player:'p1',answer:1},1200,r.deadline);
+ r=lifelineCommand(a,r.show,'resolve',{},r.deadline+1,r.deadline);
+ const next=lifelinePublic(a,r.show,'p1',false);
+ assert.equal(next.level,1);assert.deepEqual(next.eliminatedChoices,[]);assert.deepEqual(next.lifelines,['fifty']);
+ assert.throws(()=>lifelineCommand(a,r.show,'lifeline',{kind:'fifty'},1300,r.deadline),/SHOW_LIFELINE/);
+});
