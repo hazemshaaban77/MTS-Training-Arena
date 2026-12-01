@@ -2,6 +2,26 @@
 import {useEffect,useState} from 'react';
 import './ArenaChampionshipShow.css';
 import {Award,CheckCircle2,Clock3,Crown,HeartHandshake,LogOut,Mic2,ShieldCheck,TimerReset,Trophy,Users,XCircle,Zap} from 'lucide-react';
+function RunFinish({show,s,ar,host,display}:any){
+ const t=(a:string,e:string)=>ar?a:e,r=show.lastCompleted;
+ const who=(s.players||[]).find((p:any)=>p.uid===r.player)?.name||t('المتسابق','The contestant');
+ const me=!!s.mine&&s.mine.id===r.player&&!host&&!display;
+ const pts=Number(r.earned||0).toLocaleString(ar?'ar-EG':'en-US'),n=Number(r.cleared||0);
+ const kind=r.status==='champion'?'win':r.status==='withdrawn'?'walk':r.status==='warmup-missed'?'warm':'out';
+ const title=kind==='win'?(me?t('مبروك! وصلت للجائزة الكبرى','Congratulations! You won the top prize'):t('مبروك '+who+'! وصل للجائزة الكبرى','Congratulations '+who+'! Top prize won'))
+  :kind==='walk'?(me?t('قرار ذكي! انسحبت بجائزتك','Smart move! You walked away with your prize'):t(who+' انسحب بجائزته','Walked away with the prize: '+who))
+  :kind==='warm'?t('سؤال الإحماء مش بيتحسب. نجرّب مرة تانية','Warm-up question. It does not count. Try again')
+  :r.status==='timeout'||r.status==='timed-out'?(me?t('الوقت خلص. برافو على المحاولة','Time is up. Well played'):t('الوقت خلص على '+who,'Time ran out for '+who))
+  :(me?t('حظ أوفر المرة الجاية. أداء حلو','Better luck next time. Nice run'):t(who+' خرج من التحدي','Eliminated: '+who));
+ const detail=kind==='warm'?'':t(`${who} جاوب ${n} ${n===1?'سؤال':'أسئلة'} صح وكسب`,`${who} answered ${n} correctly and earned`);
+ return <div className={'championship-finish championship-finish--'+kind+(display?' is-display':'')} role="status" aria-live="polite">
+  {kind==='win'&&<div className="championship-finish__spark" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{['--i' as any]:i}}/>)}</div>}
+  <div className="championship-finish__icon">{kind==='win'?<Trophy size={44}/>:kind==='walk'?<Award size={44}/>:kind==='warm'?<TimerReset size={44}/>:<Crown size={44}/>}</div>
+  <h3>{title}</h3>
+  {kind!=='warm'&&<><p>{detail}</p><strong className="championship-finish__score">{pts}<small>{t('نقطة','points')}</small></strong></>}
+  {!host&&!display&&<small className="championship-finish__wait">{t('استنى المدرب يختار المتسابق الجاي','Waiting for the trainer to pick the next contestant')}</small>}
+ </div>;
+}
 export default function ArenaChampionship({s,ar,host,display,busy,onControl,onInteract}:{
  s:any;ar:boolean;host:boolean;display:boolean;busy:boolean;
  onControl:(action:string,index?:number,extra?:any)=>void;
@@ -42,7 +62,8 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
     <p>{t('العلامة الخضراء = مستوى أمان','Shield = guaranteed prize level')}</p>
    </aside>
    <div className="championship-stage__center">
-    {show.phase==='casting'?<div className="championship-stage__casting">
+    {show.phase==='casting'?<div className={"championship-stage__casting"+(show.lastCompleted?" has-finish":"")}>
+     {show.lastCompleted&&<RunFinish show={show} s={s} ar={ar} host={host} display={display}/>}
      <Mic2 size={44} className="championship-stage__spotlight"/>
      <h3>{t('مين المتسابق الجاي؟','Who takes the hot seat?')}</h3>
      <p>{t('كل متسابق جديد يبدأ من السؤال الأول ومساعداته بتتجدد. اللي خرج ما بيرجعش لنفس المسابقة.',
@@ -59,11 +80,6 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
        'Choose a registered participant from the same session.')}</small>}
      </>}
      {!host&&<p role="status">{t('المُدرّب بيجهّز المتسابق…','Trainer is selecting the next contestant…')}</p>}
-     {show.lastCompleted&&<div className="championship-stage__last"><strong>{t('المحاولة السابقة','Last run')}</strong>
-      <b>{(s.players||[]).find((p:any)=>p.uid===show.lastCompleted.player)?.name||t('متسابق','Contestant')}</b>
-      <span>{show.lastCompleted.earned.toLocaleString()} {t('نقطة','points')} · {
-       show.lastCompleted.status==='warmup-missed'?t('سؤال إحماء، لا يُحسب. جرّب مرة ثانية','Warm-up question. It does not count. Try again'):show.lastCompleted.status==='eliminated'?t('خرج بعد إجابة خطأ','Eliminated'):
-       show.lastCompleted.status==='withdrawn'?t('انسحب بالجائزة','Walked away'):t('انتهى الوقت','Timed out')}</span></div>}
      {host&&s.status==='question'&&<button className="btn secondary" disabled={busy} onClick={()=>onControl('showfinish')}>
       <Trophy size={16}/>{t('إنهاء البرنامج وإعلان الترتيب','Finish show & reveal standings')}</button>}
     </div>:show.phase==='suspense'?<div className="championship-stage__suspense" role="status" aria-live="polite"><span className="championship-stage__suspense-eyebrow">FINAL ANSWER LOCKED</span><div className="championship-stage__suspense-light" aria-hidden="true"><span/><span/><span/></div><h3>{t('الإجابة اتثبتت… لحظة الكشف قربت','Answer locked… awaiting the official reveal')}</h3><p>{t('القرار اتسجل. السيرفر هيكشف النتيجة تلقائيًا بعد ثانيتين.','The decision is recorded. The server reveals the result after two seconds.')}</p><strong>{Math.max(0,Math.ceil((Number(show.revealAt||s.deadline)-(s.clockNow||s.serverNow))/1000))}</strong></div>:show.phase==='completed'?<div className="championship-stage__winner">
