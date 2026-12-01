@@ -2,7 +2,7 @@
 import ApprovedArenaLogo from './ApprovedArenaLogo';
 import {useEffect,useRef} from 'react';
 import {ArrowRight,Clapperboard,FastForward,Sparkles} from 'lucide-react';
-import ArenaWorld3D from './ArenaWorld3D';
+import MedallionBurst from './MedallionBurst';
 import {introIdentity} from '../../lib/arena-game-identity';
 import {gameIntroBeats} from '../../lib/arena-intro-beats';
 import {stageAtmosphere} from '../../lib/arena-cinematics';
@@ -23,7 +23,7 @@ export default function StageSplash({type,label,ar,onComplete,durationMs=4600,pr
    <header className="cinematic-kicker"><ApprovedArenaLogo placement="intro"/><span className="cinematic-brand-strap" dir="ltr"><Sparkles size={16}/>MTS TRAINING ARENA<Sparkles size={16}/></span></header>
    <div className="cinematic-content-grid">
     <div className="cinematic-visual-zone">
-     <div className="cinematic-art-frame arena-intro-world-frame"><ArenaWorld3D kind={base} mode="intro"/></div>
+     <div className="cinematic-art-frame arena-intro-world-frame"><MedallionBurst kind={base} ar={ar}/></div>
     </div>
     <div className="cinematic-copy">
      <span className="cinematic-caption" dir={ar?'rtl':'ltr'}>{ar?identity.tagAr:identity.tagEn}</span>

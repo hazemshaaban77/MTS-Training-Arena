@@ -146,7 +146,7 @@ test('all ten game intros have live WebGL stages while WebP thumbnails remain va
   assert.equal(data.toString('ascii',8,12),'WEBP',type);
   for(const ar of [true,false]){
    const html=renderToStaticMarkup(<StageSplash type={type} label={type} ar={ar} durationMs={2100} onComplete={()=>{}}/>);
-   assert.ok(html.includes('arena-world3d--intro'),type);
+   assert.ok(html.includes('medallion-burst'),type);
    assert.ok(html.includes('arena-intro-world-frame'),type);
    assert.ok(!html.includes('splash-activity-cover'),type);
    assert.ok(html.includes('<h2>'+type+'</h2>'),type);
@@ -1378,7 +1378,7 @@ test('ten game openings have unique visual motifs, independent notes, rhythms an
   const h=renderToStaticMarkup(<StageSplash type={type} label={type} ar={false}
    durationMs={3600} preview onComplete={()=>{}}/>);
   assert.ok(h.includes('intro-kind-'+identity.key),type);
-  assert.ok(h.includes('arena-world3d--intro'),type);
+  assert.ok(h.includes('medallion-burst'),type);
   assert.ok(h.includes(identity.introEn),type);
   assert.ok(h.includes(identity.tagEn),type);
   assert.ok(h.includes('arena-intro-world-frame'),type);
@@ -1468,7 +1468,7 @@ test('intro composition keeps game artwork and animated identity in distinct bou
   assert.ok(h.includes('cinematic-composed'),game);
   assert.ok(h.includes('cinematic-content-grid'),game);
   assert.ok(world>0&&copy>world,'real 3D world must be separate from readable copy in '+game);
-  assert.ok(h.includes('arena-world3d--intro'),game);
+  assert.ok(h.includes('medallion-burst'),game);
   assert.ok(h.includes('intro-kind-'+introIdentity(game).key),game);
   assert.ok(h.includes('cinematic-skip'),game);
   assert.ok(h.includes('العداد لم يبدأ'),game);
@@ -1846,22 +1846,23 @@ test('Arena Crown wheel has original authored sector labels, mechanical bulbs an
  assert.match(css,/arena-wheel3d--crown/);
 });
 
-test('all ten 3D cinematic scene identities replace 2D picture splash, with skip preserved',()=>{
+test('all ten cinematic medallion identities replace 2D picture splash, with skip preserved',()=>{
  const splash=readFileSync('components/arena/StageSplash.tsx','utf8');
- const world=readFileSync('components/arena/ArenaWorld3D.tsx','utf8');
- const css=readFileSync('components/arena/ArenaWorld3D.css','utf8');
+ const burst=readFileSync('components/arena/MedallionBurst.tsx','utf8');
+ const art=readFileSync('lib/arena-medallion.ts','utf8');
  const game=readFileSync('components/arena/GamePlay.tsx','utf8');
- assert.match(splash,/<ArenaWorld3D kind=\{base\} mode="intro"\/>/);
+ assert.match(splash,/<MedallionBurst kind=\{base\} ar=\{ar\}\/>/);
  assert.doesNotMatch(splash,/ActivityArt|IntroScene/);
  assert.match(splash,/FastForward/);assert.match(splash,/onComplete/);
  for(const identity of ['wheel','championship','quiz','escape','box','poll','plan','order','cards','scenario']){
-  assert.match(world,new RegExp("key==='"+identity+"'"));
+  assert.match(art,new RegExp("case '"+identity+"':"),'emblem missing: '+identity);
+  assert.match(art,new RegExp(identity+": '#"),'accent missing: '+identity);
  }
- assert.match(world,/new T\.WebGLRenderer/);
- assert.match(world,/new T\.SpotLight/);
- assert.match(world,/Math\.max\(0,Math\.min\(1,\(elapsed-\.38\)\/1\.6\)\)/);
- assert.match(world,/camera\.position\.set/);
- assert.match(css,/@keyframes arena-world-blackout/);
+ assert.doesNotMatch(burst,/WebGLRenderer|three/);
+ assert.match(burst,/requestAnimationFrame/);
+ assert.match(burst,/prefers-reduced-motion/);
+ assert.match(burst,/IntersectionObserver/);
+ assert.match(burst,/ResizeObserver/);
  assert.doesNotMatch(game,/wheel3DOptIn|wheel-wrap--grand|wheel-tap-surface/);
 });
 test('3D stage ambient scene mounts for trainer and projector, native QR and player forms unchanged',()=>{
@@ -1872,7 +1873,7 @@ test('3D stage ambient scene mounts for trainer and projector, native QR and pla
  assert.match(session,/mode="ambient" light/);
  assert.match(session,/employeeId/);assert.match(session,/identity-confirmation/);
  const html=renderToStaticMarkup(<StageSplash type="Wheel of Fortune" label="عجلة الحظ" ar onComplete={()=>{}}/>);
- assert.ok(html.includes('arena-world3d--intro'));
+ assert.ok(html.includes('medallion-burst'));
  assert.ok(html.includes('تخطي المقدمة'));
  assert.ok(!html.includes('splash-activity-cover'));
 });
