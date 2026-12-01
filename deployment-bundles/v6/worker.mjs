@@ -1698,8 +1698,13 @@ async function service(db, req, owner, ctx = {}) {
       }
       return { round: r.round, type: a2.mainType || a2.type || "", prompt: String(a2.prompt || ""), options: keyOpen && Array.isArray(a2.options) ? a2.options : void 0, correctIndex: keyOpen && Number.isInteger(a2.correct) ? a2.correct : void 0, explanation: keyOpen && typeof a2.explanation === "string" ? a2.explanation : void 0, answer: ans, correct: r.correct === null || r.correct === void 0 ? null : Number(r.correct), points: Number(r.points) || 0 };
     });
+    const evRows = (await db.prepare("SELECT round,kind,points FROM events WHERE session=? AND player=? AND points<>0 ORDER BY created_at").bind(code, player.id).all()).results;
+    const bonuses = evRows.map((e) => {
+      const a2 = deck[e.round] || {};
+      return { round: Number(e.round), kind: String(e.kind || ""), type: a2.mainType || a2.type || "", prompt: String(a2.prompt || ""), points: Number(e.points) || 0 };
+    });
     const total = rounds.reduce((n, r) => n + r.points, 0) + (Number(evPts[0]?.total) || 0);
-    return { code: s.code, title: s.title, language: s.language, status: s.status, player: { name: player.name, team: player.team || null }, points: total, rounds };
+    return { code: s.code, title: s.title, language: s.language, status: s.status, player: { name: player.name, team: player.team || null }, points: total, rounds, bonuses };
   }
   if (url.pathname === "/api/report" && method === "GET") {
     requireReport();
