@@ -106,3 +106,15 @@ html body .editor-body.guided.step-1 :is(.ed-s2,.ed-s4),html body .editor-body.g
 .qs1__act{flex:none}
 .qs1 fieldset.arena-learning-tools label.qs1__check{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;text-align:start;gap:10px;cursor:pointer}
 .qs1 fieldset.arena-learning-tools label.qs1__check input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:#f3c969}
+/* v6 fix: the Timeline / Cards / List switch now really changes the activity list */
+.builder .deck-list.layout-timeline{display:flex;flex-direction:column;gap:8px}
+.builder .deck-list.layout-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.builder .deck-list.layout-cards .deck-row{flex-direction:column;align-items:stretch;padding:12px;min-height:170px}
+.builder .deck-list.layout-cards .deck-cover{width:100%!important;height:84px!important}
+.builder .deck-list.layout-cards .deck-content{width:100%;flex:1}
+.builder .deck-list.layout-cards .deck-controls{margin-inline-start:0;display:flex;gap:4px;justify-content:flex-end}
+.builder .deck-list.layout-list{display:flex;flex-direction:column;gap:4px}
+.builder .deck-list.layout-list .deck-row{min-height:0;padding:5px 10px;gap:8px}
+.builder .deck-list.layout-list .deck-cover,.builder .deck-list.layout-list .deck-content span{display:none!important}
+.builder .deck-list.layout-list .deck-content{flex-direction:row;align-items:center;gap:10px}
+@media(max-width:700px){.builder .deck-list.layout-cards{grid-template-columns:minmax(0,1fr)}}
