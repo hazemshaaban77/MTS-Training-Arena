@@ -105,6 +105,12 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
   }
   setMode(value);setError('');
  }
+ const initialJson=useRef(JSON.stringify(questions));
+ function requestCancel(){
+  if(JSON.stringify(questions)!==initialJson.current&&typeof window!=='undefined'&&!window.confirm(t('عندك تعديلات ما اتحفظتش. لو قفلت دلوقتي هتضيع. تقفل؟','You have unsaved edits. Closing now will lose them. Close anyway?')))return;
+  onCancel();
+ }
+ const isBlank=(x:any)=>!String(x.prompt||'').trim()&&[x.options,x.accepted,x.left,x.right,x.items].every((a:any)=>!Array.isArray(a)||a.every((v:any)=>!String(v??'').trim()));
  function save(){
   if(game&&mode==='ladder'&&!ladderAvailable){
    setError(t('نظام البطولة على السيرفر غير متاح حاليًا، ومش هنحفظ لعبة بقواعد غير مفعّلة.',
@@ -116,13 +122,16 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
   if(game&&mode==='ladder'&&(questions.length<7||questions.length>10)){
    setError(t('البطولة تحتاج من 7 إلى 10 مستويات.','A championship needs 7–10 levels.'));return;
   }
+  const kept=questions.filter(x=>!isBlank(x));
+  const src=!(game&&mode==='ladder')&&kept.length?kept:questions;
+  if(src.length<questions.length){setQuestions(src);setActive(a=>Math.min(a,src.length-1));}
   const copy:Activity[]=[];
-  for(let i=0;i<questions.length;i++){
+  for(let i=0;i<src.length;i++){
    try{
-    const q=normalizeKnowledgeQuestion(questions[i],game&&mode==='ladder');
+    const q=normalizeKnowledgeQuestion(src[i],game&&mode==='ladder');
     if(game&&mode==='ladder'){
      if(q.type!=='Quiz'||q.options.length!==4||q.timer<5||q.timer>300)throw Error('CHAMPIONSHIP');
-     q.points=Number(questions[i].points);
+     q.points=Number(src[i].points);
      if(i>0&&q.points<=copy[i-1].points)throw Error('PRIZES');
     }
     if(game&&mode==='ladder')q.section=t('المستوى ','Level ')+(i+1);
@@ -173,7 +182,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
   <header className="modal-header qs1__head">
    <div><h2>{game?t('برنامج المسابقات','Competition'):t('أسئلة الكويز','Quiz questions')}</h2>
     <p>{t('سؤال واحد في كل مرة. خلّص السؤال وبعدين التالي.','One question at a time. Finish it, then go next.')}</p></div>
-   <button className="icon-button" onClick={onCancel} aria-label={t('إغلاق','Close')}><X/></button>
+   <button className="icon-button" onClick={requestCancel} aria-label={t('إغلاق','Close')}><X/></button>
   </header>
   <div className="qs1__scroll">
   <details className="qs1__act"><summary>{t('إعدادات النشاط كله (بتنطبق على كل الأسئلة)','Whole-activity settings (apply to every question)')}</summary>
@@ -200,7 +209,6 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     <button type="button" className="qs1__chip qs1__chip--add" onClick={()=>add(ladder?'Quiz':(q.type as KnowledgeQuestionType))} aria-label={t('سؤال جديد','New question')}><Plus size={15}/></button></div>
    <button type="button" className="qs1__link" onClick={()=>setListOpen(v=>!v)}>{listOpen?t('ارجع للسؤال','Back to question'):t('كل الأسئلة','All questions')} ({questions.length})</button>
   </nav>
-  {error&&<p className="error-banner" role="alert">{error}</p>}
   {listOpen?<div className="qs1__list" aria-label={t('قائمة الأسئلة','Question list')}>
    {questions.map((item,i)=><div key={i} className={'qs1__row'+(index===i?' on':'')}>
     <button type="button" className="qs1__row-main" onClick={()=>{setActive(i);setListOpen(false);}}>
@@ -247,6 +255,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    </details>}
   </div>}
   </div>
+  {error&&<p className="error-banner qs1__error" role="alert">{error}</p>}
   <footer className="modal-footer qs1__foot">
    <button type="button" className="btn secondary" onClick={()=>{setActive(Math.max(0,index-1));setError('');setListOpen(false);}} disabled={index===0}>{t('السابق','Back')}</button>
    <button type="button" className="btn primary" onClick={goNext}>{lastQ?t('+ سؤال جديد','+ New question'):t('السؤال التالي','Next question')}</button>
