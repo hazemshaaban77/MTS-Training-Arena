@@ -229,3 +229,6 @@ html body .session-shell.projector .arena-victory .approved-arena-logo--victory{
 html body .session-shell.projector .arena-victory__content{zoom:.82;justify-content:center}
 html body .session-shell.projector .final-stage>:not(.arena-victory):not(.prize-board){width:100%!important;max-width:none!important;margin:0!important}
 html body .session-shell.trainee .final-brand-pair{display:none!important}
+/* projector sizes for Order and Poll */
+html body .session-shell.projector .arena-sequence{width:min(900px,92%)!important;margin:0 auto!important;zoom:1.25}
+html body .session-shell.projector .live-poll-experience{zoom:.78}
