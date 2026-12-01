@@ -1,0 +1,2 @@
+import {defineConfig} from 'vite';import react from '@vitejs/plugin-react';import path from 'path';
+export default defineConfig({root:'.preview',publicDir:'../public',plugins:[react()],resolve:{alias:[{find:/^(\.\.\/)+lib\/firebase-client$/,replacement:path.resolve(__dirname,'fb-stub.ts')},{find:/^\.\/firebase-client$/,replacement:path.resolve(__dirname,'fb-stub.ts')}]},server:{port:5199,fs:{strict:false}}});

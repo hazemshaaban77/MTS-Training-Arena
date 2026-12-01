@@ -1,0 +1,10 @@
+import {createRoot} from 'react-dom/client';
+import '../app/globals.css';
+import Session from '../components/arena/Session';
+localStorage.setItem('arena-player-123456','tok');
+const mode=new URLSearchParams(location.search).get('m')||'lobby';
+const base={code:'123456',title:'رحلة الاستيراد | ساحة التعلّم',language:'ar',status:'lobby',current:-1,revision:3,teamMode:false,teamNames:['Lightning','Wave'],queue:Array.from({length:15},(_,i)=>({type:'Quiz',mainType:'Quiz',prompt:'سؤال '+(i+1),timer:30,group:i<7?0:i-6,step:i<7?i:0})),players:Array.from({length:12},(_,i)=>({uid:'u'+i,name:'متدرب '+i,approval:'approved',team:'Wave'})),mine:{employeeId:'e1',name:'Hazem Shaaban',score:0,approval:'approved',eligible:true},runtime:{},serverNow:Date.now()};
+const act={type:'Quiz',mainType:'Quiz',prompt:'إيه أول خطوة قبل بدء رحلة الاستيراد؟',options:['إنشاء حساب','شحن البضائع','دفع الرسوم','لا شيء'],timer:30,section:'المرحلة الأولى',points:1000};
+const state:any={...base,...(mode==='lobby'?{}:{status:mode==='question'?'question':'results',current:2,deadline:Date.now()+20000,activity:mode==='question'?act:{...act,correct:0},keyRevealed:mode==='results',submitted:10,individual:[],teams:[],mine:{...base.mine,answered:true,answer:1,points:mode==='results'?0:null,correct:mode==='results'?false:null,eligible:true}})};
+(window as any).fetch=async(u:any)=>{const s=String(u);const body=/branding/.test(s)?{}:/state/.test(s)?state:{};return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}});};
+createRoot(document.getElementById('r')!).render(<Session ar={true} view="play" code="123456" navigate={()=>{}} toggleLanguage={()=>{}}/>);

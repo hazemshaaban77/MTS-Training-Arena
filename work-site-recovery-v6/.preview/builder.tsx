@@ -1,0 +1,11 @@
+import {createRoot} from 'react-dom/client';
+import '../app/globals.css';import '../components/arena/ArenaPrizeBoard.css';
+import Builder from '../components/arena/Builder';
+import {sample} from '../lib/catalog';
+const q=new URLSearchParams(location.search);
+const types=['Quiz','Wheel of Fortune','Open the Box','Flashcards'];
+const source:any={title:'جلسة تجريبية',language:'ar',activities:types.map(t=>sample(t,'ar'))};
+createRoot(document.getElementById('r')!).render(<Builder ar={true} initial="Quiz" source={source} onClose={()=>{}} onCreated={()=>{}}/>);
+const v=q.get('v');
+if(v)setTimeout(()=>{const i=['timeline','cards','list'].indexOf(v);(document.querySelectorAll('.segment button')[i] as HTMLElement)?.click();},1200);
+setTimeout(()=>{(document.querySelector('.deck-list') as HTMLElement)?.scrollIntoView();},1800);
