@@ -105,3 +105,25 @@ html body .session-shell .queue-item small{color:var(--as-muted)}
  html body .session-shell.trainee .live-workspace{padding:8px!important}
  html body .session-shell.trainee .round-stage{padding:10px!important;border-radius:20px!important}
 }
+/* header height wins over every older per-view rule */
+html body .session-shell.session-shell.session-shell>header.session-brand-header.session-brand-header{height:var(--as-header-h)!important;min-height:var(--as-header-h)!important;max-height:var(--as-header-h)!important;padding-block:0!important;align-items:center!important}
+html body .session-shell.session-shell.session-shell>header.session-brand-header .brand-logo-frame{height:34px!important;min-height:34px!important;max-height:34px!important;width:auto!important}
+html body .session-shell.session-shell.session-shell>header.session-brand-header .brand-logo-frame .official-logo{height:100%!important;max-height:30px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;align-items:center}
+/* lobby: one dark card look on phone + projector */
+html body .session-shell .lobby-stage.lobby-stage{background:linear-gradient(160deg,#0d3487,#061a4a)!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-lg)!important;box-shadow:var(--as-shadow)!important;color:#fff!important}
+html body .session-shell .lobby-stage.lobby-stage h2,html body .session-shell .lobby-stage.lobby-stage h3{color:#fff!important;font-weight:900}
+html body .session-shell .lobby-stage.lobby-stage p,html body .session-shell .lobby-stage.lobby-stage .muted{color:var(--as-muted)!important}
+html body .session-shell .lobby-stage.lobby-stage .pill{background:#ffffff14!important;color:var(--as-cyan)!important;border:1px solid #3ee6ff55!important;border-radius:999px}
+html body .session-shell .lobby-stage .lobby-beacon span{border-color:#3ee6ff88!important}
+html body .session-shell .lobby-stage .lobby-qr{background:#061a4a!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-md)!important}
+html body .session-shell .lobby-stage .lobby-qr b{color:var(--as-gold)!important;text-shadow:0 0 16px #ff9f1c66}
+html body .session-shell .lobby-stage .lobby-qr span{color:var(--as-muted)!important}
+html body .session-shell .lobby-stage .players-cloud span{background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important;border-radius:999px}
+html body .session-shell .lobby-stage .players-cloud .player-dot{background:linear-gradient(135deg,var(--as-gold),var(--as-gold2))!important;color:#2a1300!important}
+html body .session-shell .waiting-state,html body .session-shell .wait-card{background:linear-gradient(160deg,#0d3487,#061a4a)!important;color:#fff!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-lg)!important}
+html body .session-shell .approved-arena-logo--lobby img{filter:drop-shadow(0 0 14px #ffffffcc) drop-shadow(0 0 40px #6fb4ff88) brightness(1.35) contrast(1.05)}
+/* projector: question card fills the stage */
+html body .session-shell.projector .arena-quiz-show{width:min(1120px,96%)!important;max-width:none!important;margin-inline:auto!important;flex:1 1 auto}
+html body .session-shell.projector .arena-quiz-show .answer-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(8px,1.6vh,18px);width:100%}
+html body .session-shell.projector .arena-quiz-show__prompt{font-size:clamp(22px,5vh,52px)!important}
+html body .session-shell.projector .arena-quiz-show__question .answer-option{min-height:clamp(56px,12vh,120px)!important;font-size:clamp(18px,3.2vh,34px)!important}
