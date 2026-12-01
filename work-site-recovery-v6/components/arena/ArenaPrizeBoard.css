@@ -121,3 +121,6 @@ html body .editor-body.guided.step-1 :is(.ed-s2,.ed-s4),html body .editor-body.g
 .qs1__error{flex:none;margin:0 16px 8px;position:relative;z-index:1}
 html body .arena-app .dashboard .start-here .start-here__step{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:10px 12px;border-radius:16px;border:1px solid #ffffff33;background:#ffffff0f;color:#fff}
 .lib-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.meta-editor{display:grid;gap:14px}.meta-block{display:grid;gap:8px;padding:12px;border:1px solid #d9a64a33;border-radius:14px;background:#0b183055}.meta-block h4{margin:0;color:#f3c969;font:700 13px Cairo,sans-serif}
+.meta-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.meta-row:has(select){grid-template-columns:minmax(0,1fr) minmax(120px,170px) auto}
+@media(max-width:700px){.meta-row:has(select){grid-template-columns:minmax(0,1fr) auto}.meta-row select{grid-column:1}}
