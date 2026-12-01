@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import '../app/globals.css';import '../components/arena/ArenaPrizeBoard.css';
+import '../app/arena-system.css';import '../app/globals.css';import '../components/arena/ArenaPrizeBoard.css';
 import Builder from '../components/arena/Builder';
 import {sample} from '../lib/catalog';
 const q=new URLSearchParams(location.search);
