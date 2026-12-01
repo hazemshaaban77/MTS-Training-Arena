@@ -97,7 +97,7 @@ export default function LivePoll({s,ar,host,display,canAnswer,busy,onSubmit}:any
   if(!allow||to<0||to>=priority.length)return;
   setPriority(old=>{const next=[...old];const [item]=next.splice(from,1);next.splice(to,0,item);return next;});
  }
- if(closed)return <LivePollChart s={s} ar={ar}/>;
+ if(closed)return <>{actor&&!already&&<p className="live-poll-late" role="status"><b>{t('اتأخرت!','Too late!')}</b> {t('الوقت خلّص قبل ما صوتك يتسجل، فما اتحسبش.','Time was up before your vote was sent, so it was not counted.')}</p>}<LivePollChart s={s} ar={ar}/></>;
  return <section className={'live-poll-experience '+(actor?'live-poll-experience--voter':'live-poll-experience--stage')}>
   <header className="live-poll-experience__header">
    <span className="live-poll-experience__type"><Radio size={16}/>{t('صوتك يفرق','YOUR VOICE COUNTS')}</span>

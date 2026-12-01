@@ -334,6 +334,20 @@ test('readiness checks: catches empty choices, missing correct answer, thin whee
  const w=sessionChecks([wheel]);assert.ok(w.length>=2&&w.every(c=>c.level==='warn'));
  assert.ok(sessionChecks([{type:'Flashcards',prompt:'F',timer:0,fronts:['1','2'],backs:['1']} as any]).some(c=>c.level==='error'));
 });
+test('my-report: game event points are listed so the report adds up to the score',async()=>{
+ const db=database(),deck=[{...oldSample('Quiz','en')}],code=await room(db,deck,false);
+ const p:any=await enroll(db,{code,name:'Ana'});
+ await control(db,code,'start');
+ await call(db,'answer',{code,round:0,answer:correct(deck[0])},p.token);
+ await control(db,code,'close');
+ const me:any=await call(db,`my-report?code=${code}`,undefined,p.token);
+ const pid:any=(await db.prepare('SELECT id FROM players WHERE session=?').bind(code).all()).results[0].id;
+ await db.prepare('INSERT INTO events(session,id,player,round,kind,points,detail,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(code,'wheel:0:t1',pid,0,'wheel',700,'{}',Date.now()).run();
+ const after:any=await call(db,`my-report?code=${code}`,undefined,p.token);
+ assert.equal(after.bonuses.length,1);assert.equal(after.bonuses[0].points,700);assert.equal(after.bonuses[0].kind,'wheel');
+ assert.equal(after.points,me.points+700);
+ assert.equal(after.rounds.reduce((n:number,r:any)=>n+r.points,0)+after.bonuses.reduce((n:number,b:any)=>n+b.points,0),after.points);
+});
 test('my-report: trainee sees only own rows, only after results, key hidden until completed',async()=>{
  const db=database(),deck=[{...oldSample('Quiz','en'),explanation:'Because.'}],code=await room(db,deck,false);
  const p:any=await enroll(db,{code,name:'Ana'}),q:any=await enroll(db,{code,name:'Bob'});

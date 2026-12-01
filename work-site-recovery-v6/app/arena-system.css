@@ -405,3 +405,14 @@ html body .session-shell.projector .arena-sound-panel{position:fixed!important;i
  html body .session-shell.projector .championship-stage__question{padding:8px 12px!important;min-height:0!important}
  html body .session-shell.projector .championship-stage__footer{padding:2px 8px!important;min-height:0!important}
 }
+
+/* poll: explicit message when a trainee voted after the timer */
+html body .session-shell .live-poll-late{margin:0 0 10px;padding:12px 16px;border-radius:16px;background:#ffd36b1f;border:1.5px solid var(--as-line-gold);color:#fff;font-size:15px;text-align:center}
+html body .session-shell .live-poll-late b{color:var(--as-gold)}
+
+/* studio: clear "new draft" marker */
+html body .builder-newdraft{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:linear-gradient(90deg,#ffd36b26,#3ee6ff14);border:1.5px solid var(--as-line-gold);color:#fff}
+html body .builder-newdraft>div{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+html body .builder-newdraft b{color:var(--as-gold);font-size:14px;letter-spacing:.06em}
+html body .builder-newdraft span{font-size:14px;color:var(--as-muted)}
+html body .builder-newdraft .btn{min-height:40px;padding:0 16px}
