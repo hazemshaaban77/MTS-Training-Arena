@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {AlertCircle,CheckCircle2,ClipboardCheck,Monitor,Radio,RefreshCw,ShieldCheck,Users,Volume2} from 'lucide-react';
+import {AlertCircle,Check,CheckCircle2,ClipboardCheck,Monitor,Radio,RefreshCw,ShieldCheck,Users,Volume2} from 'lucide-react';
 
 type Props={
  ar:boolean;status:'ready'|'lobby';players:any[];activityCount:number;
@@ -20,9 +20,9 @@ export default function TrainerReadiness({
  const approved=players.filter(p=>p.approval==='approved').length;
  const pending=players.filter(p=>p.approval==='pending').length;
  const manualItems=[
-  {key:'materials' as const,icon:ShieldCheck,ar:'راجعت الصور والفيديوهات والأسئلة',en:'I reviewed media and questions'},
-  {key:'projector' as const,icon:Monitor,ar:'جرّبت شاشة البروجيكتور',en:'I tested the projector screen'},
-  {key:'audio' as const,icon:Volume2,ar:'اختبرت الصوت أو اخترت الوضع الصامت',en:'I tested sound or chose silent mode'}
+  {key:'materials' as const,icon:ShieldCheck,ar:'راجعت الصور والفيديوهات والأسئلة',en:'I reviewed media and questions',hintAr:'افتح كل نشاط وتأكد إن الصور والفيديوهات بتظهر والإجابات صح.',hintEn:'Open each activity and check media and answers.'},
+  {key:'projector' as const,icon:Monitor,ar:'جرّبت شاشة البروجيكتور',en:'I tested the projector screen',hintAr:'افتح شاشة العرض على البروجيكتور وتأكد إنها واضحة للقاعة.',hintEn:'Open the display screen on the projector and check it is clear.'},
+  {key:'audio' as const,icon:Volume2,ar:'اختبرت الصوت أو اخترت الوضع الصامت',en:'I tested sound or chose silent mode',hintAr:'الصوت بيطلع من شاشة العرض بس. جرّبه، أو اختار الوضع الصامت.',hintEn:'Sound plays from the display screen only. Test it, or choose silent mode.'}
  ];
  const number=manualItems.filter(x=>manual[x.key]).length;
  async function refresh(){
@@ -61,14 +61,19 @@ export default function TrainerReadiness({
   </div>
   <div className="trainer-readiness__checklist">
    <div className="trainer-readiness__checklist-head">
-    <span><Radio size={15}/>{t('تأكيدات يدوية من المدرب','TRAINER MANUAL CHECKS')}</span>
-    <small>{number}/{manualItems.length}</small>
+    <span><Radio size={15}/>{t('تأكيداتك قبل ما تبدأ','YOUR CHECKS BEFORE STARTING')}</span>
+    <small className={number===manualItems.length?'all':''}>{number===manualItems.length?t('كله جاهز ✓','All set ✓'):number+'/'+manualItems.length}</small>
    </div>
-   {manualItems.map(item=><label className="trainer-readiness__check" key={item.key}>
+   <div className="trainer-readiness__meter" role="progressbar" aria-valuemin={0} aria-valuemax={manualItems.length} aria-valuenow={number}><i style={{width:(number/manualItems.length*100)+'%'}}/></div>
+   <div className="trainer-readiness__cards">
+   {manualItems.map(item=><label className={'trainer-readiness__check'+(manual[item.key]?' is-on':'')} key={item.key}>
     <input type="checkbox" checked={manual[item.key]}
       onChange={e=>setManual(old=>({...old,[item.key]:e.target.checked}))}/>
-    <item.icon size={17}/><span>{t(item.ar,item.en)}</span>
+    <span className="trainer-readiness__tick" aria-hidden="true"><Check size={15} strokeWidth={3}/></span>
+    <item.icon className="trainer-readiness__icon" size={22}/>
+    <span className="trainer-readiness__txt"><strong>{t(item.ar,item.en)}</strong><small>{t(item.hintAr,item.hintEn)}</small></span>
    </label>)}
+   </div>
   </div>
   <p className="trainer-readiness__note"><AlertCircle size={14}/>
    {t('علامات الصح على الأجهزة والوسائط تأكيدك أنت، مش فحص تلقائي. فتح اللوبي مختلف عن بدء أول نشاط.',
