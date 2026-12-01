@@ -22,7 +22,7 @@ export default function TrainerReadiness({
  const manualItems=[
   {key:'materials' as const,icon:ShieldCheck,ar:'راجعت الصور والفيديوهات والأسئلة',en:'I reviewed media and questions',hintAr:'افتح كل نشاط وتأكد إن الصور والفيديوهات بتظهر والإجابات صح.',hintEn:'Open each activity and check media and answers.'},
   {key:'projector' as const,icon:Monitor,ar:'جرّبت شاشة البروجيكتور',en:'I tested the projector screen',hintAr:'افتح شاشة العرض على البروجيكتور وتأكد إنها واضحة للقاعة.',hintEn:'Open the display screen on the projector and check it is clear.'},
-  {key:'audio' as const,icon:Volume2,ar:'اختبرت الصوت أو اخترت الوضع الصامت',en:'I tested sound or chose silent mode',hintAr:'الصوت بيطلع من شاشة العرض بس. جرّبه، أو اختار الوضع الصامت.',hintEn:'Sound plays from the display screen only. Test it, or choose silent mode.'}
+  {key:'audio' as const,icon:Volume2,ar:'اختبرت الصوت أو اخترت الوضع الصامت',en:'I tested sound or chose silent mode',hintAr:'الصوت بيطلع من شاشة العرض بس. افتح شاشة العرض واضغط الزر الدهبي "اضغط لتفعيل الصوت" مرة واحدة، أو اختار الوضع الصامت.',hintEn:'Sound plays from the display screen only. Open the display and tap the gold "Tap to enable sound" button once, or choose silent mode.'}
  ];
  const number=manualItems.filter(x=>manual[x.key]).length;
  async function refresh(){

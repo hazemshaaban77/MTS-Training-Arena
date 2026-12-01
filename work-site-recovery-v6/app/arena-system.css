@@ -376,3 +376,10 @@ html body .start-here li button>span b,html body .start-here li button>span smal
 html body .start-here li button{gap:12px!important}
 /* creative-identity guard needs the slogan block in source; keep my lobby look by hiding it */
 html body .session-shell .trainee-lobby .waiting-slogan{display:none!important}
+
+/* sound: the projector sound button was a tiny dim grey pill. Make it an obvious gold button until sound is on. */
+html body .session-shell.projector .sound-toggle{bottom:14px!important;inset-inline-end:auto!important;inset-inline-start:50%!important;transform:translateX(-50%);z-index:60!important;font-size:17px!important;font-weight:800;padding:12px 26px!important;gap:10px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffd36b,#ff9f1c)!important;color:#1b1200!important;border:2px solid #fff3!important;box-shadow:0 8px 28px #ff9f1c66;animation:as-snd-pulse 1.8s ease-in-out infinite}
+html body .session-shell.projector .sound-toggle.enabled{background:#0b2a63cc!important;color:#7dffc4!important;border:1px solid #7dffc488!important;box-shadow:none;animation:none;font-size:13px!important;padding:8px 16px!important;opacity:.85}
+html[dir=rtl] body .session-shell.projector .sound-toggle{transform:translateX(50%)}
+@keyframes as-snd-pulse{0%,100%{box-shadow:0 8px 28px #ff9f1c55}50%{box-shadow:0 8px 40px #ffd36bcc}}
+html body .session-shell.projector .arena-sound-panel{position:fixed!important;inset-inline-end:14px;bottom:14px;z-index:55}

@@ -7,9 +7,13 @@ export function readArenaAudio():ArenaAudioPreferences{
  if(typeof window==='undefined')return defaultArenaAudio;
  try{
   const parsed=JSON.parse(localStorage.getItem('arena-audio-v2')||'{}');
-  return {...defaultArenaAudio,...parsed,enabled:false,volume:Math.min(1,Math.max(0,Number(parsed.volume??.55)))};
+  return {...defaultArenaAudio,...parsed,enabled:false,volume:Math.min(1,Math.max(0,Number(parsed.volume??.9)))};
  }catch{return defaultArenaAudio;}
 }
+export function readSoundWanted():boolean{try{return localStorage.getItem('arena-sound-wanted')==='1';}catch{return false;}}
+export function saveSoundWanted(v:boolean){try{localStorage.setItem('arena-sound-wanted',v?'1':'0');}catch{}}
+/** Makeup gain so cues are loud enough for a projector room; the compressor below keeps peaks from clipping. */
+const LOUD=2.1;
 export function saveArenaAudio(prefs:ArenaAudioPreferences){
  try{localStorage.setItem('arena-audio-v2',JSON.stringify({...prefs,enabled:false}));}catch{}
 }
@@ -67,15 +71,15 @@ export class ArenaSoundEngine{
  private lastPlayed:Partial<Record<ArenaCue,number>>={};
  update(prefs:ArenaAudioPreferences){
   this.prefs={...prefs,volume:Math.min(1,Math.max(0,prefs.volume))};
-  if(this.master)this.master.gain.value=this.prefs.volume*.95;
+  if(this.master)this.master.gain.value=this.prefs.volume*LOUD;
  }
  async unlock():Promise<boolean>{
   try{
    if(!this.ctx){
     this.ctx=new AudioContext();
     this.limiter=this.ctx.createDynamicsCompressor();
-    this.limiter.threshold.value=-18;this.limiter.knee.value=15;
-    this.limiter.ratio.value=7;this.limiter.attack.value=.002;this.limiter.release.value=.17;
+    this.limiter.threshold.value=-14;this.limiter.knee.value=12;
+    this.limiter.ratio.value=12;this.limiter.attack.value=.002;this.limiter.release.value=.17;
     this.master=this.ctx.createGain();
     this.master.connect(this.limiter);this.limiter.connect(this.ctx.destination);
     // Tiny synthesized noise bed, not an external media asset: no network,

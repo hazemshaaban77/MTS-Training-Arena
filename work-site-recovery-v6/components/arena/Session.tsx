@@ -16,7 +16,7 @@ import ArenaWorld3D from './ArenaWorld3D';
 import ArenaMoment from './ArenaMoment';
 import ArenaAnswerReveal from './ArenaAnswerReveal';
 import {introHighlight,sceneFromHighlight,canPreviewNext,eligibleMoment,type ArenaMomentKind} from '../../lib/arena-cinematics';
-import {ArenaSoundEngine,defaultArenaAudio,readArenaAudio,saveArenaAudio,type ArenaAudioPreferences} from '../../lib/arena-sound';
+import {ArenaSoundEngine,defaultArenaAudio,readArenaAudio,saveArenaAudio,readSoundWanted,saveSoundWanted,type ArenaAudioPreferences} from '../../lib/arena-sound';
 import ArenaPowerTimer from './ArenaPowerTimer';
 import ArenaVictory from './ArenaVictory';
 import ArenaPrizeBoard from './ArenaPrizeBoard';
@@ -60,9 +60,16 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
  const answerSendLock=useRef(false);
  useEffect(()=>{const preference=localStorage.getItem('arena-effects');setIntensity(preference|| (window.matchMedia('(max-width:700px)').matches?'light':'full'));setQuiet(localStorage.getItem('arena-quiet')==='true');setAudioPrefs(readArenaAudio());},[]);
  const routeKey=useRef('');routeKey.current=code+view+(token||'');
+ const toggleSoundRef=useRef<()=>Promise<void>>(async()=>{});
  const received=useRef(Date.now()),audio=useRef<ArenaSoundEngine|null>(null),lastStatus=useRef(''),lastIntro=useRef(''),lastBeep=useRef(''),lastTraineeRound=useRef('');
  useEffect(()=>{audio.current??=new ArenaSoundEngine();return()=>{audio.current?.close();audio.current=null;if(momentTimer.current)clearTimeout(momentTimer.current);};},[]);
  useEffect(()=>{audio.current?.update({...audioPrefs,enabled:sound&&!!display});},[audioPrefs,sound,display]);
+ useEffect(()=>{
+  if(!display||sound||!readSoundWanted())return;
+  const go=()=>{window.removeEventListener('pointerdown',go);window.removeEventListener('keydown',go);void toggleSoundRef.current();};
+  window.addEventListener('pointerdown',go);window.addEventListener('keydown',go);
+  return()=>{window.removeEventListener('pointerdown',go);window.removeEventListener('keydown',go);};
+ },[display,sound]);
  const endSoundKey=useRef('');
  useEffect(()=>{
   if(!display||!s)return;
@@ -427,14 +434,15 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
  async function copy(){try{await navigator.clipboard.writeText(siteUrl('join',code));setCopied(true);setTimeout(()=>setCopied(false),2000);}catch{setShowQR(true);}}
  function fullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();}
  async function toggleSound(){
-  if(sound){setSound(false);return;}
+  if(sound){setSound(false);saveSoundWanted(false);return;}
   audio.current??=new ArenaSoundEngine();
   audio.current.update({...audioPrefs,enabled:true});
   const unlocked=await audio.current.unlock();
   if(!unlocked){setError('AUDIO_BLOCKED');return;}
-  setSound(true);
+  setSound(true);saveSoundWanted(true);
   audio.current.play('stage',{quiet,light:intensity!=='full'});
  }
+ toggleSoundRef.current=toggleSound;
  function audioSetting(change:Partial<ArenaAudioPreferences>){
   setAudioPrefs(old=>{const next={...old,...change};saveArenaAudio(next);audio.current?.update({...next,enabled:sound});return next;});
  }
@@ -550,7 +558,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
   </div>
   {display&&<button type="button" className={'sound-toggle '+(sound?'enabled':'')} onClick={toggleSound}
    aria-label={t('تبديل الصوت','Toggle sound')} aria-pressed={sound}>
-   {sound?<Volume2 size={18}/>:<VolumeX size={18}/>}<span>{sound?t('الصوت مفعّل','Sound on'):t('الصوت مغلق','Sound off')}</span>
+   {sound?<Volume2 size={18}/>:<VolumeX size={18}/>}<span>{sound?t('الصوت مفعّل','Sound on'):t('اضغط لتفعيل الصوت','Tap to enable sound')}</span>
   </button>}
  {editing&&<Builder ar={ar} owner={s.owner} initial="all" source={{title:s.title,language:s.language,teams:s.teamMode,activities:s.blueprint,settings:s.settings,survey:s.surveyDefinition}} live={s} onClose={()=>setEditing(false)} onCreated={()=>{setEditing(false);refresh();}} onGoHome={()=>navigate('home')}/>}
  </div>;
