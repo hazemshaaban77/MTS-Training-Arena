@@ -1084,14 +1084,14 @@ function showCommand(a, show, action, extra, now, deadline) {
     if (!["fifty", "audience", "time"].includes(kind) || current.usedLifelines.includes(kind)) throw Error("SHOW_LIFELINE");
     if (kind === "time" && (!deadline || deadline <= now)) throw Error("SHOW_TIMEOUT");
     const usedLifelines = [...current.usedLifelines, kind];
-    const update = { ...current, usedLifelines };
+    const update = { ...current, usedLifelines, lifelineLevels: { ...current.lifelineLevels || {}, [kind]: current.level } };
     return {
       show: { ...show, current: update, audienceVotes: kind === "audience" ? {} : show.audienceVotes },
       deadline: kind === "time" ? deadline + 3e4 : deadline
     };
   }
   if (action === "audience") {
-    if (!current.usedLifelines.includes("audience") || extra.player === current.player || show.audienceVotes?.[extra.player] !== void 0 || !Number.isInteger(extra.choice) || extra.choice < 0 || extra.choice >= questionAt(a, current, current.level).options.length) throw Error("SHOW_AUDIENCE");
+    if (!current.usedLifelines.includes("audience") || current.lifelineLevels?.audience !== current.level || extra.player === current.player || show.audienceVotes?.[extra.player] !== void 0 || !Number.isInteger(extra.choice) || extra.choice < 0 || extra.choice >= questionAt(a, current, current.level).options.length) throw Error("SHOW_AUDIENCE");
     return { show: { ...show, audienceVotes: { ...show.audienceVotes, [extra.player]: extra.choice } }, deadline };
   }
   const question = questionAt(a, current, current.level);
@@ -1152,7 +1152,8 @@ function showPublic(a, show, viewer, host = false) {
   const q = activeQuestion(a, show), current = show.current;
   const audienceCount = q ? Array.from({ length: q.options.length }, (_, i) => Object.values(show.audienceVotes || {}).filter((x) => x === i).length) : [];
   const mine = !!current && viewer === current.player;
-  const eliminated = current?.usedLifelines.includes("fifty") ? q.options.map((_, i) => i).filter((i) => i !== q.correct).slice(0, 2) : [];
+  const activeHere = (k) => !!current && current.usedLifelines.includes(k) && current.lifelineLevels?.[k] === current.level;
+  const eliminated = activeHere("fifty") ? q.options.map((_, i) => i).filter((i) => i !== q.correct).slice(0, 2) : [];
   return {
     phase: show.phase,
     level: current?.level ?? 0,
@@ -1176,10 +1177,10 @@ function showPublic(a, show, viewer, host = false) {
     } : null,
     question: q ? { type: q.type, prompt: q.prompt, options: q.options, timer: q.timer } : null,
     lifelines: (mine || host) && current ? current.usedLifelines : [],
-    eliminatedChoices: (mine || host) && current?.usedLifelines.includes("fifty") ? eliminated : [],
+    eliminatedChoices: (mine || host) && activeHere("fifty") ? eliminated : [],
     lastReveal: show.lastReveal ? { level: show.lastReveal.level, correct: show.lastReveal.correct, resolvedAt: show.lastReveal.resolvedAt } : null,
     revealAt: show.phase === "suspense" ? show.pending?.acceptedAt + CHAMPIONSHIP_SUSPENSE_MS : null,
-    audienceOpen: show.phase === "answering" && !!current?.usedLifelines.includes("audience"),
+    audienceOpen: show.phase === "answering" && activeHere("audience"),
     audienceVotes: audienceCount,
     voted: viewer ? show.audienceVotes?.[viewer] !== void 0 : false,
     canAnswer: mine && show.phase === "answering",
