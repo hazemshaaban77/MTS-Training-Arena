@@ -272,3 +272,22 @@ html body .error-banner,html body .builder-warning{border-radius:14px!important}
  html body .session-shell .arena-metaplan__progress{padding:6px 10px!important;margin:0!important}
  html body .session-shell .arena-metaplan__learner{gap:6px!important}
 }
+/* Flashcards phone: shorter card, hide hint, tight controls so Next stays on screen */
+@media (max-width:600px){
+ html body .session-shell .flash-academy-deck{min-height:0!important;height:34vh!important;max-height:260px!important}
+ html body .session-shell .flash-academy-card__hint,html body .session-shell .flash-academy-note{display:none!important}
+ html body .session-shell .flash-academy-header{margin:0!important;padding:4px 8px!important}
+ html body .session-shell .flash-academy-controls{gap:6px!important;margin-top:4px!important}
+ html body .session-shell .flash-academy-controls .btn{min-height:42px!important}
+}
+@media (max-width:600px){
+ html body .session-shell .flash-academy-card__face{justify-content:center!important;align-items:center!important;text-align:center;padding:12px!important}
+ html body .session-shell .flash-academy-card__face h2,html body .session-shell .flash-academy-card__face h3,html body .session-shell .flash-academy-card__face p{margin:4px 0!important;font-size:clamp(18px,5.5vw,24px)}
+}
+/* remove leftover light panel behind the round stage */
+html body .session-shell section.main-stage{background:transparent!important;border:0!important;box-shadow:none!important;padding-bottom:0!important}
+html body .session-shell.projector .arena-quiz-show{zoom:1.22}
+/* question media: sits above the question card, capped so the options stay on screen */
+html body .session-shell .arena-stage-media{margin:6px auto 8px!important;border-radius:var(--as-r-md)!important;border:1px solid var(--as-line-gold)!important;max-width:min(960px,100%)}
+html body .session-shell.trainee .arena-stage-media img,html body .session-shell.trainee .arena-stage-media video,html body .session-shell.trainee .arena-stage-media iframe{max-height:28vh!important;width:100%;aspect-ratio:16/9;object-fit:contain}
+html body .session-shell.projector .arena-stage-media img,html body .session-shell.projector .arena-stage-media video,html body .session-shell.projector .arena-stage-media iframe{max-height:34vh!important;object-fit:contain}
