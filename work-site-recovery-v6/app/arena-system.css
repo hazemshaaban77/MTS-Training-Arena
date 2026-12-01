@@ -232,3 +232,18 @@ html body .session-shell.trainee .final-brand-pair{display:none!important}
 /* projector sizes for Order and Poll */
 html body .session-shell.projector .arena-sequence{width:min(900px,92%)!important;margin:0 auto!important;zoom:1.25}
 html body .session-shell.projector .live-poll-experience{zoom:.78}
+/* Big Challenge: champion box */
+html body .championship-stage__winner{padding:34px 22px!important;border-radius:22px!important;border:2px solid #ffd36b!important;
+ background:radial-gradient(circle at 50% 0%,#2a3f78 0,#0b1d44 70%)!important;box-shadow:0 0 40px #ffd36b44,0 12px 30px #0008!important;gap:10px!important}
+html body .championship-stage__winner>svg{width:88px!important;height:88px!important;color:#ffd36b!important}
+html body .championship-stage__winner h3{font-size:clamp(28px,5vw,44px)!important;color:#ffd36b!important;font-weight:900!important}
+html body .championship-stage__winner>strong{font-size:clamp(24px,4vw,36px)!important;color:#fff!important}
+html body .championship-stage__winner>p{font-size:18px!important;color:#9fe8ff!important;font-weight:800}
+html body .championship-stage__winner>.btn{border-radius:999px!important;min-height:52px;padding:0 28px;background:#ffd36b!important;color:#0b1d44!important;font-weight:900}
+@media (max-width:600px){
+ html body .championship-stage:has(.championship-stage__winner) .championship-stage__ladder,
+ html body .championship-stage:has(.championship-stage__winner) .championship-stage__intro p,
+ html body .championship-stage:has(.championship-stage__winner) .championship-stage__phase{display:none!important}
+ html body .championship-stage__winner>svg{width:60px!important;height:60px!important}
+ html body .championship-stage__winner{padding:18px 14px!important}
+}
