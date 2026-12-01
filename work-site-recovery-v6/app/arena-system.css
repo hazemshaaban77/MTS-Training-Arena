@@ -165,3 +165,5 @@ html body .session-shell.projector .live-rail{display:none!important}
  html body .session-shell.trainee .round-meta{margin:0 0 4px!important}
  html body .session-shell.trainee .waiting-pulse{font-size:12px!important;margin-top:4px!important}
 }
+html body .session-shell .match-item{background:linear-gradient(90deg,#0b2a74,#07194a)!important;color:#fff!important;font-weight:700;border-radius:var(--as-r-md)!important}
+html body .session-shell .match-board,html body .session-shell .arena-match-board{color:#fff}
