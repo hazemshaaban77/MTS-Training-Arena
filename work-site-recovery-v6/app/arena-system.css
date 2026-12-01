@@ -259,3 +259,16 @@ html body .activity-editor.modal .btn.secondary,html body .studio .btn.secondary
 html body .design-fieldset,html body .adv-sum,html body .studio-card{background:#071a4d99!important;border:1px solid var(--as-line)!important;border-radius:var(--as-r-md)!important}
 html body .info-banner{background:#ffd36b1f!important;border:1px solid var(--as-line-gold)!important;border-radius:14px!important;color:#ffe9b0!important}
 html body .error-banner,html body .builder-warning{border-radius:14px!important}
+/* Meta Plan / Categorize: phone compaction so categories are visible without long scroll */
+@media (max-width:600px){
+ html body .session-shell .arena-metaplan__header p,html body .session-shell .arena-metaplan__hint,html body .session-shell .arena-metaplan__header .eyebrow,html body .session-shell .arena-metaplan__count{display:none!important}
+ html body .session-shell .arena-metaplan__header{padding:8px 10px!important;gap:4px!important}
+ html body .session-shell .arena-metaplan__header h2,html body .session-shell .arena-metaplan__heading{font-size:18px!important;margin:0!important}
+ html body .session-shell .arena-metaplan__unsorted{padding:8px!important}
+ html body .session-shell .arena-metaplan__columns{gap:8px!important}
+}
+@media (max-width:600px){
+ html body .session-shell .meta-drag-instructions{font-size:11px!important;margin:2px 0!important;line-height:1.4}
+ html body .session-shell .arena-metaplan__progress{padding:6px 10px!important;margin:0!important}
+ html body .session-shell .arena-metaplan__learner{gap:6px!important}
+}
