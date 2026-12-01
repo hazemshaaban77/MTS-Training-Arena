@@ -431,3 +431,27 @@ html body div.stage-splash.stage-splash.stage-splash .cinematic-beat-overline,ht
 @media (min-width:521px) and (max-height:820px){
  html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{width:min(30dvh,230px)!important;height:min(30dvh,230px)!important}
 }
+
+/* intro: the copy column was clipping its own children - the caption pill and the beat
+   pills were cut on desktop. Let it take its natural height and stop flex-shrinking. */
+html body div.stage-splash.stage-splash.stage-splash .cinematic-copy{overflow:visible!important;flex:0 0 auto!important;height:auto!important;min-height:0!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-content-grid{overflow:visible!important}
+html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker,html body div.stage-splash.stage-splash.stage-splash .cinematic-action{flex:0 0 auto!important}
+/* short laptop and projector screens (1366x768, 1280x720): whole intro on one screen */
+@media (max-height:820px){
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-layout{gap:6px!important;padding:8px 16px!important}
+ html body div.stage-splash.stage-splash.stage-splash .approved-arena-logo--intro img{height:38px!important;width:auto!important;max-height:38px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-copy{gap:4px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-copy h2{font-size:clamp(30px,5.6vw,60px)!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-copy h2::after{height:4px!important;margin-top:5px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-beat-sequence{gap:4px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-beat{min-height:32px!important;padding:6px 10px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-start-label{margin-top:0!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{width:min(26dvh,200px)!important;height:min(26dvh,200px)!important}
+}
+/* 720-class projector: trim a little more so the status pill never touches the skip button */
+@media (max-height:760px){
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-copy h2{font-size:clamp(28px,5vw,54px)!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-beat{min-height:30px!important;padding:5px 10px!important}
+ html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{width:min(22dvh,170px)!important;height:min(22dvh,170px)!important}
+}
