@@ -127,3 +127,41 @@ html body .session-shell.projector .arena-quiz-show{width:min(1120px,96%)!import
 html body .session-shell.projector .arena-quiz-show .answer-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(8px,1.6vh,18px);width:100%}
 html body .session-shell.projector .arena-quiz-show__prompt{font-size:clamp(22px,5vh,52px)!important}
 html body .session-shell.projector .arena-quiz-show__question .answer-option{min-height:clamp(56px,12vh,120px)!important;font-size:clamp(18px,3.2vh,34px)!important}
+/* ===== Phase 3: one reveal state everywhere ===== */
+html body .session-shell .answer-option.right-answer{background:linear-gradient(90deg,#17995f,#0b5a3b)!important;color:#fff!important;border:2px solid #76ffc6!important;box-shadow:0 0 26px #27d17f88!important}
+html body .session-shell .answer-option.right-answer .answer-letter{background:#ffffff26;color:#fff}
+html body .session-shell .answer-option.wrong-answer{background:linear-gradient(90deg,#b3243f,#6d1226)!important;color:#fff!important;border:2px solid #ff8aa0!important;box-shadow:0 0 22px #e0354f77!important}
+html body .session-shell .answer-option.wrong-answer .answer-letter{background:#ffffff26;color:#fff}
+html body .session-shell .answer-option:disabled:not(.right-answer):not(.wrong-answer):not(.picked){opacity:.55}
+html body .session-shell .question-interaction{width:100%}
+html body .session-shell .arena-quiz-show .answer-grid{width:100%}
+/* reveal panel becomes a slim strip (the options already show right/wrong) */
+html body .session-shell .arena-quiz-show__reveal{background:linear-gradient(90deg,#0f6d52,#093b33)!important;border:1.5px solid #6bf2c4!important;border-radius:var(--as-r-md)!important;padding:8px 14px!important;margin-top:8px!important;box-shadow:none!important}
+html body .session-shell .arena-quiz-show__reveal-head{display:none!important}
+html body .session-shell .arena-quiz-show__reveal *{color:#fff!important}
+html body .session-shell .arena-quiz-show__reveal small{opacity:.8;font-size:12px}
+html body .session-shell .arena-quiz-show__reveal strong{font-size:clamp(16px,3.4vh,30px)!important}
+html body .session-shell .arena-quiz-show__winning-answer{padding:0!important;margin:0!important;background:none!important;border:0!important}
+html body .session-shell .arena-quiz-show__review{display:none!important}
+html body .session-shell .answer-result{border-radius:var(--as-r-md)!important;font-weight:800;padding:8px 14px!important}
+html body .session-shell .answer-result.incorrect{background:linear-gradient(90deg,#b3243f,#6d1226)!important;color:#fff!important;border:0!important}
+html body .session-shell .answer-result.correct{background:linear-gradient(90deg,#17995f,#0b5a3b)!important;color:#fff!important;border:0!important}
+html body .session-shell .waiting-pulse{color:var(--as-muted)!important}
+html body .session-shell .round-footer{display:none!important}
+/* phone: no page scroll, queue rail hidden for trainees */
+html body .session-shell.trainee .live-rail{display:none!important}
+html body .session-shell.projector .live-rail{display:none!important}
+@media(max-width:700px){
+ html body .session-shell.trainee .arena-quiz-show__reveal{display:none!important}
+ html body .session-shell.trainee .arena-quiz-show__locked{padding:8px 12px!important}
+ html body .session-shell.trainee .answer-result{display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:0!important;padding:6px 12px!important;margin:6px 0 0!important}
+ html body .session-shell.trainee .answer-result b{font-size:22px!important;margin:0!important}
+ html body .session-shell.trainee .answer-result span{font-size:13px!important}
+ html body .session-shell.trainee .live-title .eyebrow{display:none}
+ html body .session-shell.trainee .live-title{margin:4px 0!important;gap:6px!important;display:flex!important;flex-wrap:wrap}
+ html body .session-shell.trainee .live-title h1{font-size:15px!important;margin:0!important}
+ html body .session-shell.trainee .trainee-score-area{display:flex!important;gap:6px;align-items:center;flex-wrap:nowrap}
+ html body .session-shell.trainee .trainee-score-hero{height:34px!important;min-height:0!important;padding:0 12px!important;width:auto!important}
+ html body .session-shell.trainee .round-meta{margin:0 0 4px!important}
+ html body .session-shell.trainee .waiting-pulse{font-size:12px!important;margin-top:4px!important}
+}
