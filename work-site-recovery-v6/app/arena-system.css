@@ -370,3 +370,7 @@ html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{widt
 html body div.stage-splash.stage-splash.stage-splash .cinematic-kicker>*{margin-inline:auto!important}
 html body div.stage-splash.stage-splash.stage-splash .cinematic-beat{min-height:40px}
 @media (max-width:600px){html body div.stage-splash.stage-splash.stage-splash .cinematic-visual-zone{width:min(28vh,230px)!important}}
+/* spacing pass: home "start here" steps, title and hint on separate lines */
+html body .start-here li button>span,html body .start-here__step>span{display:flex!important;flex-direction:column!important;gap:2px;align-items:flex-start;text-align:start;min-width:0}
+html body .start-here li button>span b,html body .start-here li button>span small,html body .start-here__step>span b,html body .start-here__step>span small{display:block!important}
+html body .start-here li button{gap:12px!important}
