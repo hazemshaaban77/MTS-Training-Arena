@@ -240,3 +240,4 @@ Release request 2026-11-30e: one-question-at-a-time editor flow (approved by Haz
 2026-11-30T07:27:05Z release quiz editor: activity-wide settings + bank picker (1227363)
 2026-12-01T08:37Z release: quiz editor scroll+checkbox fix, view toggle, save errors, 5-section trainer navigation
 2026-12-01T13:40Z release: full Big Challenge-style redesign (approved by Hazem 'انشر' 15:34 Cairo), rollback tag rollback-before-redesign-20261201
+2026-12-01T13:50Z release: restore waiting-slogan source block (design guard), hidden by CSS

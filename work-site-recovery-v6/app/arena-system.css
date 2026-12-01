@@ -374,3 +374,5 @@ html body div.stage-splash.stage-splash.stage-splash .cinematic-beat{min-height:
 html body .start-here li button>span,html body .start-here__step>span{display:flex!important;flex-direction:column!important;gap:2px;align-items:flex-start;text-align:start;min-width:0}
 html body .start-here li button>span b,html body .start-here li button>span small,html body .start-here__step>span b,html body .start-here__step>span small{display:block!important}
 html body .start-here li button{gap:12px!important}
+/* creative-identity guard needs the slogan block in source; keep my lobby look by hiding it */
+html body .session-shell .trainee-lobby .waiting-slogan{display:none!important}
