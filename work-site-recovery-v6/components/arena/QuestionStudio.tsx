@@ -175,6 +175,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
     <p>{t('سؤال واحد في كل مرة. خلّص السؤال وبعدين التالي.','One question at a time. Finish it, then go next.')}</p></div>
    <button className="icon-button" onClick={onCancel} aria-label={t('إغلاق','Close')}><X/></button>
   </header>
+  <div className="qs1__scroll">
   <details className="qs1__act"><summary>{t('إعدادات النشاط كله (بتنطبق على كل الأسئلة)','Whole-activity settings (apply to every question)')}</summary>
     <label className="question-studio__title">{t('عنوان النشاط','Activity title')}<input maxLength={2000} value={title} onChange={e=>setTitle(e.target.value)}/></label>
     {game&&<div className="question-studio__rules"><div className="question-studio__mode">
@@ -187,8 +188,8 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
       disabled={!safety.includes(i+1)&&safety.length>=3}/>{i+1}</label>)}</div></fieldset>}
     {!game&&<fieldset className="arena-learning-tools"><legend>{t('قواعد التعلم لكل الأسئلة','Learning rules for all questions')}</legend>
      <label>{t('وضع اللعب','Play mode')}<select value={q.learningMode||(q.speed===false?'classic':'speed')} onChange={e=>patchAll({learningMode:e.target.value,speed:e.target.value==='speed',...(e.target.value==='practice'?{timer:0,powerUps:false,confidencePoints:false}:{})})}><option value="classic">{t('كلاسيكي — نقاط ثابتة','Classic — fixed points')}</option><option value="speed">{t('سباق — نقاط حسب السرعة','Speed — timed points')}</option><option value="practice">{t('تدريب — بدون نقاط أو مؤقت','Practice — no points or timer')}</option></select></label>
-     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.powerUps} onChange={e=>patchAll({powerUps:e.target.checked})}/>{t('مضاعفة ودرع — كل مساعدة مرة واحدة لكل متدرب في الجلسة','Double and shield — each once per trainee per session')}</label>
-     <label><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.confidencePoints} onChange={e=>patchAll({confidencePoints:e.target.checked})}/>{t('نقاط الثقة','Confidence points')}</label>
+     <label className="qs1__check"><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.powerUps} onChange={e=>patchAll({powerUps:e.target.checked})}/>{t('مضاعفة ودرع — كل مساعدة مرة واحدة لكل متدرب في الجلسة','Double and shield — each once per trainee per session')}</label>
+     <label className="qs1__check"><input type="checkbox" disabled={q.learningMode==='practice'} checked={!!q.confidencePoints} onChange={e=>patchAll({confidencePoints:e.target.checked})}/>{t('نقاط الثقة','Confidence points')}</label>
     </fieldset>}
     <AnswerRevealSettings ar={ar} activity={q} onChange={changes=>patchAll(changes)}/>
   </details>
@@ -245,6 +246,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
      {q.media?.type==='video'&&/\.(mp4|webm)(\?|$)/i.test(q.media.url||'')&&<label>{t('إيقاف الفيديو وظهور السؤال عند الثانية (فارغ = فيديو عادي)','Pause video and show question at second (blank = regular video)')}<input type="number" min={0} max={3600} value={q.videoCheckpoint??''} onChange={e=>patch({videoCheckpoint:e.target.value===''?undefined:Number(e.target.value),timer:0,speed:false,learningMode:q.learningMode==='speed'?'classic':q.learningMode})}/><small>{t('بدون مؤقت. نقطة تفاعل للمشاهدة وليست إثبات مشاهدة محميًا.','Untimed interaction; this is not protected proof of viewing.')}</small></label>}
    </details>}
   </div>}
+  </div>
   <footer className="modal-footer qs1__foot">
    <button type="button" className="btn secondary" onClick={()=>{setActive(Math.max(0,index-1));setError('');setListOpen(false);}} disabled={index===0}>{t('السابق','Back')}</button>
    <button type="button" className="btn primary" onClick={goNext}>{lastQ?t('+ سؤال جديد','+ New question'):t('السؤال التالي','Next question')}</button>
