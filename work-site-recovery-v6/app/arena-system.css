@@ -202,3 +202,30 @@ html body .session-shell .live-poll-vote__submit{background:linear-gradient(90de
 html body .session-shell .live-poll-experience__privacy,html body .session-shell .live-poll-experience__header{color:var(--as-muted)!important}
 html body .session-shell .live-poll-experience__count{color:#fff!important}
 @media(max-width:700px){html body .session-shell.trainee .live-poll-experience__privacy{display:none}}
+/* ===== Phase 5: ceremony + podium (projector = one screen, two columns) ===== */
+html body .session-shell .final-brand-pair{display:none!important}
+html body .session-shell.projector .final-stage{display:grid!important;grid-template-columns:1.05fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:14px;height:100%;max-height:100%;overflow:hidden;padding:6px!important;background:none!important;border:0!important}
+html body .session-shell.projector .final-stage>.arena-victory{grid-column:1;grid-row:1/3;height:100%!important;min-height:0!important;max-height:100%;border-radius:var(--as-r-lg);overflow:hidden}
+html body .session-shell.projector .final-stage>.prize-board{grid-column:2;grid-row:1;margin:0!important;min-height:0}
+html body .session-shell.projector .final-stage>:not(.arena-victory):not(.prize-board){grid-column:2;grid-row:2;min-height:0;overflow:hidden}
+html body .session-shell.projector .arena-victory__headline{font-size:clamp(26px,6vh,64px)!important}
+html body .session-shell.projector .arena-victory__trophy{transform:scale(.8)}
+html body .session-shell.projector .arena-victory .approved-arena-logo--victory{max-height:12vh}
+html body .session-shell.projector .arena-victory .approved-arena-logo--victory img{max-height:12vh;width:auto}
+html body .session-shell .prize-board{background:linear-gradient(160deg,#0d3487,#061a4a)!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-lg)!important}
+html body .session-shell .prize-board__title{color:var(--as-gold)!important}
+html body .session-shell .prize-board__name{color:#fff!important}
+html body .session-shell .prize-board__score{color:var(--as-gold)!important}
+html body .session-shell.projector .prize-board__stage{transform-origin:bottom center}
+/* trainee final: logos on a white chip so they read */
+html body .session-shell.trainee .final-brand-pair{display:flex!important;justify-content:center;background:#fff;border-radius:999px;padding:4px 16px;gap:14px;width:fit-content;margin:8px auto}
+html body .session-shell.trainee .final-brand-pair .official-logo{background:transparent!important;border:0!important;box-shadow:none!important;height:34px}
+html body .session-shell.trainee .final-brand-pair img{height:30px!important;width:auto!important}
+html body .session-shell.projector .final-stage{grid-template-rows:minmax(0,1.3fr) minmax(0,.7fr)!important;height:calc(100vh - 150px)!important}
+html body .session-shell.projector .final-stage>.prize-board{zoom:.72;align-self:stretch;overflow:hidden}
+html body .session-shell.projector .final-stage>:not(.arena-victory):not(.prize-board){zoom:.8}
+html body .session-shell.projector .final-stage>:not(.arena-victory):not(.prize-board) .rank-list>*:nth-child(n+4){display:none}
+html body .session-shell.projector .arena-victory .approved-arena-logo--victory{display:none!important}
+html body .session-shell.projector .arena-victory__content{zoom:.82;justify-content:center}
+html body .session-shell.projector .final-stage>:not(.arena-victory):not(.prize-board){width:100%!important;max-width:none!important;margin:0!important}
+html body .session-shell.trainee .final-brand-pair{display:none!important}
