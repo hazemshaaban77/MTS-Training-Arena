@@ -472,7 +472,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
    {host&&<TrainerDirectorDashboard ar={ar} state={s} seconds={seconds}
     connected={connected} transport={liveConnection} busy={busy}
     onJoinQR={()=>setShowQR(true)}
-    onProjector={()=>window.open(siteUrl('display',code),'_blank','noopener')}
+    onProjector={()=>{const link=document.createElement('a');link.href=siteUrl('display',code);link.target='_blank';link.rel='noopener noreferrer';document.body.appendChild(link);link.click();link.remove();}}
     onPrimary={()=>{
      if(['ready','lobby'].includes(s.status))beginSession();
      else if(s.status==='question')command('close');
