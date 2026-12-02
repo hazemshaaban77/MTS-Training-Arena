@@ -84,7 +84,10 @@ export function FlashcardExperience({a,ar,actor,host,usable,closed,busy,g,s,card
  const uniqueReviewed=new Map<number,boolean>();
  for(const r of reviewed){if(Number.isInteger(r?.index)&&r.index>=0&&r.index<count)uniqueReviewed.set(r.index,!!r.known);}
  const mastered=[...uniqueReviewed.values()].filter(Boolean).length;
- const progress=count?(actor?uniqueReviewed.size:index+1)/count*100:0;
+ const [seen,setSeen]=useState<number[]>([]);
+ useEffect(()=>{setSeen(prev=>prev.includes(index)?prev:[...prev,index]);},[index]);
+ const visited=new Set<number>([...seen,...uniqueReviewed.keys()]).size;
+ const progress=count?(actor?visited:index+1)/count*100:0;
  const back=hostOnly?a.revealed?.back:actor?g.back:a.revealed?.back;
  const canFlip=!busy&&!closed&&(actor?usable&&!hostOnly:host&&!revealed&&canRevealScored);
  const flip=()=>{
@@ -148,11 +151,11 @@ export function FlashcardExperience({a,ar,actor,host,usable,closed,busy,g,s,card
   </section>}
   <nav className="flash-academy-controls" aria-label={t('أدوات التنقل بين البطاقات','Card navigation')}>
    <button className="btn secondary" disabled={index===0||busy||(!host&&!actor)||actor&&hostOnly}
-    onClick={()=>move(index-1)}><ChevronRight size={18}/>{t('السابقة','Previous')}</button>
+    onClick={()=>move(index-1)}>{ar?<ChevronRight size={18}/>:<ChevronLeft size={18}/>}{t('السابقة','Previous')}</button>
    <button className="btn primary" disabled={!canFlip||count===0}
     onClick={flip}><RotateCcw size={18}/>{revealed?t('ارجع للسؤال','Show question'):t('اكشف الإجابة','Reveal answer')}</button>
    <button className="btn secondary" disabled={index===count-1||busy||(!host&&!actor)||actor&&hostOnly}
-    onClick={()=>move(index+1)}>{t('التالية','Next')}<ChevronLeft size={18}/></button>
+    onClick={()=>move(index+1)}>{t('التالية','Next')}{ar?<ChevronLeft size={18}/>:<ChevronRight size={18}/>}</button>
   </nav>
   {actor&&revealed&&<div className="flash-academy-selfassess" role="group"
    aria-label={t('قيّم مستوى تذكرك','Self-assess your recall')}>
@@ -165,7 +168,7 @@ export function FlashcardExperience({a,ar,actor,host,usable,closed,busy,g,s,card
    </div>
   </div>}
   <div className="flash-academy-summary" role="status">
-   <span><BookOpen size={18}/>{actor?uniqueReviewed.size:index+1} / {count} {t('بطاقات وصلت لها','cards visited')}</span>
+   <span><BookOpen size={18}/>{actor?visited:index+1} / {count} {t('بطاقات وصلت لها','cards visited')}</span>
    {actor&&<span><CheckCircle2 size={18}/>{mastered} {t('قيّمتها إنك عرفتها','marked as known')}</span>}
   </div>
   <p className="flash-academy-note">{scoredMode?t('تقييم المدرب هو المعتمد، والتقييم الذاتي اختياري للمراجعة.','The trainer grade is official; self-assessment is optional.'):t('التقييم ذاتي للمراجعة فقط، مش درجات امتحان.','Self-assessment for learning, not an exam grade.')}</p>
