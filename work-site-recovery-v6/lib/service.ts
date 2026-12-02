@@ -1,3 +1,4 @@
+import {TEST_SESSION_CODES} from './test-sessions';
 import {learningScore,learningQuestion,reviewQuestions} from './learning-rules';
 import {evaluateActivity as legacyEvaluate} from './upstream/activity-contract.mjs';
 import {validateDeck,flattenDeck,publicActivity,grade,evaluate,scoreboards,nextState,presentation,unscored,fairIndex} from './domain.mjs';
@@ -126,7 +127,13 @@ export async function service(db:D1Database,req:Request,owner:string|null,ctx:Tr
   let r;try{r=await db.prepare("INSERT INTO players(session,id,token,name,team,eligible_from,joined_at,employee_key,employee_id,recovery_hash,approval,language) SELECT ?,?,?,?,?,current+1,?,?,?,?,?,? FROM sessions WHERE code=? AND status IN ('lobby','question','results') AND (SELECT COUNT(*) FROM players WHERE session=?)<80").bind(code,id,await hash(newToken),b.name.trim(),team,now,employeeKey,employeeId,await hash(code+':'+recoveryCode),approval,b.language==='en'?'en':'ar',code,code).run();}catch{fail('ALREADY_REGISTERED',409);}if(!r!.meta.changes)fail('FULL');return {id,token:newToken,approval,recoveryCode:recoveryCode.match(/.{1,5}/g)!.join('-')};
  }
  if(url.pathname==='/api/control'&&method==='POST'){
-  requireHost();if(b.revision!==s.revision)fail('STALE',409);
+  requireHost();
+  if(b.action==='discard-test'){
+   if(!TEST_SESSION_CODES.includes(code))fail('FORBIDDEN',403);
+   for(const t of ['answers','players','anonymous_responses','audits','events','progress'])await db.prepare('DELETE FROM '+t+' WHERE session=?').bind(code).run();
+   await db.prepare('DELETE FROM sessions WHERE code=?').bind(code).run();return {ok:true};
+  }
+  if(b.revision!==s.revision)fail('STALE',409);
   if(['showcast','showfinish','showlifeline'].includes(b.action)&&isChampionship(active())){
    if(b.action==='showfinish'){
     if(s.status!=='question'||!['casting','completed'].includes(rt.show?.phase))fail('SHOW_STATE',409);

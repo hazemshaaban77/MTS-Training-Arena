@@ -225,7 +225,7 @@ export async function gameSnapshot(db:D1Database,s:any,a:any,rt:any,p:any,host:b
   }
   game.flashInsight={cards};
  }
- if(host&&a.type==='Scenario Challenge'&&a.nodes){
+ if((host||!p)&&a.type==='Scenario Challenge'&&a.nodes){
   // Counts only, no names: how often the room picked each choice at each decision.
   const tally:Record<string,number[]>={};
   for(const row of (await db.prepare('SELECT data FROM progress WHERE session=? AND round=?').bind(s.code,s.current).all()).results as any[]){

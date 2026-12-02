@@ -1,3 +1,4 @@
+import {TEST_SESSION_CODES} from '../lib/test-sessions';
 import {interact as hInteract} from './harness';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -317,6 +318,15 @@ test('trainer-only counts: flashcard ratings and scenario room choices, never na
  const h2:any=await state(db,code,undefined,true),room2=h2.game?.scenarioRoom??h2.scenarioRoom;
  assert.equal(room2[0].choices[0].count,2);
  assert.equal(JSON.stringify(room2).includes(p.id),false);
+ const proj:any=await state(db,code),projRoom=proj.game?.scenarioRoom??proj.scenarioRoom;
+ assert.equal(projRoom[0].choices[0].count,2,'projector shows the room tally');
+ assert.equal(JSON.stringify(projRoom).includes(p.id),false);
+ assert.equal(JSON.stringify(await state(db,code,p.token)).includes('scenarioRoom'),false,'phones never get the tally');
+ await assert.rejects(()=>call(db,'control',{code,revision:h2.revision,action:'discard-test'}),{message:'FORBIDDEN'});
+ TEST_SESSION_CODES.push(code);
+ await call(db,'control',{code,revision:h2.revision,action:'discard-test'});
+ for(const t of ['sessions','players','answers','progress','audits'])assert.equal((await db.prepare('SELECT COUNT(*) n FROM '+t+(t==='sessions'?' WHERE code=?':' WHERE session=?')).bind(code).first()).n,0,t+' emptied');
+ TEST_SESSION_CODES.pop();
  db.sql.close();
 });
 

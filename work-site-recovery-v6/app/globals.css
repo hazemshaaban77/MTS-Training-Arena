@@ -5418,3 +5418,11 @@ html body .session-shell.projector .championship-stage{overflow:hidden;max-heigh
  html body .session-shell.trainee .championship-stage:has(.has-finish) .championship-stage__intro p,
  html body .session-shell.trainee .championship-stage:has(.has-finish) .championship-stage__spotlight{display:none!important}
 }
+
+/* Studio: one scrollbar only. The sequence panel grows with its content and the
+   builder body is the single scroller; the page behind a modal never scrolls. */
+html body .builder .builder-sequence{overflow:visible!important;max-height:none!important}
+html:has(.modal-backdrop,.editor-backdrop){overflow:hidden!important}
+
+/* Flashcard text: Cairo's glyph box is taller than a 1.5 line, which produced a tiny inner scrollbar. */
+html body .flash-academy-card__face strong{padding-block:.2em!important}
