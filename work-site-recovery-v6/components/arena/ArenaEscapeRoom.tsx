@@ -15,9 +15,14 @@ export default function ArenaEscapeRoom({
  const a=s.activity||{},rooms=Array.isArray(a.rooms)?a.rooms:[];
  const progress=Array.isArray(g.progress)?g.progress:[];
  const e=g.escape;
- const activeRoom=actor?Math.min(rooms.length-1,Math.max(0,Number(e?.room||0))):
-   progress.length?Math.min(rooms.length-1,Math.max(0,Number(progress[0].room||0))):0;
+ // The projector map follows the furthest room anyone reached. Reading only the
+ // first progress row pinned the map to room 1 after the room was cleared.
+ const furthestRoom=progress.reduce((m:number,p:any)=>Math.max(m,Number(p?.room)||0),0);
+ const activeRoom=actor?Math.min(rooms.length-1,Math.max(0,Number(e?.room||0))):Math.min(rooms.length-1,furthestRoom);
  const finalEscape=actor&&!!e?.escaped;
+ // The door in front of the player is the room they are solving now, so it reads
+ // OPEN once the previous room is cleared; only the final gate stays LOCKED.
+ const doorOpen=finalEscape||!!e?.question;
  const stageName=String(a.theme||'gateway').replace(/[^a-z0-9-]/gi,'').slice(0,35);
  const roomName=String(rooms[activeRoom]?.title||t('البوابة','Gateway'));
  const totalRooms=rooms.length;
@@ -47,7 +52,7 @@ export default function ArenaEscapeRoom({
   </header>
   <div className="arena-escape-vault__route" role="list" aria-label={t('تقدم الغرف','Room progress')}>
    {rooms.map((room:any,i:number)=>{
-    const passed=actor&&(finalEscape||i<Number(e?.room||0));
+    const passed=actor?(finalEscape||i<Number(e?.room||0)):i<furthestRoom;
     const current=actor?!finalEscape&&i===Number(e?.room||0):i===activeRoom;
     return <div className={'arena-escape-vault__route-room '+(passed?'passed ':current?'current ':'locked ')}
      key={i} role="listitem" aria-current={current?'step':undefined}>
@@ -64,8 +69,8 @@ export default function ArenaEscapeRoom({
     <div className="arena-escape-vault__door-frame">
      <div className="arena-escape-vault__door" aria-hidden="true">
       <div className="arena-escape-vault__door-shape">
-       {finalEscape?<DoorOpen size={64}/>:<LockKeyhole size={58}/>}
-       <span>{finalEscape?'UNLOCKED':'LOCKED'}</span>
+       {doorOpen?<DoorOpen size={64}/>:<LockKeyhole size={58}/>}
+       <span>{finalEscape?'UNLOCKED':doorOpen?t('مفتوح','OPEN'):'LOCKED'}</span>
       </div>
       <div className="arena-escape-vault__door-glow"/>
      </div>
@@ -78,6 +83,8 @@ export default function ArenaEscapeRoom({
       </>:<>
       <span className="arena-escape-vault__mission-tag"><Zap size={16}/>
        {t('الغرفة الحالية','CURRENT ROOM')} {Number(e.room||0)+1} / {e.totalRooms}</span>
+      {Number(e.room||0)>0&&<span className="arena-escape-vault__mission-tag arena-escape-vault__mission-tag--cleared">
+       <CheckCircle2 size={16}/>{t('عدّيت','CLEARED')} {Number(e.room||0)} / {e.totalRooms}</span>}
       <h4>{e.title||roomName}</h4>
       <p>{e.narrative}</p>
       <div className="arena-escape-vault__mission-meta">
