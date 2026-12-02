@@ -986,6 +986,28 @@ async function gameSnapshot(db, s, a, rt, p, host, now) {
     game.reviewed = d.reviewed || [];
     game.assessment = d.assessment || {};
   }
+  if (host && a.type === "Flashcards") {
+    const cards = a.fronts.map(() => ({ known: 0, review: 0 }));
+    for (const row of (await db.prepare("SELECT data FROM progress WHERE session=? AND round=?").bind(s.code, s.current).all()).results) {
+      const as = JSON.parse(row.data).assessment || {};
+      for (const [k, v] of Object.entries(as)) {
+        const i = Number(k);
+        if (cards[i]) cards[i][v === true ? "known" : "review"]++;
+      }
+    }
+    game.flashInsight = { cards };
+  }
+  if (host && a.type === "Scenario Challenge" && a.nodes) {
+    const tally = {};
+    for (const row of (await db.prepare("SELECT data FROM progress WHERE session=? AND round=?").bind(s.code, s.current).all()).results) {
+      for (const st of JSON.parse(row.data).path || []) {
+        const n = a.nodes.find((x) => x.id === st.node);
+        if (!n?.choices || !Number.isInteger(st.choice)) continue;
+        (tally[st.node] ||= n.choices.map(() => 0))[st.choice]++;
+      }
+    }
+    game.scenarioRoom = a.nodes.filter((n) => tally[n.id]).map((n) => ({ id: n.id, text: n.text, choices: n.choices.map((c, i) => ({ label: c.label, count: tally[n.id][i] })) }));
+  }
   if (a.type === "Escape Room") {
     const r = a.rooms[d.room || 0], q = r?.puzzles[d.puzzle || 0];
     game.escape = p ? { room: d.room || 0, puzzle: d.puzzle || 0, totalRooms: a.rooms.length, title: r?.title, narrative: r?.narrative, hint: d.hostHint || d.hint, hintAvailable: (d.attempts || 0) >= (r?.hintAfter ?? 1), attempts: d.attempts || 0, lastCorrect: d.lastCorrect, question: q ? publicActivity(q) : null, escaped: !r, deadline: r?.seconds ? (d.roomClock || s.started_at) + r.seconds * 1e3 + (rt.pausedTotal || 0) : null, history: d.history || [] } : null;
@@ -1063,6 +1085,7 @@ function questionAt(a, attempt, level) {
 function activeQuestion(a, show) {
   return show.current && questionAt(a, show.current, show.current.level) || null;
 }
+var CHAMPIONSHIP_GRACE_MS = 3e3;
 function showCommand(a, show, action, extra, now, deadline) {
   validateChampionship(a);
   const current = show.current, attempts = show.attempts || [], used = show.usedContestants || [];
@@ -1097,7 +1120,7 @@ function showCommand(a, show, action, extra, now, deadline) {
   const question = questionAt(a, current, current.level);
   if (action === "answer") {
     if (extra.player !== current.player || !Number.isInteger(extra.answer) || extra.answer < 0 || extra.answer >= question.options.length) throw Error("SHOW_ANSWER");
-    if (!deadline || deadline <= now) throw Error("SHOW_TIMEOUT");
+    if (!deadline || deadline + CHAMPIONSHIP_GRACE_MS <= now) throw Error("SHOW_TIMEOUT");
     return { show: { ...show, phase: "suspense", pending: { answer: extra.answer, acceptedAt: now }, audienceVotes: {} }, deadline: now + CHAMPIONSHIP_SUSPENSE_MS };
   }
   if (action === "withdraw") {
@@ -1234,7 +1257,7 @@ async function mutateChampionship(db, s, activity, rt, body, now, player, host) 
   return { ok: true };
 }
 async function settleChampionshipTimeout(db, s, activity, rt, now) {
-  if (!isChampionship(activity) || s.status !== "question" || s.paused || !s.deadline || s.deadline > now || !["answering", "suspense"].includes(rt.show?.phase)) return false;
+  if (!isChampionship(activity) || s.status !== "question" || s.paused || !s.deadline || s.deadline + (rt.show?.phase === "answering" ? CHAMPIONSHIP_GRACE_MS : 0) > now || !["answering", "suspense"].includes(rt.show?.phase)) return false;
   const result = showCommand(activity, rt.show, rt.show.phase === "suspense" ? "resolve" : "timeout", {}, now, s.deadline), event = result.payout;
   const runtime = JSON.stringify({
     ...rt,
@@ -1319,7 +1342,7 @@ async function service(db, req, owner, ctx = {}) {
   };
   const settings = JSON.parse(s.settings || "{}"), deck = JSON.parse(s.activities), active = () => deck[s.current];
   let rt = JSON.parse(s.runtime || "{}");
-  if (isChampionship(active()) && s.status === "question" && s.deadline && s.deadline <= now) {
+  if (isChampionship(active()) && s.status === "question" && s.deadline && s.deadline + (rt.show?.phase === "answering" ? CHAMPIONSHIP_GRACE_MS : 0) <= now) {
     await settleChampionshipTimeout(db, s, active(), rt, now);
     s = await db.prepare("SELECT * FROM sessions WHERE code=?").bind(code).first();
     rt = JSON.parse(s.runtime || "{}");
@@ -1698,7 +1721,7 @@ async function service(db, req, owner, ctx = {}) {
       }
       return { round: r.round, type: a2.mainType || a2.type || "", prompt: String(a2.prompt || ""), options: keyOpen && Array.isArray(a2.options) ? a2.options : void 0, correctIndex: keyOpen && Number.isInteger(a2.correct) ? a2.correct : void 0, explanation: keyOpen && typeof a2.explanation === "string" ? a2.explanation : void 0, answer: ans, correct: r.correct === null || r.correct === void 0 ? null : Number(r.correct), points: Number(r.points) || 0 };
     });
-    const evRows = (await db.prepare("SELECT round,kind,points FROM events WHERE session=? AND player=? AND points<>0 ORDER BY created_at").bind(code, player.id).all()).results;
+    const evRows = (await db.prepare("SELECT round,kind,points FROM events WHERE session=? AND player=? AND (points<>0 OR kind='box') ORDER BY created_at").bind(code, player.id).all()).results;
     const bonuses = evRows.map((e) => {
       const a2 = deck[e.round] || {};
       return { round: Number(e.round), kind: String(e.kind || ""), type: a2.mainType || a2.type || "", prompt: String(a2.prompt || ""), points: Number(e.points) || 0 };
@@ -1751,7 +1774,7 @@ async function service(db, req, owner, ctx = {}) {
   if (["betting", "casting"].includes(rt.phase) && pub) {
     pub = { ...pub, prompt: a.section || a.mainType, options: [], correct: void 0 };
   }
-  return { code: s.code, title: s.title, language: s.language, teamMode: !!s.teams, surveyOnly: !!settings.surveyOnly, teamNames: settings.teamNames || ["Lightning", "Wave"], prizes: Array.isArray(settings.prizes) && settings.prizes.some((x) => x) ? settings.prizes : null, settings: host ? settings : void 0, status: s.status, current: s.current, revision: s.revision, deadline: s.deadline, paused: !!s.paused, remaining: s.remaining, reveal: s.reveal, serverNow: now, queue: deck.map((x, i) => ({ type: x.type, mainType: x.mainType, prompt: host || i < s.current || i === s.current && !["betting", "casting"].includes(rt.phase) ? x.prompt : x.mainType || x.type, timer: x.timer, group: x.group, step: x.step })), activity: pub, players: all.filter((p) => host || p.approval === "approved").map(({ eligible_from, employee_id, ...p }) => host ? { ...p, employeeId: employee_id } : p), ...boards, submitted: responses.length, tally: revealed || a?.type === "Live Poll" && a.liveResults ? tally : null, pollSummary: a?.type === "Live Poll" && (revealed || a.liveResults) ? summarizePoll(a, responses.map((x) => JSON.parse(x.answer))) : null, metaSummary: a?.assignments && (host || rt.analytics) ? a.items.map((_, i) => a.categories.map((_2, j) => roundAnswers.filter((x) => JSON.parse(x.answer)[i] === j).length)) : null, keyRevealed: revealed, revealScheduledAt: !revealed && Number.isFinite(rt.keyRevealAt) ? rt.keyRevealAt : null, revealMomentAt: revealed && Number.isFinite(rt.keyRevealedAt) ? rt.keyRevealedAt : null, runtime: { phase: rt.phase, targets: rt.targets || [], board: !!rt.board, quiet: !!rt.quiet, intensity: rt.intensity || "full", analytics: !!rt.analytics, highlight: rt.highlight, notes: host ? rt.notes : void 0 }, mine: player ? { learningUsed, id: player.id, name: player.name, employeeId: player.employee_id, approval: player.approval, language: player.language, eligible: (!a?.reviewPlayers || a.reviewPlayers.includes(player.id)) && player.approval === "approved" && player.eligible_from <= s.current && (!rt.targets?.length || rt.targets.includes(player.id)), answered: !!(mine || ownAnon), answer: mine ? JSON.parse(mine.answer) : ownAnon ? JSON.parse(ownAnon.answer) : null, points: revealed && mine ? mine.points : null, correct: revealed && mine ? mine.correct : null } : null, survey: closed && s.survey ? JSON.parse(s.survey) : null, surveySubmitted, surveyOpen: !!rt.surveyOpen, surveyCount: s.survey ? Number((await db.prepare("SELECT (SELECT COUNT(*) FROM answers WHERE session=? AND round=-1)+(SELECT COUNT(*) FROM anonymous_responses WHERE session=? AND round=-1) AS n").bind(code, code).first()).n) : 0, ...await gameSnapshot(db, s, a, rt, player, host, now), ...isChampionship(a) ? { show: showPublic(a, rt.show || showStart(), player?.id, host) } : {}, ...host ? { owner: s.owner, activities: deck, blueprint: JSON.parse(s.blueprint || s.activities), surveyDefinition: s.survey ? JSON.parse(s.survey) : null, metaAnalytics: a?.assignments ? roundAnswers.map((x) => ({ player: x.player, answer: JSON.parse(x.answer) })) : null } : {} };
+  return { code: s.code, title: s.title, language: s.language, teamMode: !!s.teams, surveyOnly: !!settings.surveyOnly, teamNames: settings.teamNames || ["Lightning", "Wave"], prizes: Array.isArray(settings.prizes) && settings.prizes.some((x) => x) ? settings.prizes : null, settings: host ? settings : void 0, status: s.status, current: s.current, revision: s.revision, deadline: s.deadline, paused: !!s.paused, remaining: s.remaining, reveal: s.reveal, serverNow: now, queue: deck.map((x, i) => ({ type: x.type, mainType: x.mainType, prompt: host || i < s.current || i === s.current && !["betting", "casting"].includes(rt.phase) ? x.prompt : x.mainType || x.type, timer: x.timer, group: x.group, step: x.step })), activity: pub, players: all.filter((p) => host || p.approval === "approved").map(({ eligible_from, employee_id, ...p }) => host ? { ...p, employeeId: employee_id } : p), ...boards, submitted: responses.length, tally: revealed || a?.type === "Live Poll" && (a.liveResults || host || !player) ? tally : null, pollSummary: a?.type === "Live Poll" && (revealed || a.liveResults || host || !player) ? summarizePoll(a, responses.map((x) => JSON.parse(x.answer))) : null, metaSummary: a?.assignments && (host || rt.analytics) ? a.items.map((_, i) => a.categories.map((_2, j) => roundAnswers.filter((x) => JSON.parse(x.answer)[i] === j).length)) : null, keyRevealed: revealed, revealScheduledAt: !revealed && Number.isFinite(rt.keyRevealAt) ? rt.keyRevealAt : null, revealMomentAt: revealed && Number.isFinite(rt.keyRevealedAt) ? rt.keyRevealedAt : null, runtime: { phase: rt.phase, targets: rt.targets || [], board: !!rt.board, quiet: !!rt.quiet, intensity: rt.intensity || "full", analytics: !!rt.analytics, highlight: rt.highlight, notes: host ? rt.notes : void 0 }, mine: player ? { learningUsed, id: player.id, name: player.name, employeeId: player.employee_id, approval: player.approval, language: player.language, eligible: (!a?.reviewPlayers || a.reviewPlayers.includes(player.id)) && player.approval === "approved" && player.eligible_from <= s.current && (!rt.targets?.length || rt.targets.includes(player.id)), answered: !!(mine || ownAnon), answer: mine ? JSON.parse(mine.answer) : ownAnon ? JSON.parse(ownAnon.answer) : null, points: revealed && mine ? mine.points : null, correct: revealed && mine ? mine.correct : null } : null, survey: closed && s.survey ? JSON.parse(s.survey) : null, surveySubmitted, surveyOpen: !!rt.surveyOpen, surveyCount: s.survey ? Number((await db.prepare("SELECT (SELECT COUNT(*) FROM answers WHERE session=? AND round=-1)+(SELECT COUNT(*) FROM anonymous_responses WHERE session=? AND round=-1) AS n").bind(code, code).first()).n) : 0, ...await gameSnapshot(db, s, a, rt, player, host, now), ...isChampionship(a) ? { show: showPublic(a, rt.show || showStart(), player?.id, host) } : {}, ...host ? { owner: s.owner, activities: deck, blueprint: JSON.parse(s.blueprint || s.activities), surveyDefinition: s.survey ? JSON.parse(s.survey) : null, metaAnalytics: a?.assignments ? roundAnswers.map((x) => ({ player: x.player, answer: JSON.parse(x.answer) })) : null } : {} };
 }
 async function writeSession(db, s, n) {
   return db.prepare("UPDATE sessions SET status=?,current=?,revision=?,started_at=?,deadline=?,paused=?,remaining=?,reveal=?,runtime=? WHERE code=? AND revision=?").bind(n.status, n.current, n.revision, n.started_at ?? null, n.deadline ?? null, n.paused, n.remaining, n.reveal ?? null, n.runtime || s.runtime || "{}", s.code, s.revision).run();
