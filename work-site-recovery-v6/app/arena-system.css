@@ -572,3 +572,5 @@ html body .arena-scenario--stage:has(.arena-scenario__room)>h3{font-size:clamp(1
 html body .arena-scenario__room{max-height:none;overflow:visible}
 html body .arena-scenario__room-node>p{font-size:1.25rem}
 html body .arena-scenario__room-row{font-size:1.15rem;padding:8px 12px}
+/* Phase 6: the stage eyebrow repeated the activity badge and overlapped the meta line on the scenario projector */
+html body .arena-scenario--projector .arena-scenario__eyebrow{display:none!important}
