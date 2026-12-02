@@ -536,3 +536,5 @@ html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection
 html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection) .meta-drag-bank{display:none!important}
 html body .arena-sequence__result{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(216,177,90,.6)}
 html body .arena-sequence__result strong{color:#fff;font-size:1rem}
+/* Phase 6: the selected answer letter was dark on gold. Make it a solid navy chip with a gold letter. */
+html body .session-shell .answer-option.picked .answer-letter,html body .session-shell .answer-option.picked>b:first-child,html body .session-shell .arena-tv-show__question-frame .answer-option.picked .answer-letter{background:#0b1f4d!important;color:#ffd978!important;border:1px solid #0b1f4d}
