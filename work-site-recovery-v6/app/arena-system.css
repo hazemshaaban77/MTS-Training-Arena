@@ -586,3 +586,19 @@ html body .session-shell.trainee .arena-escape-vault{overflow-x:clip;max-width:1
  html body .session-shell.trainee .arena-escape-vault__door-frame{transform:scale(.55);transform-origin:top center;height:110px;margin:0 auto}
  html body .session-shell.trainee .arena-escape-vault__door-frame ~ *{margin-top:0}
 }
+/* Escape Room phone: door-open and room-entry scenes. Played per learner; keyframes only, the overlay never blocks taps. */
+html body .arena-escape-scene{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:130px;gap:10px;border-radius:inherit;background:radial-gradient(circle at 50% 40%,#0d3a8a,#030b24 75%);color:#fff;text-align:center;pointer-events:none;animation:escScene 1.8s ease both}
+html body .arena-escape-scene b{font-size:1.6rem;color:#ffd978;letter-spacing:.02em}
+html body .arena-escape-scene small{font-size:1rem;color:#cfe3ff}
+html body .arena-escape-scene__number{font-size:6.5rem;font-weight:900;line-height:1;color:#ffd978;text-shadow:0 0 40px #d8b15a99;animation:escNumber 1.6s cubic-bezier(.2,.9,.2,1.1) both}
+html body .arena-escape-scene__door{position:relative;width:150px;height:200px;border:3px solid #d8b15a;border-radius:75px 75px 8px 8px;overflow:hidden;background:#02081c;box-shadow:0 0 36px #36e0c455}
+html body .arena-escape-scene__leaf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,#1b3a7a,#0b1f4d);animation:escLeaf 1.5s .25s ease-in-out both}
+html body .arena-escape-scene__leaf--a{inset-inline-start:0;--dir:-1}
+html body .arena-escape-scene__leaf--b{inset-inline-end:0;--dir:1}
+html body .arena-escape-scene__glow{position:absolute;inset:0;background:radial-gradient(circle,#fff6c8,#36e0c400 70%);opacity:0;animation:escGlow 1.5s .25s ease-in both}
+@keyframes escScene{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes escNumber{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes escLeaf{to{transform:translateX(calc(var(--dir) * 105%))}}
+@keyframes escGlow{to{opacity:1}}
+html[dir=rtl] body .arena-escape-scene__leaf--a{--dir:1}html[dir=rtl] body .arena-escape-scene__leaf--b{--dir:-1}
+@media (prefers-reduced-motion:reduce){html body .arena-escape-scene,html body .arena-escape-scene__number,html body .arena-escape-scene__leaf,html body .arena-escape-scene__glow{animation-duration:.01s;animation-delay:0s}html body .arena-escape-scene{opacity:1}}

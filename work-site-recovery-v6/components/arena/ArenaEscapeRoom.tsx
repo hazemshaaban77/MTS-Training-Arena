@@ -1,4 +1,5 @@
 'use client';
+import {useEffect,useRef,useState} from 'react';
 import type {ComponentType} from 'react';
 import {ArrowRight,CheckCircle2,Clock3,DoorOpen,Flag,KeyRound,Lightbulb,LockKeyhole,Map,ShieldCheck,Sparkles,Users,Zap} from 'lucide-react';
 
@@ -36,9 +37,34 @@ export default function ArenaEscapeRoom({
   if(reason&&reason.trim().length>=5)
    onControl('override',undefined,{player:participant.uid||participant.id,reason:reason.trim()});
  }
+
+ // Phone only: each learner plays their own door-open and room-entry animation.
+ const roomNow=actor&&e&&!e.escaped?Number(e.room||0):null;
+ const lastRoom=useRef<number|null>(null);
+ const [scene,setScene]=useState<{kind:'door'|'enter';room:number}|null>(null);
+ useEffect(()=>{
+  if(roomNow===null)return;
+  const prev=lastRoom.current;lastRoom.current=roomNow;
+  if(prev===roomNow)return;
+  const opened=prev!==null&&roomNow>prev;
+  setScene({kind:opened?'door':'enter',room:opened?prev!:roomNow});
+  const a=opened?window.setTimeout(()=>setScene({kind:'enter',room:roomNow}),1700):0;
+  const b=opened?window.setTimeout(()=>setScene(null),1700+1900):window.setTimeout(()=>setScene(null),1900);
+  return()=>{if(a)window.clearTimeout(a);window.clearTimeout(b);};
+ },[roomNow]);
  return <section className={'arena-escape-vault arena-escape-vault--'+stageName+(finalEscape?' arena-escape-vault--escaped':'')}
   aria-label={t('مهمة غرفة الهروب','Escape room mission')}>
   <div className="arena-escape-vault__ambient" aria-hidden="true"><i/><i/><i/></div>
+  {scene&&actor&&<div className={'arena-escape-scene arena-escape-scene--'+scene.kind} role="status" aria-live="polite">
+   {scene.kind==='door'?<>
+    <div className="arena-escape-scene__door" aria-hidden="true"><i className="arena-escape-scene__leaf arena-escape-scene__leaf--a"/><i className="arena-escape-scene__leaf arena-escape-scene__leaf--b"/><span className="arena-escape-scene__glow"/></div>
+    <b>{t('الباب اتفتح','DOOR UNLOCKED')}</b><small>{t('غرفة','ROOM')} {String(scene.room+1).padStart(2,'0')} {t('اتحلّت','CLEARED')}</small>
+   </>:<>
+    <span className="arena-escape-scene__number" aria-hidden="true">{String(scene.room+1).padStart(2,'0')}</span>
+    <b>{t('غرفة','ROOM')} {String(scene.room+1).padStart(2,'0')}</b>
+    <small>{String(rooms[scene.room]?.title||'')}</small>
+   </>}
+  </div>}
   <header className="arena-escape-vault__header">
    <div className="arena-escape-vault__identity">
     <span><Map size={16}/>{t('خريطة المهمة','MISSION MAP')} · {totalRooms} {t('غرف','ROOMS')}</span>
