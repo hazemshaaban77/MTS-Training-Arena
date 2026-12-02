@@ -574,3 +574,15 @@ html body .arena-scenario__room-node>p{font-size:1.25rem}
 html body .arena-scenario__room-row{font-size:1.15rem;padding:8px 12px}
 /* Phase 6: the stage eyebrow repeated the activity badge and overlapped the meta line on the scenario projector */
 html body .arena-scenario--projector .arena-scenario__eyebrow{display:none!important}
+/* Phase 6: Escape Room on phones, no sideways scroll and a compact map and door so the puzzle shows sooner */
+html body .session-shell.trainee .arena-escape-vault{overflow-x:clip;max-width:100%}
+@media(max-width:520px){
+ html body .session-shell.trainee .arena-escape-vault__identity small,html body .session-shell.trainee .arena-escape-vault__progress-count{display:none!important}
+ html body .session-shell.trainee .arena-escape-vault__identity h3{font-size:1.15rem!important;margin:2px 0!important}
+ html body .session-shell.trainee .arena-escape-vault__mission-tag--cleared{display:none}
+ html body .session-shell.trainee .arena-escape-vault__route{display:flex;flex-direction:row;gap:8px;overflow:hidden}
+ html body .session-shell.trainee .arena-escape-vault__route-room{flex:1 1 0;min-width:0;padding:8px}
+ html body .session-shell.trainee .arena-escape-vault__route-room small:last-child{display:none}
+ html body .session-shell.trainee .arena-escape-vault__door-frame{transform:scale(.55);transform-origin:top center;height:110px;margin:0 auto}
+ html body .session-shell.trainee .arena-escape-vault__door-frame ~ *{margin-top:0}
+}
