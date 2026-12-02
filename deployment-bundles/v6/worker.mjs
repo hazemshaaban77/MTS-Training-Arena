@@ -1,3 +1,6 @@
+// lib/test-sessions.ts
+var TEST_SESSION_CODES = ["878250", "517650", "466281", "303768", "638062", "555742"];
+
 // lib/learning-rules.ts
 var learningTypes = ["Quiz", "True/False", "Dropdown", "Fill Blank", "Match It", "Order It", "Image Hotspot"];
 function learningQuestion(a) {
@@ -997,7 +1000,7 @@ async function gameSnapshot(db, s, a, rt, p, host, now) {
     }
     game.flashInsight = { cards };
   }
-  if (host && a.type === "Scenario Challenge" && a.nodes) {
+  if ((host || !p) && a.type === "Scenario Challenge" && a.nodes) {
     const tally = {};
     for (const row of (await db.prepare("SELECT data FROM progress WHERE session=? AND round=?").bind(s.code, s.current).all()).results) {
       for (const st of JSON.parse(row.data).path || []) {
@@ -1443,6 +1446,12 @@ async function service(db, req, owner, ctx = {}) {
   }
   if (url.pathname === "/api/control" && method === "POST") {
     requireHost();
+    if (b.action === "discard-test") {
+      if (!TEST_SESSION_CODES.includes(code)) fail2("FORBIDDEN", 403);
+      for (const t of ["answers", "players", "anonymous_responses", "audits", "events", "progress"]) await db.prepare("DELETE FROM " + t + " WHERE session=?").bind(code).run();
+      await db.prepare("DELETE FROM sessions WHERE code=?").bind(code).run();
+      return { ok: true };
+    }
     if (b.revision !== s.revision) fail2("STALE", 409);
     if (["showcast", "showfinish", "showlifeline"].includes(b.action) && isChampionship(active())) {
       if (b.action === "showfinish") {
