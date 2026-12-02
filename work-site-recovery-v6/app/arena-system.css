@@ -500,3 +500,15 @@ html body .session-shell.projector .flash-stage .flash-academy-deck{flex:1 1 0!i
 html body .session-shell.projector .flash-stage .flash-academy-card__face{overflow:visible!important;font-size:clamp(22px,4.6vh,44px)!important}
 html body .session-shell.projector .flash-stage .flash-academy-note{display:none!important}
 html body .session-shell.projector .flash-stage>*:not(.flash-academy-deck){flex:0 0 auto!important}
+/* Game Show projector layout (owner's pick): prize ladder = vertical column on the right edge, level 12 at the top,
+   current level highlighted; question and four answers fill the rest on the left. */
+html body .session-shell.projector section.arena-tv-show.arena-tv-show{display:grid!important;direction:ltr!important;grid-template-columns:minmax(0,1fr) clamp(130px,13vw,190px)!important;grid-template-rows:minmax(0,1fr) auto!important;column-gap:clamp(8px,1.2vw,18px)!important}
+html body .session-shell.projector .arena-tv-show>*{direction:rtl}
+html body .session-shell.projector .arena-tv-show>.arena-tv-show__playing,html body .session-shell.projector .arena-tv-show>.arena-tv-show__casting,html body .session-shell.projector .arena-tv-show>.arena-tv-show__betting{grid-column:1!important;grid-row:1!important;min-height:0!important}
+html body .session-shell.projector .arena-tv-show>.arena-tv-show__audience{grid-column:1!important;grid-row:2!important}
+html body .session-shell.projector .arena-tv-show>.arena-tv-show__ladder{grid-column:2!important;grid-row:1 / span 2!important;display:flex!important;flex-direction:column!important;min-height:0!important;padding:clamp(4px,.8vh,10px)!important;overflow:hidden!important}
+html body .session-shell.projector .arena-tv-show__ladder-header{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;font-size:clamp(11px,1.9vh,16px)!important;text-align:center!important;margin:0 0 4px!important}
+html body .session-shell.projector .arena-tv-show__ladder-header svg{display:none!important}
+html body .session-shell.projector .arena-tv-show__ladder ol{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column-reverse!important;gap:clamp(2px,.5vh,6px)!important;margin:0!important;padding:0!important;list-style:none!important;grid-template-columns:none!important}
+html body .session-shell.projector .arena-tv-show__ladder ol li{flex:1 1 0!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 8px!important;font-size:clamp(11px,2.2vh,19px)!important}
+html body .session-shell.projector .arena-tv-show__ladder ol li.current{transform:scale(1.04);box-shadow:0 0 18px #ffc23f88!important}
