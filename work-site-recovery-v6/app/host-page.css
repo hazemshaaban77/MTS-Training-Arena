@@ -44,3 +44,13 @@ html body .session-shell.host .lobby-stage.lobby-stage p{color:#aec4d9!important
 html body .session-shell.host .lobby-stage.lobby-stage .pill{background:#0a1830!important;border:1px solid #294663!important;color:#aec4d9!important}
 html body .session-shell.host .lobby-stage .lobby-beacon{color:#67c59c}
 html body .session-shell.host .director-bar{background:none!important;border:0!important;box-shadow:none!important}
+
+/* Declutter before the session starts: keep the people count, the actions and the QR. */
+html body .session-shell.host .trainer-director-dashboard.is-pre .trainer-director-dashboard__metrics>div:nth-child(n+4),
+html body .session-shell.host .trainer-director-dashboard.is-pre .trainer-director-dashboard__disclaimer,
+html body .session-shell.host .trainer-director-dashboard.is-pre .trainer-director-dashboard__actions .btn:last-child{display:none!important}
+html body .session-shell.host .trainer-director-dashboard.is-pre .trainer-director-dashboard__metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body .session-shell.host:has(.lobby-stage) .session-progress{display:none}
+html body .session-shell.host .host-readiness-fold{border:1px solid #294663;border-radius:12px;background:#0d1c33;margin:0 0 12px}
+html body .session-shell.host .host-readiness-fold>summary{cursor:pointer;padding:12px 16px;color:#9fb6cc;font-weight:700;font-size:14px}
+html body .session-shell.host .host-readiness-fold[open]>summary{border-bottom:1px solid #294663}

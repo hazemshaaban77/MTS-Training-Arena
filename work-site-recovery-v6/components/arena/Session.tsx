@@ -481,11 +481,11 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
      else if(s.status==='results')command(s.current+1<s.queue.length?'next':'finish');
     }}
     onRefresh={()=>refresh()}/>}
-   {host&&['ready','lobby'].includes(s.status)&&<TrainerReadiness
+   {host&&['ready','lobby'].includes(s.status)&&<details className="host-readiness-fold"><summary>{t('فحص الاستعداد قبل التشغيل (اختياري)','Pre-session readiness check (optional)')}</summary><TrainerReadiness
     key={code} ar={ar} status={s.status} players={s.players} activityCount={journeyInfo(s.queue,s.current).total}
     connectionOk={connected} transport={liveConnection}
     nextActivity={s.queue?.[0]?activityLabel(s.queue[0],ar):undefined}
-    onRefresh={()=>refresh()}/>}
+    onRefresh={()=>refresh()}/></details>}
    <div className="session-progress">{(()=>{const j=journeyInfo(s.queue,s.current);return <><span>{s.status==='completed'?t('اكتملت الرحلة','JOURNEY COMPLETE'):s.status==='lobby'?t('قبل الانطلاق','BEFORE TAKEOFF'):`${t('النشاط','ACTIVITY')} ${j.index} / ${j.total}`+(j.steps>1?` · ${t('سؤال','Q')} ${j.step}/${j.steps}`:'')}</span><div>{j.groups.map((g:any,gi:number)=>{const cg=j.index-1;return <i key={gi} className={gi<cg||s.status==='completed'?'done':gi===cg?'current':''}/>;})}</div></>;})()}<span><Users size={14}/>{s.players.length}/80</span></div>
    {host&&<div className="director-bar">{canPreviewNext(s.status,s.current,s.queue?.length||0,s.queue)&&
     <button type="button" className="btn primary compact arena-pre-intro" disabled={busy}

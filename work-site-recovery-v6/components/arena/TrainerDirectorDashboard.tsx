@@ -29,7 +29,7 @@ export default function TrainerDirectorDashboard({ar,state:s,seconds,connected,t
    s.current+1<stats.totalActivities?'Next activity':'Finish session'):null;
  const timed=s.status==='question'&&!!s.deadline;
  const isChampionship=s.status==='question'&&s.activity?.showFormat==='championship';
- return <section className="trainer-director-dashboard" aria-label={t('لوحة مدير الجلسة المباشرة','Live session director dashboard')}>
+ return <section className={'trainer-director-dashboard'+(['ready','lobby'].includes(s.status)?' is-pre':'')} aria-label={t('لوحة مدير الجلسة المباشرة','Live session director dashboard')}>
   <header className="trainer-director-dashboard__heading">
    <div className="trainer-director-dashboard__label">
     <Zap size={22} aria-hidden="true"/><div><strong>{t('لوحة قيادة المدرب','LIVE DIRECTOR')}</strong>
