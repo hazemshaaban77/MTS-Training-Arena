@@ -54,7 +54,7 @@ export default function ArenaVictory({s,ar}:{s:any;ar:boolean}){
    {top.length>0?<div className="arena-victory__winner" aria-label={t('الأبطال أصحاب المركز الأول','First place winners')}>
     <span className="arena-victory__winner-title"><Crown size={18}/>{plural?t('أبطال المركز الأول','JOINT CHAMPIONS'):t('المركز الأول','FIRST PLACE')}</span>
     <strong>{champions.join(' · ')}</strong>
-    {singular&&<small>{top[0].score.toLocaleString(ar?'ar-EG':'en-US')} {t('نقطة','POINTS')}</small>}
+    {singular&&<small>{top[0].score.toLocaleString('en-US')} {t('نقطة','POINTS')}</small>}
     {plural&&<small>{t('تعادل مشرف في الصدارة','A glorious tie for first place')}</small>}
    </div>:<div className="arena-victory__winner arena-victory__winner--collective">
     <span className="arena-victory__winner-title"><Users size={18}/>{t('كل المشاركين أبطال','EVERY PARTICIPANT COUNTS')}</span>

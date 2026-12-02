@@ -34,7 +34,7 @@ export default function TraineeFinish({s,ar,token}:{s:any;ar:boolean;token?:stri
  const own=ownSessionResult(s);
  if(!own)return null;
  const t=(a:string,e:string)=>ar?a:e;
- const nf=(n:number)=>n.toLocaleString(ar?'ar-EG':'en-US');
+ const nf=(n:number)=>n.toLocaleString('en-US');
  return <section className="trainee-finish" aria-label={t('ملخص مشاركتي','My session results')}>
   <div className="trainee-finish__intro">
    <span className="trainee-finish__icon"><CheckCircle2 size={28}/></span>

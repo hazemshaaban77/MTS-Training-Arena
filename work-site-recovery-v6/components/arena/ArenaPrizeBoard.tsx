@@ -17,7 +17,7 @@ export default function ArenaPrizeBoard({s,ar}:{s:any;ar:boolean}){
    {order.map(i=>{const r=rows[i];return <div key={i} className={'prize-board__spot prize-board__spot--'+(i+1)} style={{'--rise':i===0?'0s':i===1?'.5s':'1s'} as React.CSSProperties}>
     <span className="prize-board__medal">{i===0?<Crown size={34}/>:<Medal size={30}/>}</span>
     <b className="prize-board__name">{String(r.name||r.team||'').slice(0,40)||names[i]}</b>
-    <strong className="prize-board__score">{Number(r.score).toLocaleString(ar?'ar-EG':'en-US')}<small>{t('نقطة','PTS')}</small></strong>
+    <strong className="prize-board__score">{Number(r.score).toLocaleString('en-US')}<small>{t('نقطة','PTS')}</small></strong>
     {s?.prizes?.[i]&&<span className="prize-board__prize"><Gift size={16}/>{String(s.prizes[i])}</span>}<span className="prize-board__block"><em>{i+1}</em><i>{names[i]}</i></span>
    </div>;})}
   </div>

@@ -32,9 +32,9 @@ export default function TraineeFinalResult({s,ar}:{s:any;ar:boolean}){
   <div className="trainee-final-result__heading"><Star size={19}/>{t('دي رحلتك في الأرينا','YOUR ARENA JOURNEY')}<Star size={19}/></div>
   <div className="trainee-final-result__identity"><span className="trainee-final-result__avatar">{result.name.charAt(0)}</span><div><small>{t('أداء المشارك','PARTICIPANT PERFORMANCE')}</small><h3>{result.name}</h3></div></div>
   <div className="trainee-final-result__stats">
-   <div><Zap size={22}/><strong dir="ltr">{result.score.toLocaleString(ar?'ar-EG':'en-US')}</strong><span>{t('نقطة','POINTS')}</span></div>
-   <div><Medal size={22}/><strong dir="ltr">{result.rank===null?'—':result.rank.toLocaleString(ar?'ar-EG':'en-US')}</strong><span>{t('المركز','RANK')}</span></div>
-   <div><Users size={22}/><strong dir="ltr">{result.participants.toLocaleString(ar?'ar-EG':'en-US')}</strong><span>{t('مشارك في الترتيب','RANKED PARTICIPANTS')}</span></div>
+   <div><Zap size={22}/><strong dir="ltr">{result.score.toLocaleString('en-US')}</strong><span>{t('نقطة','POINTS')}</span></div>
+   <div><Medal size={22}/><strong dir="ltr">{result.rank===null?'—':result.rank.toLocaleString('en-US')}</strong><span>{t('المركز','RANK')}</span></div>
+   <div><Users size={22}/><strong dir="ltr">{result.participants.toLocaleString('en-US')}</strong><span>{t('مشارك في الترتيب','RANKED PARTICIPANTS')}</span></div>
   </div>
   <div className="trainee-final-result__message">{result.isWinner?
    <><Crown size={18}/>{t('مبروك! أنت في المركز الأول','Congratulations! You finished in first place!')}</>:

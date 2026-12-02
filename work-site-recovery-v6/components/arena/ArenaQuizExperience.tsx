@@ -23,7 +23,7 @@ export default function ArenaQuizExperience({
   <div className="arena-quiz-show__masthead">
    <span className="arena-quiz-show__identity"><Zap size={19}/>{t('تحدّي المعرفة','KNOWLEDGE CHALLENGE')}</span>
    {(host||display)&&<span className="arena-quiz-show__responses" title={t('عدد الإجابات المستلمة','Received responses')}>
-    <Users size={18}/><b>{responses.toLocaleString(ar?'ar-EG':'en-US')}</b>{t('إجابة مستلمة','responses received')}
+    <Users size={18}/><b>{responses.toLocaleString('en-US')}</b>{t('إجابة مستلمة','responses received')}
    </span>}
   </div>
   <div className="arena-quiz-show__question">

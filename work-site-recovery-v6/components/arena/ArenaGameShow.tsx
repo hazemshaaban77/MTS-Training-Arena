@@ -50,7 +50,7 @@ export default function ArenaGameShow({s,ar,host,display,actor,usable,busy,close
    </div>
    <ol>{(s.activity?.showLadder||[]).map((points:number,i:number)=><li key={i}
     className={i+1===s.activity?.showRound?'current':i+1<s.activity?.showRound?'passed':''}>
-    <span>{String(i+1).padStart(2,'0')}</span><strong>{Number(points).toLocaleString(ar?'ar-EG':'en-US')}</strong>
+    <span>{String(i+1).padStart(2,'0')}</span><strong>{Number(points).toLocaleString('en-US')}</strong>
     {i+1===s.activity?.showRound&&<Sparkles size={15}/>}</li>)}</ol>
    <p><ShieldCheck size={16}/>{t('إجابة صحيحة = تكمل للمستوى التالي. إجابة خاطئة أو انتهاء الوقت = خروج المتسابق. الوسائل المساعدة مرة واحدة طوال المنافسة.',
    'Correct advances. Wrong or timed-out ends the contestant run. Each lifeline is available once in the competition.')}</p>
@@ -90,7 +90,7 @@ export default function ArenaGameShow({s,ar,host,display,actor,usable,busy,close
       onChange={e=>setBet(Number(e.target.value))}/>
       <button className="btn primary" disabled={!usable||busy||!validChoice}
        onClick={()=>send('bet',{amount:bet})}><LockKeyhole size={18}/>{t('تثبيت الرهان','Commit stake')}</button>
-     </div><small>{t('المتاح للرهان: ','Available to stake: ')}{maxStake.toLocaleString(ar?'ar-EG':'en-US')}</small>
+     </div><small>{t('المتاح للرهان: ','Available to stake: ')}{maxStake.toLocaleString('en-US')}</small>
     </div>)}
    {host&&<button className="btn primary large arena-tv-show__primary" disabled={busy}
     onClick={()=>onControl('lockbets')}><Zap size={19}/>{t('اقفل الرهانات واكشف السؤال','Lock stakes and reveal question')}</button>}
@@ -124,7 +124,7 @@ export default function ArenaGameShow({s,ar,host,display,actor,usable,busy,close
      return <div role="listitem" key={i}><span title={option}>{option}</span>
       <div className="arena-tv-show__chart-track" aria-label={votes+' '+t('صوت','votes')}>
        <i style={{width:(voteCount?100*votes/voteCount:0)+'%'}}/>
-      </div><b>{votes.toLocaleString(ar?'ar-EG':'en-US')}</b></div>;
+      </div><b>{votes.toLocaleString('en-US')}</b></div>;
     })}
     </div>
     {actor&&!closed&&<div className="arena-tv-show__audience-ballot">

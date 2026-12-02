@@ -6,7 +6,7 @@ function RunFinish({show,s,ar,host,display}:any){
  const t=(a:string,e:string)=>ar?a:e,r=show.lastCompleted;
  const who=(s.players||[]).find((p:any)=>p.uid===r.player)?.name||t('المتسابق','The contestant');
  const me=!!s.mine&&s.mine.id===r.player&&!host&&!display;
- const pts=Number(r.earned||0).toLocaleString(ar?'ar-EG':'en-US'),n=Number(r.cleared||0);
+ const pts=Number(r.earned||0).toLocaleString('en-US'),n=Number(r.cleared||0);
  const kind=r.status==='champion'?'win':r.status==='withdrawn'?'walk':r.status==='warmup-missed'?'warm':'out';
  const title=kind==='win'?(me?t('مبروك! وصلت للجائزة الكبرى','Congratulations! You won the top prize'):t('مبروك '+who+'! وصل للجائزة الكبرى','Congratulations '+who+'! Top prize won'))
   :kind==='walk'?(me?t('قرار ذكي! انسحبت بجائزتك','Smart move! You walked away with your prize'):t(who+' انسحب بجائزته','Walked away with the prize: '+who))
@@ -57,7 +57,7 @@ export default function ArenaChampionship({s,ar,host,display,busy,onControl,onIn
      className={(show.phase==='answering'&&i===show.level?'active ':'')+
       ((show.safeLevels||[]).includes(i+1)?'safe ':'')+
       (show.phase==='answering'&&i<show.level?'won':'')}>
-     <span>{String(i+1).padStart(2,'0')}</span><b>{amount.toLocaleString(ar?'ar-EG':'en-US')}</b>
+     <span>{String(i+1).padStart(2,'0')}</span><b>{amount.toLocaleString('en-US')}</b>
      {(show.safeLevels||[]).includes(i+1)&&<ShieldCheck size={14}/>}</li>)}</ol>
     <p>{t('العلامة الخضراء = مستوى أمان','Shield = guaranteed prize level')}</p>
    </aside>

@@ -36,7 +36,7 @@ export function LivePollChart({s,ar}:{s:any;ar:boolean}){
   const scores=Array.isArray(summary?.ranking)?summary.ranking:[];
   const maximum=Math.max(1,...scores.map((row:any)=>safe(row.value)));
   points=scores.map((row:any)=>({
-   label:String(row.label||''),value:safe(row.value),maximum,detail:safe(row.value).toLocaleString(ar?'ar-EG':'en-US')
+   label:String(row.label||''),value:safe(row.value),maximum,detail:safe(row.value).toLocaleString('en-US')
   }));
   label=t('ترتيب الأولويات','PRIORITY RANKING');
   graphKind='priority';
@@ -60,7 +60,7 @@ export function LivePollChart({s,ar}:{s:any;ar:boolean}){
  return <section className={'live-poll-chart live-poll-chart--'+graphKind} aria-label={t('الرسم البياني لنتائج التصويت','Poll results chart')}>
   <div className="live-poll-chart__heading">
    <span><BarChart3 size={19}/>{label}</span>
-   <div className="live-poll-chart__total"><Users size={18}/><b>{count.toLocaleString(ar?'ar-EG':'en-US')}</b><small>{t('مشاركة','responses')}</small></div>
+   <div className="live-poll-chart__total"><Users size={18}/><b>{count.toLocaleString('en-US')}</b><small>{t('مشاركة','responses')}</small></div>
   </div>
   {graphKind==='word'&&chartHasVotes&&<div className="arena-word-cloud" role="list" aria-label={t('سحابة الكلمات المباشرة','Live word cloud')}>{points.map(point=><span key={point.label} role="listitem" style={{fontSize:(1+1.8*point.value/Math.max(1,...points.map(p=>p.value)))+'rem'}}>{point.label}<small> ×{point.value}</small></span>)}</div>}
   {chartHasVotes&&points.length?<div className="live-poll-chart__rows" role="list" aria-label={label}>{points.map((point,i)=>{
@@ -72,7 +72,7 @@ export function LivePollChart({s,ar}:{s:any;ar:boolean}){
      aria-valuemin={0} aria-valuemax={point.maximum} aria-valuenow={point.value}>
      <div className="live-poll-chart__fill" style={{width:ratio+'%'}}/>
     </div>
-    {(graphKind==='choice'||graphKind==='word')&&<small>{point.value.toLocaleString(ar?'ar-EG':'en-US')} {t('صوت','votes')}</small>}
+    {(graphKind==='choice'||graphKind==='word')&&<small>{point.value.toLocaleString('en-US')} {t('صوت','votes')}</small>}
    </div>;
   })}</div>:<div className="live-poll-chart__empty" role="status">{t('لسه ما وصلش أي تصويت لعرضه في الرسم البياني','No votes have arrived yet for the chart')}</div>}
   {graphKind==='priority'&&<p className="live-poll-chart__note">{t('الأعمدة هنا بتعرض نقاط ترتيب الأولويات، مش نسبة أصوات.','Bar lengths represent weighted ranking points, not vote percentages.')}</p>}
@@ -101,7 +101,7 @@ export default function LivePoll({s,ar,host,display,canAnswer,busy,onSubmit}:any
  return <section className={'live-poll-experience '+(actor?'live-poll-experience--voter':'live-poll-experience--stage')}>
   <header className="live-poll-experience__header">
    <span className="live-poll-experience__type"><Radio size={16}/>{t('صوتك يفرق','YOUR VOICE COUNTS')}</span>
-   <span className="live-poll-experience__count"><Users size={17}/><b>{total.toLocaleString(ar?'ar-EG':'en-US')}</b>{t('مشاركة','responses')}</span>
+   <span className="live-poll-experience__count"><Users size={17}/><b>{total.toLocaleString('en-US')}</b>{t('مشاركة','responses')}</span>
   </header>
   {actor?<div className="live-poll-vote">
    {kind==='word'?<div className="live-poll-vote__word"><h3>{t('اكتب الكلمة اللي بتعبّر عن رأيك','Share a word that captures your view')}</h3><input aria-label={t('كلمتك في التصويت','Your poll word')} maxLength={80} value={word} disabled={!allow} onChange={e=>setWord(e.target.value)} placeholder={t('اكتب كلمة أو عبارة قصيرة…','Type a word or short phrase…')}/></div>:
@@ -128,7 +128,7 @@ export default function LivePoll({s,ar,host,display,canAnswer,busy,onSubmit}:any
    <div className="live-poll-experience__signal" aria-hidden="true"><i/><i/><i/><Vote size={45}/></div>
    <h3>{t('التصويت مفتوح الآن','LIVE VOTING IN PROGRESS')}</h3>
    <p>{t('المشاركون بيختاروا آراءهم من موبايلاتهم','Participants are sharing their opinions on their devices')}</p>
-   <div className="live-poll-experience__counter"><b>{total.toLocaleString(ar?'ar-EG':'en-US')}</b><span>{t('صوت وصل حتى الآن','VOTES COLLECTED')}</span></div>
+   <div className="live-poll-experience__counter"><b>{total.toLocaleString('en-US')}</b><span>{t('صوت وصل حتى الآن','VOTES COLLECTED')}</span></div>
   </div>}
   {!!a.liveResults&&<LivePollChart s={s} ar={ar}/>}
   <footer className="live-poll-experience__privacy">{a.anonymous?

@@ -467,8 +467,8 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
   !['Wheel of Fortune','Spin Wheel'].includes(s?.activity?.type)&&
   <div className="arena-live-world" aria-hidden="true"><ArenaWorld3D kind={s?.activity?mainType(s.activity):'lobby'} mode="ambient" light/></div>}
    <div className="live-title"><div><span className="eyebrow">{host?'MISSION CONTROL':display?'THE MAIN STAGE':'YOU ARE IN THE ARENA'}</span><h1>{s.title}</h1></div><div className="live-title-actions">{host&&<><button className="btn secondary compact" onClick={()=>window.open(siteUrl('join',code),'_blank','noopener')}><Users size={16}/>{t('جرّب كمتدرب','Try as trainee')}</button><button className="btn secondary compact" onClick={()=>window.open(siteUrl('display',code),'_blank','noopener')}><Monitor size={16}/>{t('شاشة العرض','Open display')}</button></>}{isJoined&&<div className="trainee-score-area"><span className="player-pill"><span className="avatar">{s.mine.name.charAt(0)}</span>{s.mine.name}</span>
- {!meta&&!['lobby','ready'].includes(s.status)&&<div className="trainee-score-hero" aria-live="polite"><small>{t('رصيد نقاطك','YOUR LIVE SCORE')}</small><strong>{ownScore.toLocaleString(ar?'ar-EG':'en-US')} <Zap size={22}/></strong>
- {scoreBurst&&<div className={'trainee-score-burst '+(scoreBurst.delta>=0?'positive':'negative')} key={scoreBurst.id}>{scoreBurst.delta>0?'+':''}{scoreBurst.delta.toLocaleString(ar?'ar-EG':'en-US')} {t('نقطة','POINTS')}</div>}</div>}</div>}</div></div>
+ {!meta&&!['lobby','ready'].includes(s.status)&&<div className="trainee-score-hero" aria-live="polite"><small>{t('رصيد نقاطك','YOUR LIVE SCORE')}</small><strong>{ownScore.toLocaleString('en-US')} <Zap size={22}/></strong>
+ {scoreBurst&&<div className={'trainee-score-burst '+(scoreBurst.delta>=0?'positive':'negative')} key={scoreBurst.id}><bdi dir="ltr">{scoreBurst.delta>0?'+':''}{scoreBurst.delta.toLocaleString('en-US')}</bdi> {t('نقطة','POINTS')}</div>}</div>}</div>}</div></div>
    {host&&<TrainerDirectorDashboard ar={ar} state={s} seconds={seconds}
     connected={connected} transport={liveConnection} busy={busy}
     onJoinQR={()=>setShowQR(true)}
@@ -496,7 +496,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
  <h2>{t('خلّصنا التحدي… واستعد للجاي!','Nice work. Next challenge incoming!')}</h2>
  <p>{t('النتيجة اتسجلت، والمدرب هيبدأ النشاط الجاي لما يكون الكل جاهز.',
   'Your result has been recorded. The trainer will launch the next activity when ready.')}</p>
- {!meta&&<div className="trainee-intermission__score"><small>{t('رصيدك الحالي','YOUR TOTAL')}</small><strong>{ownScore.toLocaleString(ar?'ar-EG':'en-US')}</strong></div>}
+ {!meta&&<div className="trainee-intermission__score"><small>{t('رصيدك الحالي','YOUR TOTAL')}</small><strong>{ownScore.toLocaleString('en-US')}</strong></div>}
  <div className="trainee-intermission__pulse"><i/><i/><i/>{t('في انتظار التحدي القادم','WAITING FOR YOUR TRAINER')}</div>
  </div>
  :<div className="round-stage" key={s.current}>
@@ -595,7 +595,7 @@ function Leaderboard({s,ar,podium=false}:{s:any;ar:boolean;podium?:boolean}){
    return ()=>window.clearTimeout(expiry);
   }
  },[signature,teamView]);
- const score=(n:number)=>n.toLocaleString(ar?'ar-EG':'en-US');
+ const score=(n:number)=>n.toLocaleString('en-US');
  const changeHint=(value:number)=>value>0?t('صعود','Moved up'):t('تراجع','Moved down');
  return <div className={'leaderboard arena-leaderboard-live '+(podium?'with-podium':'')} data-board-type={teamView?'teams':'players'}>
   {teamRows.length>0&&<div className="segment"><button className={!teamView?'selected':''} onClick={()=>setTeamView(false)}>{t('الأفراد','Players')}</button><button className={teamView?'selected':''} onClick={()=>setTeamView(true)}>{t('الفرق','Teams')}</button></div>}

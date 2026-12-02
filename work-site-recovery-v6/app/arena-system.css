@@ -521,3 +521,7 @@ html body .session-shell.projector .box-stage .box-swap-panel{padding:6px 12px!i
 /* the "tap to enable sound" hint and sound settings never cover the leaderboard bar: small pills in the lower corner above it */
 html body .session-shell.projector button.sound-toggle.sound-toggle{inset-inline:auto!important;left:14px!important;right:auto!important;bottom:60px!important;transform:none!important;min-height:0!important;height:34px!important;padding:0 14px!important;font-size:13px!important}
 html body .session-shell.projector .local-effects-controls{bottom:100px!important;left:10px!important}
+/* Arabic bidi: sentences take their direction from their own first letter, so a leading "?" or "." stays at the end,
+   and numbers/points are isolated so "+200" never flips to "200+" */
+html body .session-shell .arena-quiz-show__prompt,html body .session-shell .question-prompt,html body .session-shell .answer-option>span,html body .session-shell .flash-academy-card__face p,html body .session-shell .box-vault-reveal p{unicode-bidi:plaintext}
+html body .session-shell bdi,html body .session-shell [class*="score"] b,html body .session-shell [class*="points"],html body .session-shell .display-bottom strong{unicode-bidi:isolate}
