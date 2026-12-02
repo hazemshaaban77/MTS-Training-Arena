@@ -1,5 +1,5 @@
 // lib/test-sessions.ts
-var TEST_SESSION_CODES = ["878250", "517650", "466281", "303768", "638062", "555742"];
+var TEST_SESSION_CODES = ["878250", "517650", "466281", "303768", "638062", "555742", "684043", "691978", "403963", "684285", "448604", "497722", "937420", "347578", "678060", "153591", "320548", "185368"];
 
 // lib/learning-rules.ts
 var learningTypes = ["Quiz", "True/False", "Dropdown", "Fill Blank", "Match It", "Order It", "Image Hotspot"];
