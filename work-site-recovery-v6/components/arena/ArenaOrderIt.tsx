@@ -44,6 +44,8 @@ export default function ArenaOrderIt({a,s,ar,actor,canAnswer,busy,onSubmit}:{
  const ready=actor&&canAnswer&&!busy&&!closed&&!already;
  const revealed=closed&&!!s.keyRevealed&&Array.isArray(a.order)&&a.order.length===items.length;
  const shown=revealed?a.order:already&&Array.isArray(mine.answer)?mine.answer:order;
+ const mineOrder:number[]|null=Array.isArray(mine?.answer)?mine.answer:null;
+ const rightCount=revealed&&mineOrder?mineOrder.filter((v:number,i:number)=>a.order[i]===v).length:null;
  function swap(from:number,to:number){
   if(!ready||to<0||to>=order.length||from===to)return;
   setOrder(prev=>{
@@ -107,6 +109,9 @@ export default function ArenaOrderIt({a,s,ar,actor,canAnswer,busy,onSubmit}:{
   </div>}
   {actor&&!closed&&!already&&<button className="arena-sequence__submit" type="button" disabled={!ready||!valid}
    onClick={()=>onSubmit(order)}><Send size={19}/>{t('ثبّت ترتيب الخطوات','LOCK IN MY SEQUENCE')}</button>}
+  {rightCount!==null&&<div className="arena-sequence__result" role="status">
+   <CheckCircle2 size={20}/><strong>{t('خطواتك في مكانها الصح: ','Steps in the right place: ')}{rightCount} / {items.length}</strong>
+  </div>}
   {closed&&<div className="arena-sequence__final" role="status">
    <Check size={20}/>{revealed?t('ده الترتيب الصحيح اللي اتكشف بعد انتهاء الجولة.',
     'This is the officially revealed correct order.'):
