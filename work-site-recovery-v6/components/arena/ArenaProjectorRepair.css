@@ -166,3 +166,6 @@ html body .session-shell.projector>.session-brand-header .session-header-actions
   max-width:calc(100% - 67px)!important;gap:4px!important
  }
 }
+
+/* F1: stop focus/scrollIntoView from scrolling the clipped stage sideways */
+html body .championship-stage{overflow:clip!important}
