@@ -269,7 +269,7 @@ export async function service(db:D1Database,req:Request,owner:string|null,ctx:Tr
    return {round:r.round,type:a.mainType||a.type||'',prompt:String(a.prompt||''),options:keyOpen&&Array.isArray(a.options)?a.options:undefined,correctIndex:keyOpen&&Number.isInteger(a.correct)?a.correct:undefined,explanation:keyOpen&&typeof a.explanation==='string'?a.explanation:undefined,answer:ans,correct:r.correct===null||r.correct===undefined?null:Number(r.correct),points:Number(r.points)||0};});
   // Points from game events (wheel, box, game show, escape, scenario, flashcard judging, bets, team games) are part of the total
   // but have no answers row. List them so the report adds up to the score. Additive field: older clients ignore it.
-  const evRows:any[]=(await db.prepare('SELECT round,kind,points FROM events WHERE session=? AND player=? AND points<>0 ORDER BY created_at').bind(code,player.id).all()).results;
+  const evRows:any[]=(await db.prepare('SELECT round,kind,points FROM events WHERE session=? AND player=? AND (points<>0 OR kind=\'box\') ORDER BY created_at').bind(code,player.id).all()).results;
   const bonuses=evRows.map((e:any)=>{const a=deck[e.round]||{};return {round:Number(e.round),kind:String(e.kind||''),type:a.mainType||a.type||'',prompt:String(a.prompt||''),points:Number(e.points)||0};});
   const total=rounds.reduce((n:number,r:any)=>n+r.points,0)+(Number(evPts[0]?.total)||0);
   return {code:s.code,title:s.title,language:s.language,status:s.status,player:{name:player.name,team:player.team||null},points:total,rounds,bonuses};
