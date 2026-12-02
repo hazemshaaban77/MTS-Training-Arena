@@ -23,7 +23,9 @@ export default function ReportActivityInsights({report,ar}:{report:any;ar:boolea
     <div className="report-insights__title"><span className="report-insights__round">{String(item.round+1).padStart(2,'0')}</span>
      <div><small>{item.type}</small><h4>{item.prompt}</h4><p>{labelFor(item,ar)}</p></div></div>
     <div className="report-insights__metrics">
-     <span><Users size={17}/><b>{item.responseCount}</b>{t('رد مؤكد','confirmed responses')}</span>
+     {item.kind==='game'&&item.responseCount===0?<span><Users size={17}/><b>{item.eventPlayers}</b>{t('متدرب شارك في اللعبة','players took part')}</span>
+      :<span><Users size={17}/><b>{item.responseCount}</b>{t('رد مؤكد','confirmed responses')}</span>}
+     {item.kind==='game'&&item.events>0&&item.type==='Escape Room'&&<span><CheckCircle2 size={17}/><b>{item.events}</b>{t('لغز اتحل','puzzles solved')}</span>}
      {item.anonymousCount>0&&<span><ShieldCheck size={17}/><b>{item.anonymousCount}</b>{t('رد مجهول منفصل','anonymous submissions')}</span>}
      {item.gradedCount>0&&<span><CheckCircle2 size={17}/><b>{item.correctCount}/{item.gradedCount}</b>
        {t('إجابة صحيحة من المقيمة','correct of graded')}</span>}

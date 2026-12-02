@@ -15,6 +15,7 @@ export type ReportInsight={
  accuracy:number|null;
  events:number;
  eventPoints:number;
+ eventPlayers:number;
  kind:'poll'|'review'|'game'|'graded'|'participation';
  pollMode?:'choice'|'rating'|'priority'|'word';
  pollBars?:{label:string;count:number;percent:number}[];
@@ -54,6 +55,7 @@ export function analyzeReportActivities(report:any):ReportInsight[]{
    incorrectCount:judged.length-correctCount,
    accuracy:judged.length?Math.round(100*correctCount/judged.length):null,
    events:logs.length,eventPoints:logs.reduce((n:number,e:any)=>n+finite(e.points),0),
+   eventPlayers:new Set(logs.map((e:any)=>e.player).filter(Boolean)).size,
    kind
   };
   if(type!=='Live Poll')return result;
