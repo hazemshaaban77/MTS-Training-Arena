@@ -15,7 +15,7 @@ import StageSplash from './StageSplash';
 import ArenaWorld3D from './ArenaWorld3D';
 import ArenaMoment from './ArenaMoment';
 import ArenaAnswerReveal from './ArenaAnswerReveal';
-import {introHighlight,sceneFromHighlight,canPreviewNext,eligibleMoment,type ArenaMomentKind} from '../../lib/arena-cinematics';
+import {introKey,introHighlight,sceneFromHighlight,canPreviewNext,eligibleMoment,type ArenaMomentKind} from '../../lib/arena-cinematics';
 import {ArenaSoundEngine,defaultArenaAudio,readArenaAudio,saveArenaAudio,readSoundWanted,saveSoundWanted,type ArenaAudioPreferences} from '../../lib/arena-sound';
 import ArenaPowerTimer from './ArenaPowerTimer';
 import ArenaVictory from './ArenaVictory';
@@ -227,7 +227,8 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
   // The server countdown begins with the round. Never cover an already-timed
   // answer window with a forced visual intro; stage artwork remains in the UI.
   if(s.deadline){setSplash(null);return;}
-  const key=s.code+':'+s.current;
+  // One intro per ACTIVITY: the server flattens a multi-question activity into rounds that share a group.
+  const key=introKey(s.code,s.queue,s.current);
   if(lastIntro.current===key)return;
   lastIntro.current=key;
   setSplash(key);
@@ -485,7 +486,7 @@ export default function Session({ar,view,code,navigate,toggleLanguage}:Props){
     nextActivity={s.queue?.[0]?activityLabel(s.queue[0],ar):undefined}
     onRefresh={()=>refresh()}/>}
    <div className="session-progress">{(()=>{const j=journeyInfo(s.queue,s.current);return <><span>{s.status==='completed'?t('اكتملت الرحلة','JOURNEY COMPLETE'):s.status==='lobby'?t('قبل الانطلاق','BEFORE TAKEOFF'):`${t('النشاط','ACTIVITY')} ${j.index} / ${j.total}`+(j.steps>1?` · ${t('سؤال','Q')} ${j.step}/${j.steps}`:'')}</span><div>{j.groups.map((g:any,gi:number)=>{const cg=j.index-1;return <i key={gi} className={gi<cg||s.status==='completed'?'done':gi===cg?'current':''}/>;})}</div></>;})()}<span><Users size={14}/>{s.players.length}/80</span></div>
-   {host&&<div className="director-bar">{canPreviewNext(s.status,s.current,s.queue?.length||0)&&
+   {host&&<div className="director-bar">{canPreviewNext(s.status,s.current,s.queue?.length||0,s.queue)&&
     <button type="button" className="btn primary compact arena-pre-intro" disabled={busy}
      onClick={()=>command('highlight',undefined,{index:introHighlight(s.current+1,Date.now())})}>
      <Play size={17}/>{t('اعرض انترو التحدي التالي','Play next game intro')}</button>}

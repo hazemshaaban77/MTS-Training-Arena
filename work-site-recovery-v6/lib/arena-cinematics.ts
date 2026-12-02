@@ -17,8 +17,12 @@ export function sceneFromHighlight(highlight:unknown,status:string,current:numbe
  if(!Number.isInteger(index)||index<0||index>=total||index!==current+1)return null;
  return {index,key:'scene:'+index+':'+highlight+':'+status};
 }
-export function canPreviewNext(status:string,current:number,total:number):boolean{
- return ['lobby','results'].includes(status)&&current+1<total;
+export function canPreviewNext(status:string,current:number,total:number,queue?:any[]):boolean{
+ if(!(['lobby','results'].includes(status)&&current+1<total))return false;
+ // Next question of the SAME activity has no intro; only a different activity does.
+ const cur=queue?.[current],next=queue?.[current+1];
+ if(status==='results'&&cur&&next&&Number.isInteger(cur.group)&&cur.group===next.group)return false;
+ return true;
 }
 export type ArenaCue='intro'|'stage'|'lock'|'reveal'|'correct'|'incorrect'|'tick'|'overtime'|'lead'|'victory'|'wheel'|'mystery'|'level'|'countdown'|'drumroll'|'burst'|'fanfare'|'spin';
 export type ArenaMomentKind='champion'|'lead'|'streak'|'reveal';
@@ -40,4 +44,10 @@ export function eligibleMoment(prev:any,next:any,view:'host'|'display'|'play'):A
   if(previous&&current&&previous!==current)return 'lead';
  }
  return null;
+}
+
+/** One intro per ACTIVITY. The server flattens a multi-question activity into rounds sharing a group id. */
+export function introKey(code:string,queue:any[]|undefined,current:number):string{
+ const x=queue?.[current];
+ return code+':'+(Number.isInteger(x?.group)?'g'+x.group:'i'+current);
 }
