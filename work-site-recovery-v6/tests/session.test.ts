@@ -416,3 +416,14 @@ test('championship: 50/50 and audience help apply to ONE question only, next que
  assert.equal(next.level,1);assert.deepEqual(next.eliminatedChoices,[]);assert.deepEqual(next.lifelines,['fifty']);
  assert.throws(()=>lifelineCommand(a,r.show,'lifeline',{kind:'fifty'},1300,r.deadline),/SHOW_LIFELINE/);
 });
+
+test('ready-made question packs: 10 valid Arabic questions per type',async()=>{
+ const {packQuestions,packTypes}=await import('../lib/question-packs');
+ const {validateActivity}=await import('../lib/domain.mjs');
+ for(const type of packTypes){
+  const list=packQuestions.filter(q=>q.type===type);
+  assert.equal(list.length,10,type);
+  for(const q of list)assert.doesNotThrow(()=>validateActivity(structuredClone(q.payload) as any),q.id);
+ }
+ assert.equal(new Set(packQuestions.map(q=>q.id)).size,50);
+});

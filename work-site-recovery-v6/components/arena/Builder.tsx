@@ -1,5 +1,6 @@
 'use client';
 import AnswerRevealSettings from './AnswerRevealSettings';
+import {packQuestions} from '../../lib/question-packs';
 import {useState,useEffect,useRef} from 'react';
 import {X,Plus,Zap,ArrowUp,ArrowDown,Trash2,Pencil,Check,Clock,Layers,Save,Copy,GripVertical,Play,Eye,Home,ChevronLeft} from 'lucide-react';
 import {types,arTypes,colors,sample,activityLabel,type Activity} from '../../lib/catalog';
@@ -303,7 +304,7 @@ function ScenarioEditor({ar,d,putMany}:{ar:boolean;d:Activity;putMany:(o:any)=>v
 }
 export function ActivityEditor({ar,activity,onCancel,onSave,onSimulate,puzzle}:{ar:boolean;activity:Activity;onCancel:()=>void;onSave:(a:Activity)=>void;onSimulate?:(a:Activity)=>void;puzzle?:boolean}){
  const t=(a:string,e:string)=>ar?a:e,[d,setD]=useState<Activity>(structuredClone(activity)),[mediaBusy,setMediaBusy]=useState(false),[error,setError]=useState(''),[nested,setNested]=useState<{a:Activity;save:(a:Activity)=>void}|null>(null),[bank,setBank]=useState<any[]>([]),[step,setStep]=useState(1),guided=!puzzle,gridType=['Wheel of Fortune','Spin Wheel','Open the Box'].includes(activity.type);
- useEffect(()=>{api('drafts?kind=question').then(r=>setBank(r.items)).catch(()=>{});},[]);
+ useEffect(()=>{const keys=(l:any[])=>new Set(l.map((x:any)=>x.payload?.questionBankId));api('drafts?kind=question').then(r=>{const k=keys(r.items);setBank([...r.items,...packQuestions.filter(x=>!k.has(x.payload.questionBankId))]);}).catch(()=>setBank(packQuestions));},[]);
  const put=(key:string,value:any)=>setD({...d,[key]:value}),putMany=(o:any)=>setD(cur=>({...cur,...o}));
  function lines(key:string,label:string){return <label>{label}<textarea rows={4} value={(d[key]||[]).join('\n')} onChange={e=>put(key,e.target.value.split('\n'))}/><small className="muted">{t('عنصر في كل سطر','One item per line')}</small></label>;}
  const questionTypes=['Quiz','True/False','Dropdown','Match It','Order It','Fill Blank','Image Hotspot'];

@@ -1,5 +1,6 @@
 'use client';
 import AnswerRevealSettings from './AnswerRevealSettings';
+import {packQuestions} from '../../lib/question-packs';
 import {useEffect,useRef,useState} from 'react';
 import {importVerseQuestions} from '../../lib/importverse-question-bank';
 import {ArrowDown,ArrowUp,Check,Copy,Plus,ShieldCheck,Trash2,X} from 'lucide-react';
@@ -39,7 +40,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
  const [title,setTitle]=useState(activity.prompt);
  const [error,setError]=useState(''),[listOpen,setListOpen]=useState(false);
  const [ladderAvailable,setLadderAvailable]=useState(false);
- const embeddedBank=importVerseQuestions.map(q=>({id:q.id,title:`ImportVerse · EP${q.episode} · ${q.prompt}`,payload:q.activity,visibility:'shared',source:q.explanation}));
+ const embeddedBank=[...packQuestions.map(q=>({id:q.id,title:q.title,payload:q.payload,visibility:'shared',source:''})),...importVerseQuestions.map(q=>({id:q.id,title:`ImportVerse · EP${q.episode} · ${q.prompt}`,payload:q.activity,visibility:'shared',source:q.explanation}))];
  const [bank,setBank]=useState<any[]>(embeddedBank),formRef=useRef<HTMLDivElement|null>(null);
  useEffect(()=>{api('drafts?kind=question').then((r:any)=>{const saved=Array.isArray(r?.items)?r.items:[];const savedKeys=new Set(saved.map((x:any)=>x.payload?.questionBankId));setBank([...saved,...embeddedBank.filter(x=>!savedKeys.has(x.payload.questionBankId))]);}).catch(()=>{setBank(embeddedBank)});},[]);
  useEffect(()=>{formRef.current?.scrollTo({top:0});},[active]);
@@ -233,7 +234,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    {bank.length>0&&<div className="qs1__bank-pick">
     <button type="button" className="qs1__link" onClick={()=>setBankOpen(v=>!v)}>{bankOpen?t('إخفاء بنك الأسئلة','Hide question bank'):t('📚 اختار سؤال من بنك الأسئلة','📚 Pick a question from the bank')}</button>
     {bankOpen&&<div className="qs1__bank-panel"><input type="search" value={bankQ} onChange={e=>setBankQ(e.target.value)} placeholder={t('ابحث في بنك الأسئلة…','Search the question bank…')} aria-label={t('بحث في بنك الأسئلة','Search question bank')}/>
-     <ul>{bank.filter(x=>!bankQ.trim()||String(x.title||x.payload?.prompt||'').toLowerCase().includes(bankQ.trim().toLowerCase())).slice(0,60).map(x=><li key={x.id}><button type="button" onClick={()=>{importFromBank(x.id,true);setBankOpen(false);}}>{x.payload?.prompt||x.title}</button></li>)}</ul></div>}
+     <ul>{bank.filter(x=>!bankQ.trim()||String(x.title||x.payload?.prompt||'').toLowerCase().includes(bankQ.trim().toLowerCase())).slice(0,200).map(x=><li key={x.id}><button type="button" onClick={()=>{importFromBank(x.id,true);setBankOpen(false);}}>{x.payload?.prompt||x.title}</button></li>)}</ul></div>}
    </div>}
    <label>{t('نص السؤال','Question')}
     <textarea rows={3} maxLength={2000} placeholder={t('اكتب السؤال اللي هيظهر للمتدرب…','What the learner will see…')}

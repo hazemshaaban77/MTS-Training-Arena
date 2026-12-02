@@ -602,3 +602,18 @@ html body .arena-escape-scene__glow{position:absolute;inset:0;background:radial-
 @keyframes escGlow{to{opacity:1}}
 html[dir=rtl] body .arena-escape-scene__leaf--a{--dir:1}html[dir=rtl] body .arena-escape-scene__leaf--b{--dir:-1}
 @media (prefers-reduced-motion:reduce){html body .arena-escape-scene,html body .arena-escape-scene__number,html body .arena-escape-scene__leaf,html body .arena-escape-scene__glow{animation-duration:.01s;animation-delay:0s}html body .arena-escape-scene{opacity:1}}
+
+/* Ready-made question packs */
+.pack-section{background:#fff;border:1px solid #dfe5f0;border-radius:20px;padding:18px;margin-bottom:18px;display:grid;gap:12px}
+.pack-section h3{margin:0}
+.pack-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pack-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #e6ebf4;border-radius:14px}
+.pack-list li span{flex:1;min-width:0;line-height:1.6}
+@media(max-width:640px){.pack-list li{flex-direction:column;align-items:stretch}}
+.pack-section,.pack-section h3,.pack-list li span{color:#0b1b3d}
+.pack-section .muted{color:#5b6b8c}
+.pack-section .section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pack-section .type-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pack-section .type-pills button{border:1px solid #cdd6e8;background:#fff;color:#0b1b3d;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.pack-section .type-pills button.on{background:#0b1b3d;color:#f3c64a;border-color:#0b1b3d}
+.pack-list .btn.compact{white-space:nowrap}
