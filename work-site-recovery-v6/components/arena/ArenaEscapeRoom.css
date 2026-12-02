@@ -1,0 +1,3 @@
+/* Escape Room: the puzzle text is rendered by the shared Question component, whose prompt the
+   trainee layout hides (quiz screens show it elsewhere). Escape has no other copy, so show it. */
+html body .session-shell .arena-escape-vault__puzzle .question-interaction .nested-prompt{display:block!important;margin:0 0 16px;text-align:center}

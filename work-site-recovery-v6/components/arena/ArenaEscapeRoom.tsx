@@ -1,4 +1,5 @@
 'use client';
+import './ArenaEscapeRoom.css';
 import {useEffect,useRef,useState} from 'react';
 import type {ComponentType} from 'react';
 import {ArrowRight,CheckCircle2,Clock3,DoorOpen,Flag,KeyRound,Lightbulb,LockKeyhole,Map,ShieldCheck,Sparkles,Users,Zap} from 'lucide-react';

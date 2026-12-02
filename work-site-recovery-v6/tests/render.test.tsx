@@ -7,7 +7,7 @@ import {gameIntroBeats} from '../lib/arena-intro-beats';
 import {safeYouTubeEmbed,classifyMediaLink} from '../lib/media-url';
 import {introIdentity,introIdentities} from '../lib/arena-game-identity';
 import {projectorFitScale} from '../lib/projector-fit';
-import {introHighlight,sceneFromHighlight,canPreviewNext,eligibleMoment,stageAtmosphere} from '../lib/arena-cinematics';
+import {introKey,introHighlight,sceneFromHighlight,canPreviewNext,eligibleMoment,stageAtmosphere} from '../lib/arena-cinematics';
 import {ArenaSoundEngine,defaultArenaAudio} from '../lib/arena-sound';
 import ArenaMoment from '../components/arena/ArenaMoment';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import GamePlay from '../components/arena/GamePlay';import LivePoll,{LivePollChart} from '../components/arena/LivePoll';import ActivityArt from '../components/arena/ActivityArt';import StageSplash from '../components/arena/StageSplash';import StageMedia from '../components/arena/StageMedia';import ArenaPowerTimer from '../components/arena/ArenaPowerTimer';
@@ -1976,4 +1976,16 @@ test('licensed nine-part Sci-Fi Crate geometries decode to valid real triangles,
   }
   assert.ok(bounds.max.y>0.65&&bounds.min.y<0,'Actual model retains body, top and handle');
  }finally{for(const x of parts)x.geometry.dispose();}
+});
+
+
+test('intro plays once per activity: questions of one group share a key, a new activity changes it',()=>{
+ const q=[{group:0},{group:0},{group:0},{group:1},{group:1},{}];
+ assert.equal(introKey('A',q,0),introKey('A',q,1));
+ assert.equal(introKey('A',q,1),introKey('A',q,2));
+ assert.notEqual(introKey('A',q,2),introKey('A',q,3));
+ assert.equal(introKey('A',q,3),introKey('A',q,4));
+ assert.notEqual(introKey('A',q,4),introKey('A',q,5));
+ assert.equal(canPreviewNext('results',0,6,q),false);
+ assert.equal(canPreviewNext('results',2,6,q),true);
 });
