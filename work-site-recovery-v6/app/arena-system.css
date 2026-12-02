@@ -525,3 +525,12 @@ html body .session-shell.projector .local-effects-controls{bottom:100px!importan
    and numbers/points are isolated so "+200" never flips to "200+" */
 html body .session-shell .arena-quiz-show__prompt,html body .session-shell .question-prompt,html body .session-shell .answer-option>span,html body .session-shell .flash-academy-card__face p,html body .session-shell .box-vault-reveal p{unicode-bidi:plaintext}
 html body .session-shell bdi,html body .session-shell [class*="score"] b,html body .session-shell [class*="points"],html body .session-shell .display-bottom strong{unicode-bidi:isolate}
+/* Meta Plan reflection: normal contrast, not a dim line */
+html body .session-shell .arena-metaplan__reflection{background:linear-gradient(90deg,#0f4a8f,#0a2a6b)!important;border:1.5px solid var(--as-line-gold)!important;border-radius:var(--as-r-md)!important;color:#fff!important;padding:10px 14px!important;opacity:1!important}
+html body .session-shell .arena-metaplan__reflection b{display:block;color:#fff!important;font-size:16px}
+html body .session-shell .arena-metaplan__reflection span{display:block;color:#d7e6ff!important;font-size:13px;opacity:1}
+/* once classified, the phone shows the result and the boards only: no page scroll */
+html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection) .arena-metaplan__header,
+html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection) .arena-metaplan__progress{display:none!important}
+html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection) .meta-drag-instructions,
+html body .session-shell.trainee .arena-metaplan:has(.arena-metaplan__reflection) .meta-drag-bank{display:none!important}

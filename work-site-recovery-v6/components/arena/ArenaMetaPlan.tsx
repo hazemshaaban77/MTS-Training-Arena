@@ -62,6 +62,11 @@ export default function ArenaMetaPlan({
    {already&&!closed&&<div className="arena-metaplan__receipt" role="status">
     <CheckCircle2 size={20}/>{t('السيرفر سجّل تصنيفك. استنى كشف النتائج مع المدرب.',
       'Your classification was recorded. Wait for the trainer to reveal the board.')}</div>}
+   {actor&&closed&&already&&<div className="arena-metaplan__receipt arena-metaplan__reflection" role="status">
+    <CheckCircle2 size={22}/><div><b>{correct?t(`${selected.filter((x,i)=>x===correct[i]).length} من ${items.length} بطاقة في الفئة الصحيحة`,
+      `${selected.filter((x,i)=>x===correct[i]).length} of ${items.length} notes in the right category`):
+      t('تصنيفك اتسجّل. المدرب هيكشف التصنيف الصحيح.','Your classification is recorded. The trainer will reveal the key.')}</b>
+     <span>{t('تفكير ومراجعة بدون نقاط. الهدف إنك تقارن تفكيرك بالمفتاح.','A reflection round, not scored. Compare your thinking with the key.')}</span></div></div>}
    {actor&&!closed&&!already&&<button type="button" className="arena-metaplan__submit"
     disabled={!ready||!allAssigned} onClick={()=>onSubmit(mapping)}>
     <Send size={19}/>{t('ثبّت تصنيف كل البطاقات','SUBMIT ALL CATEGORIES')}</button>}
