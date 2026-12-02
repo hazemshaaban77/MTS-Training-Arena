@@ -518,3 +518,6 @@ html body .session-shell.projector.scene-open-the-box .main-stage .round-stage>.
 html body .session-shell.projector .round-stage>.box-stage{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:clamp(4px,1vh,10px)!important;padding:0!important}
 html body .session-shell.projector .box-stage>*{flex:0 0 auto}
 html body .session-shell.projector .box-stage .box-swap-panel{padding:6px 12px!important;margin:0!important;display:flex!important;align-items:center!important;gap:10px!important;min-height:0!important}
+/* the "tap to enable sound" hint and sound settings never cover the leaderboard bar: small pills in the lower corner above it */
+html body .session-shell.projector button.sound-toggle.sound-toggle{inset-inline:auto!important;left:14px!important;right:auto!important;bottom:60px!important;transform:none!important;min-height:0!important;height:34px!important;padding:0 14px!important;font-size:13px!important}
+html body .session-shell.projector .local-effects-controls{bottom:100px!important;left:10px!important}
