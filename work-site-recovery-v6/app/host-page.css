@@ -1,0 +1,46 @@
+/* Host page (trainer "open session"): same flat look as My library / Reports / Studio.
+   No artwork behind the page; cards use the library card colours. Host view only. */
+html body .session-shell.host{background:#071121!important}
+html body .session-shell.host .arena-live-world{display:none!important}
+html body .session-shell.host .live-workspace{background:none!important}
+html body .session-shell.host .live-title h1{color:#e8f4ff!important;text-shadow:none!important;font-size:clamp(21px,2.6vw,30px)}
+html body .session-shell.host .live-title .eyebrow{color:#67c59c!important;letter-spacing:.14em}
+html body .session-shell.host .trainer-director-dashboard,
+html body .session-shell.host .trainer-readiness,
+html body .session-shell.host .live-rail .rail-card,
+html body .session-shell.host .lobby-stage.lobby-stage{
+ background:linear-gradient(160deg,#112945,#0d1c33)!important;border:1px solid #294663!important;border-radius:15px!important;
+ box-shadow:none!important;color:#e8f4ff!important}
+html body .session-shell.host .trainer-director-dashboard,html body .session-shell.host .trainer-readiness{padding:clamp(14px,2vw,22px)}
+html body .session-shell.host .trainer-director-dashboard__metrics>div,
+html body .session-shell.host .trainer-readiness__signals>div,
+html body .session-shell.host .trainer-readiness__checklist,
+html body .session-shell.host .trainer-readiness__check{background:#0a1830!important;border:1px solid #294663!important;border-radius:12px!important;box-shadow:none!important}
+html body .session-shell.host .trainer-readiness__checklist{padding:14px}
+html body .session-shell.host .trainer-readiness__check{background:#0d1c33!important}
+html body .session-shell.host .trainer-readiness__check.is-on{border-color:#67c59c!important}
+html body .session-shell.host .trainer-director-dashboard__metrics .has-pending{border-color:#c6b481!important;background:#2a2417!important}
+html body .session-shell.host .trainer-director-dashboard__metrics strong{color:#e8f4ff}
+html body .session-shell.host .trainer-director-dashboard__metrics svg,
+html body .session-shell.host .trainer-director-dashboard__label>svg,
+html body .session-shell.host .trainer-readiness__heading svg{color:#67c59c}
+html body .session-shell.host .trainer-director-dashboard__label span,
+html body .session-shell.host .trainer-director-dashboard__metrics span,
+html body .session-shell.host .trainer-director-dashboard__disclaimer,
+html body .session-shell.host .trainer-readiness__signals small,
+html body .session-shell.host .trainer-readiness__check small,
+html body .session-shell.host .trainer-readiness__note{color:#aec4d9!important}
+html body .session-shell.host .trainer-director-dashboard__label strong,
+html body .session-shell.host .trainer-readiness__heading b,
+html body .session-shell.host .trainer-readiness__signals strong,
+html body .session-shell.host .trainer-readiness__check strong{color:#e8f4ff!important;letter-spacing:0}
+html body .session-shell.host .trainer-director-dashboard__transport{background:#67c59c1f;border-color:#67c59c66;color:#b9ecd2}
+html body .session-shell.host .trainer-director-dashboard__transport.is-offline{background:#c6b4812e;border-color:#c6b481;color:#f1e3b8}
+html body .session-shell.host .trainer-readiness__meter{background:#0a1830!important;border:1px solid #294663}
+html body .session-shell.host .trainer-readiness__meter>i{background:linear-gradient(90deg,#67c59c,#d9a64a)!important}
+html body .session-shell.host .session-progress>div{background:none!important}
+html body .session-shell.host .lobby-stage.lobby-stage h2{color:#e8f4ff!important}
+html body .session-shell.host .lobby-stage.lobby-stage p{color:#aec4d9!important}
+html body .session-shell.host .lobby-stage.lobby-stage .pill{background:#0a1830!important;border:1px solid #294663!important;color:#aec4d9!important}
+html body .session-shell.host .lobby-stage .lobby-beacon{color:#67c59c}
+html body .session-shell.host .director-bar{background:none!important;border:0!important;box-shadow:none!important}
