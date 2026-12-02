@@ -130,7 +130,7 @@ export default function LivePoll({s,ar,host,display,canAnswer,busy,onSubmit}:any
    <p>{t('المشاركون بيختاروا آراءهم من موبايلاتهم','Participants are sharing their opinions on their devices')}</p>
    <div className="live-poll-experience__counter"><b>{total.toLocaleString('en-US')}</b><span>{t('صوت وصل حتى الآن','VOTES COLLECTED')}</span></div>
   </div>}
-  {!!a.liveResults&&<LivePollChart s={s} ar={ar}/>}
+  {(!!a.liveResults||host)&&<LivePollChart s={s} ar={ar}/>}
   <footer className="live-poll-experience__privacy">{a.anonymous?
    t('تصويت مجهول الهوية · بدون نقاط','Anonymous voting · No points'):
    t('تصويت مفتوح للرأي · بدون إجابات صح أو غلط','Opinion poll · No right or wrong answers')}</footer>

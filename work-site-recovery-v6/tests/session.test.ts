@@ -284,6 +284,19 @@ test('championship: expired round ends only the attempt and never double-pays',a
  db.sql.close();
 });
 
+test('live poll: trainer and projector see live counts even when phones do not',async()=>{
+ const db=database();
+ const a:any={...sample('Live Poll','en'),pollKind:'choice',liveResults:false,timer:0};
+ const code=await room(db,[a]),p:any=await enroll(db,{code,name:'Voter'});
+ await control(db,code,'start');
+ await call(db,'answer',{code,round:0,answer:1},p.token);
+ const host:any=await state(db,code,undefined,true),phone:any=await state(db,code,p.token);
+ assert.ok(Array.isArray(host.tally),'host receives live tally');
+ assert.equal(host.tally[1],1);
+ assert.equal(phone.tally,null,'phones stay hidden while voting');
+ db.sql.close();
+});
+
 test('E2 learning points are authoritative, private until reveal, single-use and atomic',async()=>{
  const db=database(),a:any={...sample('Quiz','en'),speed:false,powerUps:true,confidencePoints:true,wrongPenalty:200};
  const code=await room(db,[a,a,a]),p:any=await enroll(db,{code,name:'Learning'});
