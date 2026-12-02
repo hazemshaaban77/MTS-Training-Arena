@@ -295,6 +295,8 @@ test('live poll: trainer and projector see live counts even when phones do not',
  assert.ok(Array.isArray(host.tally),'host receives live tally');
  assert.equal(host.tally[1],1);
  assert.equal(phone.tally,null,'phones stay hidden while voting');
+ const projector:any=await state(db,code);
+ assert.equal(projector.tally[1],1,'the public projector view has no player token and gets the counts');
  db.sql.close();
 });
 
