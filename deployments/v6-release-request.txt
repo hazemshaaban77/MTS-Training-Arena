@@ -243,3 +243,4 @@ Release request 2026-11-30e: one-question-at-a-time editor flow (approved by Haz
 2026-12-01T13:50Z release: restore waiting-slogan source block (design guard), hidden by CSS
 2026-12-02T01:31Z release: intro splash (medallion C, bidi isolation, desktop logo centring, copy-column fit), projector sound, Big Challenge 1366/1280 fit, reports game-event bonuses, leaderboard, late-poll message, blank draft (approved by Hazem 'انشر' 01:28 Cairo), rollback tag rollback-before-batch-20261202
 2026-12-02T08:20Z release: question bank packs, escape room animations, poll counts, scenario/flashcards insight, game show grace, wheel sector content, reports fixes (approved by Hazem 'انشر كل حاجة' 10:17 Cairo), rollback tag rollback-before-release-20261202b
+2026-12-02T08:50Z release: Delete button on My library drafts (own drafts, confirm, soft delete) (approved by Hazem by voice 10:45 Cairo via Main), rollback tag rollback-before-release-20261202c
