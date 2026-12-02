@@ -7,6 +7,7 @@
 import {useEffect,useRef} from 'react';
 import {siteAsset} from '../../lib/site-path';
 import {TAU,sectorAngle,forwardSweep,easedStop,wheelClock} from '../../lib/arena-wheel3d-math';
+import {sectorFace} from '../../lib/wheel-sectors';
 import './ArenaWheel3D.css';
 type Sector={label?:string;kind?:string};
 type Spin={id?:string;startsAt?:number;stopsAt?:number;index?:number;revealed?:boolean};
@@ -114,34 +115,34 @@ export default function ArenaWheel3D({sectors,spin,serverNow,canSpin,onSpin,ar,c
       wheel.add(edge);disposables.push(edge.geometry);
       const mid=Math.PI/2-i*step;
       // Canvas supports connected Arabic glyphs; labels come from the authored game.
-      const labelText=String(sectors[i].label||'').trim().slice(0,50);
+      const labelText=sectorFace(sectors[i] as any,ar);
       const canPrintFull=sectors.length<=10;
       const face=document.createElement('canvas');face.width=512;face.height=256;
       const ctx=face.getContext('2d');
       if(ctx){
         ctx.clearRect(0,0,512,256);
-        ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+        ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=ar?'rtl':'ltr';
         ctx.shadowColor=isCream(i)?'#ffffff88':'#2a0509';ctx.shadowBlur=isCream(i)?4:10;
         ctx.fillStyle=isCream(i)?'#2a0408':'#ffffff';ctx.lineJoin='round';ctx.lineWidth=isCream(i)?5:9;ctx.strokeStyle=isCream(i)?'#fff8e8':'#4a0710';ctx.font='bold 56px Cairo,sans-serif';
         const symbol=kindIcons[sectors[i].kind||'']||'✦';
         ctx.font='bold 91px Cairo,sans-serif';ctx.strokeText(symbol,256,60);ctx.fillText(symbol,256,60);
-        if(canPrintFull&&labelText){
-          ctx.font='800 62px Cairo,sans-serif';
-          const words=labelText.split(/\s+/),rows:string[]=[];let line='';
-          for(const word of words){
-            const candidate=line?line+' '+word:word;
-            if(ctx.measureText(candidate).width>420&&line){rows.push(line);line=word;}else line=candidate;
-          }
-          if(line)rows.push(line);
-          if(rows.length>2)rows[1]=rows.slice(1).join(' ').slice(0,18)+'…';
-          rows.slice(0,2).forEach((row,index)=>{
-            let size=62;while(size>30&&ctx.measureText(row).width>455){size-=2;ctx.font='bold '+size+'px Cairo,sans-serif';}
-            ctx.strokeText(row,256,145+index*65);ctx.fillText(row,256,145+index*65);
-            ctx.font='800 62px Cairo,sans-serif';
-          });
-        }else{
-          ctx.font='800 95px Cairo,sans-serif';ctx.strokeText(String(i+1).padStart(2,'0'),256,171);ctx.fillText(String(i+1).padStart(2,'0'),256,171);
+        // Every sector prints its question or task. A bare sector number is not
+        // something the room can play, so the face falls back to the sector's
+        // question, its task text or its kind default (lib/wheel-sectors).
+        const maxRows=canPrintFull?2:1,base=canPrintFull?62:44,limit=canPrintFull?455:400,top=canPrintFull?145:171;
+        const words=labelText.split(/\s+/),rows:string[]=[];let line='';
+        ctx.font='800 '+base+'px Cairo,sans-serif';
+        for(const word of words){
+          const candidate=line?line+' '+word:word;
+          if(ctx.measureText(candidate).width>420&&line){rows.push(line);line=word;}else line=candidate;
         }
+        if(line)rows.push(line);
+        if(rows.length>maxRows)rows[maxRows-1]=rows.slice(maxRows-1).join(' ').slice(0,18)+'…';
+        rows.slice(0,maxRows).forEach((row,index)=>{
+          let size=base;ctx.font='bold '+size+'px Cairo,sans-serif';
+          while(size>22&&ctx.measureText(row).width>limit){size-=2;ctx.font='bold '+size+'px Cairo,sans-serif';}
+          ctx.strokeText(row,256,top+index*(canPrintFull?65:0));ctx.fillText(row,256,top+index*(canPrintFull?65:0));
+        });
         const texture=new THREE.CanvasTexture(face);texture.colorSpace=THREE.SRGBColorSpace;
         const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false,toneMapped:false});
         const sprite=new THREE.Sprite(material);sprite.position.set(Math.cos(mid)*1.47,Math.sin(mid)*1.47,.8);

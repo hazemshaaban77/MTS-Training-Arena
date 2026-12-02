@@ -1833,7 +1833,11 @@ test('real 3D Crown wheel is the only game wheel, with accessible action if GPU 
 test('Arena Crown wheel has original authored sector labels, mechanical bulbs and jewel pointer',()=>{
  const scene=readFileSync('components/arena/ArenaWheel3D.tsx','utf8');
  const css=readFileSync('components/arena/ArenaWheel3D.css','utf8');
- assert.match(scene,/const labelText=String\(sectors\[i\]\.label/);
+ assert.match(scene,/const labelText=sectorFace\(sectors\[i\] as any,ar\)/);
+ assert.match(scene,/from '\.\.\/\.\.\/lib\/wheel-sectors'/);
+ // A sector face never falls back to a bare sector number: every wedge prints
+ // its authored question or task, or the kind default from lib/wheel-sectors.
+ assert.doesNotMatch(scene,/padStart\(2,'0'\)/);
  assert.match(scene,/new THREE\.InstancedMesh/);
  assert.match(scene,/new THREE\.ExtrudeGeometry/);
  assert.match(scene,/const pointerShape=new THREE\.Shape/);

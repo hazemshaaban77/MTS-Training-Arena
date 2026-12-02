@@ -14,6 +14,7 @@ import ArenaWheel3D from './ArenaWheel3D';
 import './ArenaGamePolish.css';
 import './ArenaWorld3D.css';
 import ArenaScenario from './ArenaScenario';
+import {sectorTitle,sectorTask} from '../../lib/wheel-sectors';
 import {OpenBoxExperience,FlashcardExperience} from './ArenaDiscoveryGames';
 export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onInteract,onControl}:any){
  const a=s.activity,t=(a:string,e:string)=>ar?a:e,closed=s.status!=='question',g=s.game||{},mine=s.mine,actor=!!mine&&!host&&!display;
@@ -40,6 +41,13 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
   const count=spin?Math.max(0,Math.ceil((spin.startsAt-now)/1000)):0;
   const turnPlayer=(s.players||[]).find((p:any)=>p.uid===(spin?g.spinTarget:g.target));
   const selected=g.target===mine?.id;
+  // The reveal always carries the sector's question or task, never points alone
+  // and never a bare sector number (lib/wheel-sectors).
+  const outSector=spin?.revealed?sectors[spin.index]:null;
+  const outLabel=typeof g.outcome==='string'?g.outcome:(g.outcome?.label||'');
+  const outTitle=outSector?sectorTitle(outSector,ar):(outLabel||sectorTitle(g.outcome,ar));
+  const outTask=outSector?sectorTask(outSector,ar):(g.outcome?.detail||sectorTask(g.outcome,ar));
+  const kindName=(k:string)=>k==='prize'?t('جائزة','PRIZE'):k==='penalty'?t('تحدّي','CHALLENGE'):k==='mystery'?t('مفاجأة','MYSTERY'):k==='challenge'?t('مهمة','TASK'):k==='question'?t('سؤال','QUESTION'):t('النتيجة','OUTCOME');
   const pendingGrade=!!spin?.revealed&&['challenge','penalty'].includes(g.outcome?.kind)&&!g.manualJudgement;
   const canRequestSpin=!!g.target&&(host||selected)&&!busy&&!s.paused&&!closed&&(!spin||spin.revealed)&&
    !pendingGrade&&g.turn<g.rounds&&!g.mini?.question;
@@ -53,7 +61,7 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
     <div className="arena-wheel-webgl-unavailable" role="status"><strong>{t('وضع التشغيل الميسّر','Accessible play mode')}</strong>
      <p>{t('الجهاز مش قادر يعرض المسرح الثلاثي الأبعاد حاليًا. تقدر تكمل النشاط بنفس النتيجة الرسمية من غير العجلة القديمة.','This device cannot render the 3D stage. You can continue with the official server outcome without the old wheel.')}</p>
      <button className="btn primary large" type="button" disabled={!canRequestSpin} onClick={()=>host?onControl('spin'):send('spin')}>{t('ابدأ التحدي','Start the challenge')}</button></div>}
-   {host&&<div className="sector-legend sector-legend--grand" aria-label={t('قطاعات العجلة','Wheel sectors')}>{sectors.map((v:any,i:number)=><span key={i} className={(g.used?.includes(i)?'used ':'')+(spin?.revealed&&spin.index===i?'wheel-legend-winner':'')} aria-current={spin?.revealed&&spin.index===i?'true':undefined}><b>{String(i+1).padStart(2,'0')}</b><span>{v.label}</span></span>)}</div>}
+   {host&&<div className="sector-legend sector-legend--grand" aria-label={t('قطاعات العجلة','Wheel sectors')}>{sectors.map((v:any,i:number)=><span key={i} className={(g.used?.includes(i)?'used ':'')+(spin?.revealed&&spin.index===i?'wheel-legend-winner':'')} aria-current={spin?.revealed&&spin.index===i?'true':undefined}><b>{String(i+1).padStart(2,'0')}</b><span>{sectorTitle(v,ar)}</span></span>)}</div>}
    {host&&<div className="hero-actions"><select aria-label={t('اختيار المتدرب','Select player')} disabled={busy||pendingGrade} value={g.target||''} onChange={e=>onControl('selectturn',undefined,{player:e.target.value})}>{(s.players||[]).map((p:any)=><option key={p.uid} value={p.uid}>{p.name}</option>)}</select>
     <button className="btn secondary" disabled={busy||pendingGrade} onClick={()=>onControl('selectturn',undefined,{mode:'random'})}>{t('اختيار عشوائي','Random player')}</button>
     {spin&&!spin.revealed&&<button className="text-button" onClick={()=>{const reason=prompt(t('سبب إعادة اللف','Reason for re-spin'));if(reason)onControl('respin',undefined,{reason});}}>{t('إعادة لف موثقة','Audited re-spin')}</button>}</div>}
@@ -63,8 +71,8 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
      <div className="wheel-challenge-card__eyebrow"><Flag size={19}/><span>{t('بطاقة التحدي الرسمية','OFFICIAL CHALLENGE CARD')}</span><b>#{String(spin.index+1).padStart(2,'0')}</b></div>
      <div className="wheel-challenge-card__body">
       <div className="wheel-challenge-card__copy"><small>{g.outcome.kind==='penalty'?t('تحدّي التقييم','ASSESSMENT CHALLENGE'):t('مهمة جديدة','NEW MISSION')}</small>
-       <h3>{g.outcome.label}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}
-       <p>{g.outcome.detail||a.prompt||t('نفّذ المهمة أمام الفريق','Complete the mission for your team')}</p>
+       <h3>{outTitle}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}
+       <p>{outTask}</p>
       </div>
       <div className="wheel-challenge-card__spotlight"><span>{t('صاحب التحدي','CHALLENGER')}</span><strong>{turnPlayer?.name||t('المشارك صاحب الدور','Current player')}</strong><small>{t('التقييم من المدرب بعد التنفيذ','Trainer evaluates after completion')}</small></div>
      </div>
@@ -73,7 +81,7 @@ export default function GamePlay({s,ar,host,display,canAnswer,busy,onSubmit,onIn
        <><Clock size={18}/><span>{t('بانتظار تنفيذ التحدي وتقييم المدرب','AWAITING PRACTICAL PERFORMANCE & TRAINER REVIEW')}</span></>}
      </footer>
     </article>:
-    <div role="status" aria-live="polite" className={'reveal-result wheel-outcome-grand outcome-'+g.outcome.kind} key={spin.id}><span>✦ {g.outcome.kind||t('النتيجة','OUTCOME')}</span><h3>{g.outcome.label||g.outcome}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}<p>{g.outcome.detail}</p>{!!g.outcome.points&&g.outcome.kind!=='penalty'&&<strong>{g.outcome.points>0?'+':''}{g.outcome.points}</strong>}</div>
+    <div role="status" aria-live="polite" className={'reveal-result wheel-outcome-grand outcome-'+g.outcome.kind} key={spin.id}><span>✦ {kindName(String(g.outcome.kind||''))}</span><h3>{outTitle||g.outcome}</h3>{g.outcome.multiplier>1&&<span className="wheel-double-badge">×{g.outcome.multiplier} {t('نقاط مضاعفة','DOUBLE POINTS')}</span>}<p>{outTask}</p>{!!g.outcome.points&&g.outcome.kind!=='penalty'&&<strong>{g.outcome.points>0?'+':''}{g.outcome.points}</strong>}</div>
    )}
    {pendingGrade&&<p className="wheel-grade-required" role="status">
     <ShieldCheck size={18}/>{t('العجلة متوقفة لحين اعتماد تقييم التحدّي من المدرب. النتيجة هتتسجل على السيرفر قبل الدور الجاي.','The next spin is locked until the trainer commits the practical challenge grade to the server.')}
