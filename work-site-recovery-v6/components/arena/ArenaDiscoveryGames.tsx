@@ -167,6 +167,10 @@ export function FlashcardExperience({a,ar,actor,host,usable,closed,busy,g,s,card
       onClick={()=>send('selfassess',{index,known:false})}><RotateCcw size={18}/>{t('أراجعها تاني','Review again')}</button>
    </div>
   </div>}
+  {host&&Array.isArray(g.flashInsight?.cards)&&g.flashInsight.cards.some((c:any)=>c.known+c.review>0)&&<div className="flash-academy-insight" role="status">
+   <b>{t('إحساس المجموعة بالبطاقات','How the room rated the cards')}</b>
+   {g.flashInsight.cards.map((c:any,i:number)=><span key={i}>{i+1}: <i>✓ {c.known}</i> · <i>↻ {c.review}</i></span>)}
+  </div>}
   <div className="flash-academy-summary" role="status">
    <span><BookOpen size={18}/>{actor?visited:index+1} / {count} {t('بطاقات وصلت لها','cards visited')}</span>
    {actor&&<span><CheckCircle2 size={18}/>{mastered} {t('قيّمتها إنك عرفتها','marked as known')}</span>}

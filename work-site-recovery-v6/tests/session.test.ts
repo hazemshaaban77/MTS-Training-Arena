@@ -1,3 +1,4 @@
+import {interact as hInteract} from './harness';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -294,6 +295,26 @@ test('live poll: trainer and projector see live counts even when phones do not',
  assert.ok(Array.isArray(host.tally),'host receives live tally');
  assert.equal(host.tally[1],1);
  assert.equal(phone.tally,null,'phones stay hidden while voting');
+ db.sql.close();
+});
+
+test('trainer-only counts: flashcard ratings and scenario room choices, never names',async()=>{
+ const db=database();
+ const fc:any={...sample('Flashcards','en')},sc:any={...sample('Scenario Challenge','en')};
+ const code=await room(db,[fc,sc]),p:any=await enroll(db,{code,name:'Rater'}),q:any=await enroll(db,{code,name:'Other'});
+ await control(db,code,'start');
+ await hInteract(db,code,0,p.token,'flip',{index:0});await hInteract(db,code,0,q.token,'flip',{index:0});
+ await hInteract(db,code,0,p.token,'selfassess',{index:0,known:true});
+ await hInteract(db,code,0,q.token,'selfassess',{index:0,known:false});
+ const h:any=await state(db,code,undefined,true),ph:any=await state(db,code,p.token);
+ assert.equal(h.game?.flashInsight?.cards?.[0]?.known??h.flashInsight?.cards?.[0]?.known,1);
+ assert.equal(JSON.stringify(ph).includes('flashInsight'),false,'phones never get the insight');
+ await control(db,code,'close');await control(db,code,'next');
+ await hInteract(db,code,1,p.token,'decision',{choice:0});
+ await hInteract(db,code,1,q.token,'decision',{choice:0});
+ const h2:any=await state(db,code,undefined,true),room2=h2.game?.scenarioRoom??h2.scenarioRoom;
+ assert.equal(room2[0].choices[0].count,2);
+ assert.equal(JSON.stringify(room2).includes(p.id),false);
  db.sql.close();
 });
 

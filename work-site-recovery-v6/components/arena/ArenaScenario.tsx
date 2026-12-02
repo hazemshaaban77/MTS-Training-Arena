@@ -43,6 +43,14 @@ export default function ArenaScenario({s,ar,host,display,actor,usable,busy,close
     {t('اسأل المشاركين: إيه المعلومات اللي اعتمدتوا عليها؟ وإيه العواقب اللي شفتوها؟ بعد ما تقفل الجولة ناقش اختلاف المسارات.',
        'Ask: What information shaped your decision? Which consequences did you see? Compare participant routes once the round closes.')}
    </span></aside>}
+   {Array.isArray(g?.scenarioRoom)&&g.scenarioRoom.length>0&&<div className="arena-scenario__room" role="region"
+    aria-label={t('اختيارات الغرفة','What the room chose')}>
+    <h3><Users size={22}/>{t('اختيارات الغرفة','WHAT THE ROOM CHOSE')}</h3>
+    {g.scenarioRoom.map((node:any)=>{const total=node.choices.reduce((n:number,c:any)=>n+c.count,0)||1;
+     return <div key={node.id} className="arena-scenario__room-node"><p>{node.text}</p>
+      {node.choices.map((c:any,i:number)=><div key={i} className="arena-scenario__room-row">
+       <span>{c.label}</span><i style={{width:Math.round(c.count/total*100)+'%'}}/><b>{c.count}</b></div>)}</div>;})}
+   </div>}
    {closed&&g?.scenarioMap&&<div className="arena-scenario__mind-map" role="region"
     aria-label={t('خريطة المسار الصحيح','Canonical decision mind map')}>
     <h3><MapPinned size={24}/>{t('الخريطة النهائية للمسار الصحيح','THE CORRECT DECISION PATH')}</h3>

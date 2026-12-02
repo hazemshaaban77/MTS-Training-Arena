@@ -216,6 +216,23 @@ export async function gameSnapshot(db:D1Database,s:any,a:any,rt:any,p:any,host:b
    Object.fromEntries(Object.entries(rt.flashGrades||{}).filter(([key]:any)=>key.endsWith(':'+p.id))):{};
  }
  if(a.type==='Flashcards'&&p){game.card=d.card??0;game.flipped=!!d.flipped;game.back=d.flipped?a.backs[d.card??0]:null;game.reviewed=d.reviewed||[];game.assessment=d.assessment||{};}
+ if(host&&a.type==='Flashcards'){
+  // Counts only, no names: how many learners marked each card as known or to review.
+  const cards:{known:number;review:number}[]=a.fronts.map(()=>({known:0,review:0}));
+  for(const row of (await db.prepare('SELECT data FROM progress WHERE session=? AND round=?').bind(s.code,s.current).all()).results as any[]){
+   const as=JSON.parse(row.data).assessment||{};
+   for(const [k,v] of Object.entries(as)){const i=Number(k);if(cards[i])cards[i][v===true?'known':'review']++;}
+  }
+  game.flashInsight={cards};
+ }
+ if(host&&a.type==='Scenario Challenge'&&a.nodes){
+  // Counts only, no names: how often the room picked each choice at each decision.
+  const tally:Record<string,number[]>={};
+  for(const row of (await db.prepare('SELECT data FROM progress WHERE session=? AND round=?').bind(s.code,s.current).all()).results as any[]){
+   for(const st of JSON.parse(row.data).path||[]){const n=a.nodes.find((x:any)=>x.id===st.node);if(!n?.choices||!Number.isInteger(st.choice))continue;(tally[st.node]||=n.choices.map(()=>0))[st.choice]++;}
+  }
+  game.scenarioRoom=a.nodes.filter((n:any)=>tally[n.id]).map((n:any)=>({id:n.id,text:n.text,choices:n.choices.map((c:any,i:number)=>({label:c.label,count:tally[n.id][i]}))}));
+ }
  if(a.type==='Escape Room'){
   const r=a.rooms[d.room||0],q=r?.puzzles[d.puzzle||0];game.escape=p?{room:d.room||0,puzzle:d.puzzle||0,totalRooms:a.rooms.length,title:r?.title,narrative:r?.narrative,hint:d.hostHint||d.hint,hintAvailable:(d.attempts||0)>=(r?.hintAfter??1),attempts:d.attempts||0,lastCorrect:d.lastCorrect,question:q?publicActivity(q):null,escaped:!r,deadline:r?.seconds?(d.roomClock||s.started_at)+r.seconds*1000+(rt.pausedTotal||0):null,history:d.history||[]}:null;
   if(host)game.progress=(await db.prepare('SELECT actor,data FROM progress WHERE session=? AND round=?').bind(s.code,s.current).all()).results.map((x:any)=>{const d=JSON.parse(x.data);return {actor:x.actor,room:d.room||0,puzzle:d.puzzle||0,attempts:d.attempts||0};});

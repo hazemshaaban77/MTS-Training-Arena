@@ -538,3 +538,12 @@ html body .arena-sequence__result{display:flex;align-items:center;gap:10px;margi
 html body .arena-sequence__result strong{color:#fff;font-size:1rem}
 /* Phase 6: the selected answer letter was dark on gold. Make it a solid navy chip with a gold letter. */
 html body .session-shell .answer-option.picked .answer-letter,html body .session-shell .answer-option.picked>b:first-child,html body .session-shell .arena-tv-show__question-frame .answer-option.picked .answer-letter{background:#0b1f4d!important;color:#ffd978!important;border:1px solid #0b1f4d}
+/* Phase 6: counts-only room choices on the scenario stage */
+html body .arena-scenario__room{width:min(100%,900px);margin:12px auto 0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(216,177,90,.45);color:#fff;text-align:start;max-height:38vh;overflow:auto}
+html body .arena-scenario__room h3{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:1rem;color:#ffd978}
+html body .arena-scenario__room-node>p{margin:6px 0;font-weight:800;color:#fff}
+html body .arena-scenario__room-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:4px 0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;color:#fff}
+html body .arena-scenario__room-row i{position:absolute;inset-block:0;inset-inline-start:0;background:linear-gradient(90deg,#d8b15a66,#d8b15a22);z-index:0;pointer-events:none}
+html body .arena-scenario__room-row span,html body .arena-scenario__room-row b{position:relative;z-index:1}
+html body .flash-academy-insight{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(216,177,90,.45);color:#fff}
+html body .flash-academy-insight i{font-style:normal;color:#ffd978}
