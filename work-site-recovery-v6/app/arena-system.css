@@ -548,3 +548,5 @@ html body .arena-scenario__room-row span,html body .arena-scenario__room-row b{p
 html body .flash-academy-insight{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(216,177,90,.45);color:#fff}
 html body .flash-academy-insight i{font-style:normal;color:#ffd978}
 html body .reports-search{width:min(100%,420px);margin:0 0 14px;padding:10px 14px;border-radius:999px;border:1px solid #c9d3e6;font:inherit}
+/* Phase 6: one scrollbar in the session studio, the modal scrolls inside the backdrop */
+html body .modal-backdrop:has(.builder-v2),html body .editor-backdrop:has(.builder-v2){overflow:hidden}
