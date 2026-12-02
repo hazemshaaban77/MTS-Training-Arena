@@ -268,7 +268,10 @@ test('championship: expired round ends only the attempt and never double-pays',a
  const revealed=await state(db,code,p.token);
  assert.equal(revealed.show.level,1);
  assert.equal(revealed.show.phase,'answering');
- db.sql.prepare('UPDATE sessions SET deadline=? WHERE code=?').run(Date.now()-150,code);
+ db.sql.prepare('UPDATE sessions SET deadline=? WHERE code=?').run(Date.now()-1500,code);
+ const graceState=await state(db,code,p.token);
+ assert.equal(graceState.show.phase,'answering','A 3 second grace keeps the round open after the clock reaches zero');
+ db.sql.prepare('UPDATE sessions SET deadline=? WHERE code=?').run(Date.now()-3500,code);
  const settled=await state(db,code);
  assert.equal(settled.status,'question','Timeout must not close the whole event');
  assert.equal(settled.show.phase,'casting');

@@ -23,6 +23,7 @@ export function questionAt(a,attempt,level){
  return v>0&&a.reserve?.[level]?.[v-1]||a.questions[level];
 }
 export function activeQuestion(a,show){return show.current&&questionAt(a,show.current,show.current.level)||null;}
+export const CHAMPIONSHIP_GRACE_MS=3000;
 export function showCommand(a,show,action,extra,now,deadline){
  validateChampionship(a);
  const current=show.current,attempts=show.attempts||[],used=show.usedContestants||[];
@@ -58,7 +59,7 @@ export function showCommand(a,show,action,extra,now,deadline){
  const question=questionAt(a,current,current.level);
  if(action==='answer'){
   if(extra.player!==current.player||!Number.isInteger(extra.answer)||extra.answer<0||extra.answer>=question.options.length)throw Error('SHOW_ANSWER');
-  if(!deadline||deadline<=now)throw Error('SHOW_TIMEOUT');
+  if(!deadline||deadline+CHAMPIONSHIP_GRACE_MS<=now)throw Error('SHOW_TIMEOUT');
   return {show:{...show,phase:'suspense',pending:{answer:extra.answer,acceptedAt:now},audienceVotes:{}},deadline:now+CHAMPIONSHIP_SUSPENSE_MS};
  }
  if(action==='withdraw'){

@@ -1,4 +1,4 @@
-import {isChampionship,showStart,showCommand,showPublic} from './championship.mjs';
+import {isChampionship,showStart,showCommand,showPublic,CHAMPIONSHIP_GRACE_MS} from './championship.mjs';
 import {fail} from './service';
 export {showPublic,showStart,isChampionship};
 
@@ -34,7 +34,7 @@ export async function mutateChampionship(db:D1Database,s:any,activity:any,rt:any
  return {ok:true};
 }
 export async function settleChampionshipTimeout(db:D1Database,s:any,activity:any,rt:any,now:number){
- if(!isChampionship(activity)||s.status!=='question'||s.paused||!s.deadline||s.deadline>now||!['answering','suspense'].includes(rt.show?.phase))return false;
+ if(!isChampionship(activity)||s.status!=='question'||s.paused||!s.deadline||s.deadline+(rt.show?.phase==='answering'?CHAMPIONSHIP_GRACE_MS:0)>now||!['answering','suspense'].includes(rt.show?.phase))return false;
  const result:any=showCommand(activity,rt.show,rt.show.phase==='suspense'?'resolve':'timeout',{},now,s.deadline),event=result.payout;
  const runtime=JSON.stringify({...rt,show:result.show,phase:result.show.phase,
   targets:result.show.current?[result.show.current.player]:[]});

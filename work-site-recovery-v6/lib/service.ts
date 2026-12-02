@@ -7,6 +7,7 @@ import {readJson} from './request-security';
 import {gameInteract,gameSnapshot,settleWheel} from './session-games';
 import {isPrizeLadder,contestantKnockouts,shouldContinueContestant} from './show-rules.mjs';
 import {isChampionship,showStart,showPublic,mutateChampionship,settleChampionshipTimeout} from './championship-service';
+import {CHAMPIONSHIP_GRACE_MS} from './championship.mjs';
 import {canConfigureAnswerReveal,revealPolicy,initialRevealRuntime,dueAutoReveal} from './reveal-policy.mjs';
 export class ApiError extends Error{constructor(public code:string,public status=400){super(code);}}
 export const fail=(code:string,status=400):never=>{throw new ApiError(code,status);};
@@ -44,7 +45,7 @@ export async function service(db:D1Database,req:Request,owner:string|null,ctx:Tr
  const settings=JSON.parse(s.settings||'{}'),deck=JSON.parse(s.activities),active=()=>deck[s.current];
  let rt=JSON.parse(s.runtime||'{}');
  // Championship timeouts settle the attempt, never close the entire classroom activity.
- if(isChampionship(active())&&s.status==='question'&&s.deadline&&s.deadline<=now){
+ if(isChampionship(active())&&s.status==='question'&&s.deadline&&s.deadline+(rt.show?.phase==='answering'?CHAMPIONSHIP_GRACE_MS:0)<=now){
   await settleChampionshipTimeout(db,s,active(),rt,now);
   s=await db.prepare('SELECT * FROM sessions WHERE code=?').bind(code).first();
   rt=JSON.parse(s.runtime||'{}');
