@@ -1,8 +1,7 @@
 'use client';
 import AnswerRevealSettings from './AnswerRevealSettings';
-import {packQuestions} from '../../lib/question-packs';
 import {useEffect,useRef,useState} from 'react';
-import {importVerseQuestions} from '../../lib/importverse-question-bank';
+import QuestionBankPicker,{saveQuestionToBank,useQuestionBank} from './QuestionBank';
 import {ArrowDown,ArrowUp,Check,Copy,Plus,ShieldCheck,Trash2,X} from 'lucide-react';
 import QuestionTypeFields from './QuestionTypeFields';
 import QuestionMediaPicker,{type QuestionMedia} from './QuestionMediaPicker';
@@ -40,9 +39,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
  const [title,setTitle]=useState(activity.prompt);
  const [error,setError]=useState(''),[listOpen,setListOpen]=useState(false);
  const [ladderAvailable,setLadderAvailable]=useState(false);
- const embeddedBank=[...packQuestions.map(q=>({id:q.id,title:q.title,payload:q.payload,visibility:'shared',source:''})),...importVerseQuestions.map(q=>({id:q.id,title:`ImportVerse · EP${q.episode} · ${q.prompt}`,payload:q.activity,visibility:'shared',source:q.explanation}))];
- const [bank,setBank]=useState<any[]>(embeddedBank),formRef=useRef<HTMLDivElement|null>(null);
- useEffect(()=>{api('drafts?kind=question').then((r:any)=>{const saved=Array.isArray(r?.items)?r.items:[];const savedKeys=new Set(saved.map((x:any)=>x.payload?.questionBankId));setBank([...saved,...embeddedBank.filter(x=>!savedKeys.has(x.payload.questionBankId))]);}).catch(()=>{setBank(embeddedBank)});},[]);
+ const {bank,reload:reloadBank}=useQuestionBank(),formRef=useRef<HTMLDivElement|null>(null),[saved,setSaved]=useState('');
  useEffect(()=>{formRef.current?.scrollTo({top:0});},[active]);
  useEffect(()=>{let active=true;api('branding').then((value:any)=>{if(active)setLadderAvailable(value?.showRulesVersion===2);}).catch(()=>{if(active)setLadderAvailable(false);});return()=>{active=false;};},[]);
  const index=Math.min(active,Math.max(0,questions.length-1)),q=questions[index];
@@ -71,9 +68,8 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
  const SHARED=['revealMode','revealDelay','revealFx','revealSound','learningMode','powerUps','confidencePoints'];
  const inherit=(x:any)=>{const base:any=questions[0]||{};const out={...x};for(const k of SHARED){if(base[k]!==undefined)out[k]=base[k];}if(base.learningMode!==undefined)out.speed=base.speed;return out;};
  const patchAll=(changes:Record<string,unknown>)=>{setQuestions(prev=>prev.map(item=>({...item,...changes})));setError('');};
- const [bankOpen,setBankOpen]=useState(false),[bankQ,setBankQ]=useState('');
  function importFromBank(id:string,fillCurrent=false){
-  const item=bank.find(x=>x.id===id),source=item?.payload;
+  const item=bank.find(x=>x.id===id),source=item?.payload;setSaved('');
   if(!source||!isKnowledgeQuestionType(source.type)){
    setError(t('نوع السؤال ده مش مدعوم داخل تحدي المعرفة.',
     'This question type is not supported in the knowledge quiz.'));return;
@@ -218,9 +214,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
      <button type="button" aria-label={t('حرك لأعلى','Move up')} disabled={i===0} onClick={()=>{setActive(i);move(-1,i);}}><ArrowUp size={15}/></button>
      <button type="button" aria-label={t('حرك لأسفل','Move down')} disabled={i===questions.length-1} onClick={()=>{setActive(i);move(1,i);}}><ArrowDown size={15}/></button>
     </span></div>)}
-   {bank.length>0&&<label className="qs1__bank">{t('أضف من بنك الأسئلة','Add from question bank')}
-    <select aria-label={t('اختر سؤالًا من البنك','Pick a bank question')} value="" onChange={e=>{if(e.target.value){importFromBank(e.target.value);setListOpen(false);}}}>
-     <option value="">{t('اختار سؤال','Select question')}</option>{bank.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
+   <QuestionBankPicker ar={ar} bank={bank} current={q.type} onPick={x=>{importFromBank(x.id);setListOpen(false);}}/>
    {game&&<button type="button" className="qs1__link" onClick={loadSevenLevels}>{t('جهّز مسابقة من 7 مستويات','Start a 7-level show')}</button>}
   </div>:
   <div className="qs1__card" ref={formRef}>
@@ -231,11 +225,7 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    {!ladder&&<div className="type-pills" role="group" aria-label={t('نوع السؤال','Question type')}>
     {knowledgeQuestionTypes.map(type=><button type="button" key={type} className={(isKnowledgeQuestionType(q.type)?q.type:'Quiz')===type?'on':''}
       onClick={()=>{setQuestions(old=>old.map((item,i)=>i===index?changeKnowledgeQuestionType(item,type,ar):item));setError('');}}>{questionTypeLabel(type,ar)}</button>)}</div>}
-   {bank.length>0&&<div className="qs1__bank-pick">
-    <button type="button" className="qs1__link" onClick={()=>setBankOpen(v=>!v)}>{bankOpen?t('إخفاء بنك الأسئلة','Hide question bank'):t('📚 اختار سؤال من بنك الأسئلة','📚 Pick a question from the bank')}</button>
-    {bankOpen&&<div className="qs1__bank-panel"><input type="search" value={bankQ} onChange={e=>setBankQ(e.target.value)} placeholder={t('ابحث في بنك الأسئلة…','Search the question bank…')} aria-label={t('بحث في بنك الأسئلة','Search question bank')}/>
-     <ul>{bank.filter(x=>!bankQ.trim()||String(x.title||x.payload?.prompt||'').toLowerCase().includes(bankQ.trim().toLowerCase())).slice(0,200).map(x=><li key={x.id}><button type="button" onClick={()=>{importFromBank(x.id,true);setBankOpen(false);}}>{x.payload?.prompt||x.title}</button></li>)}</ul></div>}
-   </div>}
+   <QuestionBankPicker ar={ar} bank={bank} current={q.type} onPick={x=>importFromBank(x.id,true)}/>
    <label>{t('نص السؤال','Question')}
     <textarea rows={3} maxLength={2000} placeholder={t('اكتب السؤال اللي هيظهر للمتدرب…','What the learner will see…')}
      value={q.prompt} onChange={e=>patch({prompt:e.target.value})}/></label>
@@ -256,10 +246,12 @@ export default function QuestionStudio({ar,activity,onCancel,onSave}:Props){
    </details>}
   </div>}
   </div>
+  {saved&&<p className="qs1__error" role="status">{saved}</p>}
   {error&&<p className="error-banner qs1__error" role="alert">{error}</p>}
   <footer className="modal-footer qs1__foot">
    <button type="button" className="btn secondary" onClick={()=>{setActive(Math.max(0,index-1));setError('');setListOpen(false);}} disabled={index===0}>{t('السابق','Back')}</button>
    <button type="button" className="btn primary" onClick={goNext}>{lastQ?t('+ سؤال جديد','+ New question'):t('السؤال التالي','Next question')}</button>
+   <button type="button" className="btn secondary" onClick={async()=>{try{normalizeKnowledgeQuestion(q,ladder);await saveQuestionToBank(q);await reloadBank();setError('');setSaved(t('اتحفظ في بنك الأسئلة ✓','Saved to the question bank ✓'));}catch(e:any){setSaved('');setError(e?.message==='EMPTY'?t('اكتب السؤال الأول.','Write the question first.'):t('السؤال ناقص، كمّله وبعدها احفظه في البنك.','The question is incomplete. Finish it, then save it to the bank.'));}}}>{t('احفظ السؤال في البنك','Save question to bank')}</button>
    <button type="button" className="btn qs1__save" onClick={save}><Check size={18}/>{t('خلّصت · احفظ','Done · Save')}</button>
   </footer>
  </section></div>;
