@@ -53,8 +53,13 @@ export default function ArenaBoxVault3D({items,used,active,canChoose,repeatable,
       name.startsWith('3Cover')?navy:name.startsWith('2Top')?blue:gold;
     const upper=(name:string)=>/^(2Top|4Lights|3Cover|1Handle|6Edges)/.test(name);
     const world=new THREE.Group();scene.add(world);
-    const count=items.length,columns=Math.min(5,Math.ceil(Math.sqrt(count*1.5))),rows=Math.ceil(count/columns);
-    const dx=1.67,dy=1.79;
+    const count=items.length,dx=1.95,dy=2.0;
+    // Pick the column count from the real stage shape so a wide projector stage gets a wide grid
+    // (not a small 3x2 block in the middle of empty space) and every box stays large and apart.
+    const stageW=root.clientWidth||960,stageH=root.clientHeight||540;
+    let columns=Math.min(5,Math.ceil(Math.sqrt(count*1.5))),best=0;
+    for(let c=1;c<=Math.min(count,8);c++){const fit=Math.min(stageW/(c*dx),stageH/(Math.ceil(count/c)*dy));if(fit>best+.5){best=fit;columns=c;}}
+    const rows=Math.ceil(count/columns);
     const crates:Array<{root:any;lid:any;rim:any;beam?:any;index:number;open:number;since:number}>=[];
     for(let i=0;i<count;i++){
      const col=i%columns,row=Math.floor(i/columns);

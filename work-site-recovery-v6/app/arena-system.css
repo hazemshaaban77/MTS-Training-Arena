@@ -512,3 +512,9 @@ html body .session-shell.projector .arena-tv-show__ladder-header svg{display:non
 html body .session-shell.projector .arena-tv-show__ladder ol{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column-reverse!important;gap:clamp(2px,.5vh,6px)!important;margin:0!important;padding:0!important;list-style:none!important;grid-template-columns:none!important}
 html body .session-shell.projector .arena-tv-show__ladder ol li{flex:1 1 0!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 8px!important;font-size:clamp(11px,2.2vh,19px)!important}
 html body .session-shell.projector .arena-tv-show__ladder ol li.current{transform:scale(1.04);box-shadow:0 0 18px #ffc23f88!important}
+/* Open the Box on the projector: boxes get the height, nothing above them repeats the title,
+   and the "box chosen" / reveal panels sit beside the boxes instead of pushing them off the stage */
+html body .session-shell.projector.scene-open-the-box .main-stage .round-stage>.question-prompt{display:none!important}
+html body .session-shell.projector .round-stage>.box-stage{flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:clamp(4px,1vh,10px)!important;padding:0!important}
+html body .session-shell.projector .box-stage>*{flex:0 0 auto}
+html body .session-shell.projector .box-stage .box-swap-panel{padding:6px 12px!important;margin:0!important;display:flex!important;align-items:center!important;gap:10px!important;min-height:0!important}
