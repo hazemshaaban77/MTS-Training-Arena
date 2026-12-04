@@ -1,4 +1,5 @@
 import {analyzeReportActivities} from './report-insights';
+import {questionAnswers} from './report-answers';
 
 /* Client-side study sheets built only from the authorized /api/report response.
    No new server data. Only graded answers count as "missed". */
@@ -38,7 +39,8 @@ export function reportPrintHtml(report:any,ar:boolean,mode:'summary'|'trainees'=
  const table=`<h2>${esc(t('المشاركة','Participation'))}</h2><table><tr><th>${esc(t('الاسم','Name'))}</th><th>${esc(t('الفريق','Team'))}</th><th>${esc(t('الإجابات','Answers'))}</th><th>${esc(t('الصحيح','Correct'))}</th><th>${esc(t('النقاط','Points'))}</th></tr>${sheets.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.team||'-')}</td><td>${s.answered}</td><td>${s.graded?s.correct+'/'+s.graded:'-'}</td><td>${s.points}</td></tr>`).join('')}</table>`;
  const per=sheets.map(s=>`<section class="pg"><h2>${esc(s.name)}</h2><p class="m">${esc(t('نقاط','Points'))}: ${s.points} · ${esc(t('صحيح','Correct'))}: ${s.graded?s.correct+'/'+s.graded:'-'}</p>`+(s.missed.length?`<h3>${esc(t('راجع الأسئلة دي','Review these questions'))}</h3><ul>${s.missed.map(q=>`<li>${esc(q.prompt)}</li>`).join('')}</ul>`:`<p>${esc(s.graded?t('ممتاز: مفيش أسئلة محتاجة مراجعة.','Great work: nothing to review.'):t('مفيش أسئلة مصححة ليك في الجلسة دي.','No graded questions for you in this session.'))}</p>`)+`</section>`).join('');
  const css=`body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#0b1330;margin:24px}h1{color:#0b1330;border-bottom:3px solid #c8a24a;padding-bottom:6px}h2{color:#a3173a}.m{color:#556}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;text-align:start}th{background:#0b1330;color:#fff}.pg{page-break-after:always}li{margin:4px 0}`;
- return `<!doctype html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${esc(report?.title)}</title><style>${css}</style></head><body>${mode==='summary'?head+missedHtml+table:head+per}</body></html>`;
+ const qa=`<h2>${esc(t('إجابات كل سؤال','Every question and every answer'))}</h2>`+questionAnswers(report).map(q=>`<h3>${q.round+1}. ${esc(q.prompt)}</h3>`+(q.correctText?`<p class="m">${esc(t('الإجابة الصحيحة','Correct answer'))}: ${esc(q.correctText)}</p>`:'')+(q.rows.length?`<table><tr><th>${esc(t('الاسم','Name'))}</th><th>${esc(t('الإجابة','Answer'))}</th><th>${esc(t('النتيجة','Result'))}</th><th>${esc(t('النقاط','Points'))}</th></tr>${q.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.text||'-')}</td><td>${r.correct===1?'✓':r.correct===0?'✗':'•'}</td><td>${r.points}</td></tr>`).join('')}</table>`:'')+(q.anonymous.length?`<p class="m">${esc(t('ردود مجهولة','Anonymous'))}: ${esc(q.anonymous.join(' · '))}</p>`:'')).join('');
+ return `<!doctype html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${esc(report?.title)}</title><style>${css}</style></head><body>${mode==='summary'?head+missedHtml+table+qa:head+per}</body></html>`;
 }
 
 export function printReport(report:any,ar:boolean,mode:'summary'|'trainees'){
